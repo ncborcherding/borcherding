@@ -12,6 +12,9 @@ hlaCalls(x, ...)
 
 # S3 method for class 'hla_genotype'
 hlaCalls(x, ...)
+
+# S3 method for class 'hla_pairs'
+hlaCalls(x, ...)
 ```
 
 ## Arguments

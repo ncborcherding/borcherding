@@ -267,6 +267,34 @@ The supported interface to an hla_genotype object
 - [`as.data.frame(`*`<hla_genotype>`*`)`](https://www.borch.dev/uploads/deepMatchR/reference/as.data.frame.hla_genotype.md)
   : Coerce a genotype object to a data frame
 
+## Pairs & Cohorts
+
+Assemble recipient-donor pairs and score a whole cohort
+
+- [`pairHLA()`](https://www.borch.dev/uploads/deepMatchR/reference/pairHLA.md)
+  : Assemble Recipient-Donor Pairs
+- [`matchLoad()`](https://www.borch.dev/uploads/deepMatchR/reference/matchLoad.md)
+  : Score Every Pair With Any Mismatch Metric
+- [`hlaPairs()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaPairs.md)
+  : The edge table of a pair object
+- [`print(`*`<hla_pairs>`*`)`](https://www.borch.dev/uploads/deepMatchR/reference/print.hla_pairs.md)
+  : Print a pair object
+- [`length(`*`<hla_pairs>`*`)`](https://www.borch.dev/uploads/deepMatchR/reference/length.hla_pairs.md)
+  : Number of pairs
+- [`` `[`( ``*`<hla_pairs>`*`)`](https://www.borch.dev/uploads/deepMatchR/reference/sub-.hla_pairs.md)
+  : Subset pairs
+
+## Coercion
+
+Bridge into Bioconductor containers
+
+- [`asSummarizedExperiment()`](https://www.borch.dev/uploads/deepMatchR/reference/asSummarizedExperiment.md)
+  : Coerce a Genotype Object to a SummarizedExperiment
+- [`fromSummarizedExperiment()`](https://www.borch.dev/uploads/deepMatchR/reference/fromSummarizedExperiment.md)
+  : Rebuild a genotype object from a SummarizedExperiment
+- [`hla_genotype-coercion`](https://www.borch.dev/uploads/deepMatchR/reference/hla_genotype-coercion.md)
+  : Coercion methods
+
 ## Sequence Analysis
 
 Functions for retrieving and comparing HLA sequences
@@ -309,6 +337,8 @@ Convert between molecular and serological HLA nomenclature
 
 - [`toSerology()`](https://www.borch.dev/uploads/deepMatchR/reference/toSerology.md)
   : Convert HLA Alleles to Serological Equivalents
+- [`fromSerology()`](https://www.borch.dev/uploads/deepMatchR/reference/fromSerology.md)
+  : Expand Serologic Antigens into Candidate Alleles
 - [`updateWmdaData()`](https://www.borch.dev/uploads/deepMatchR/reference/updateWmdaData.md)
   : Update WMDA Nomenclature Data
 - [`clearWmdaCache()`](https://www.borch.dev/uploads/deepMatchR/reference/clearWmdaCache.md)

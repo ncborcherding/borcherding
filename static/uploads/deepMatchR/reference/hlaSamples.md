@@ -9,6 +9,9 @@ hlaSamples(x, ...)
 
 # S3 method for class 'hla_genotype'
 hlaSamples(x, ...)
+
+# S3 method for class 'hla_pairs'
+hlaSamples(x, ...)
 ```
 
 ## Arguments

@@ -11,6 +11,9 @@ hlaLoci(x, ...)
 
 # S3 method for class 'hla_genotype'
 hlaLoci(x, ...)
+
+# S3 method for class 'hla_pairs'
+hlaLoci(x, ...)
 ```
 
 ## Arguments
