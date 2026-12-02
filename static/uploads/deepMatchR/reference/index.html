@@ -43,6 +43,71 @@
     </div>
 
     <div class="section level2">
+      <h2 id="hla-import-export">HLA Import &amp; Export<a class="anchor" aria-label="anchor" href="#hla-import-export"></a></h2>
+
+      <div class="section-desc"><p>Read typing data into a genotype object, and write it back out</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="loadHLA.html">loadHLA()</a></code>
+
+        </dt>
+        <dd>Read HLA typing data into the normalized calls schema</dd>
+
+        <dt>
+
+          <code><a href="combineHLA.html">combineHLA()</a></code>
+
+        </dt>
+        <dd>Assemble loaded HLA calls into one genotype object</dd>
+
+        <dt>
+
+          <code><a href="print.hla_calls_list.html">print(<i>&lt;hla_calls_list&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Print a list of loaded calls tables</dd>
+
+        <dt>
+
+          <code><a href="hlaFormats.html">hlaFormats()</a></code>
+
+        </dt>
+        <dd>List the input formats loadHLA() can read</dd>
+
+        <dt>
+
+          <code><a href="detectHLAFormat.html">detectHLAFormat()</a></code>
+
+        </dt>
+        <dd>Score an input against every registered format</dd>
+
+        <dt>
+
+          <code><a href="registerHLAFormat.html">registerHLAFormat()</a></code>
+
+        </dt>
+        <dd>Register an input format for loadHLA()</dd>
+
+        <dt>
+
+          <code><a href="parseGLString.html">parseGLString()</a></code>
+
+        </dt>
+        <dd>Parse a GL String into normalized HLA calls</dd>
+
+        <dt>
+
+          <code><a href="asGLString.html">asGLString()</a></code>
+
+        </dt>
+        <dd>Render HLA calls as GL Strings</dd>
+      </dl></div><div class="section level2">
       <h2 id="hla-genotypes">HLA Genotypes<a class="anchor" aria-label="anchor" href="#hla-genotypes"></a></h2>
 
       <div class="section-desc"><p>Create and work with HLA genotype objects</p></div>
@@ -72,6 +137,120 @@
 
         </dt>
         <dd>Print an hla_genotype object</dd>
+
+        <dt>
+
+          <code><a href="summary.hla_genotype.html">summary(<i>&lt;hla_genotype&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Summarize a genotype object</dd>
+      </dl></div><div class="section level2">
+      <h2 id="accessors">Accessors<a class="anchor" aria-label="anchor" href="#accessors"></a></h2>
+
+      <div class="section-desc"><p>The supported interface to an hla_genotype object</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="hlaCalls.html">hlaCalls()</a></code>
+
+        </dt>
+        <dd>Normalized HLA calls</dd>
+
+        <dt>
+
+          <code><a href="hlaMeta.html">hlaMeta()</a></code> <code><a href="hlaMeta.html">`hlaMeta&lt;-`()</a></code>
+
+        </dt>
+        <dd>Per-sample metadata</dd>
+
+        <dt>
+
+          <code><a href="hlaLoci.html">hlaLoci()</a></code>
+
+        </dt>
+        <dd>Loci present in a genotype object</dd>
+
+        <dt>
+
+          <code><a href="hlaSamples.html">hlaSamples()</a></code>
+
+        </dt>
+        <dd>Sample identifiers</dd>
+
+        <dt>
+
+          <code><a href="hlaAlleles.html">hlaAlleles()</a></code>
+
+        </dt>
+        <dd>Allele calls as a matrix</dd>
+
+        <dt>
+
+          <code><a href="imgtVersion.html">imgtVersion()</a></code> <code><a href="imgtVersion.html">`imgtVersion&lt;-`()</a></code>
+
+        </dt>
+        <dd>IMGT/HLA release recorded on the object</dd>
+
+        <dt>
+
+          <code><a href="typingResolution.html">typingResolution()</a></code>
+
+        </dt>
+        <dd>Typing resolution per sample and locus</dd>
+
+        <dt>
+
+          <code><a href="copyNumber.html">copyNumber()</a></code>
+
+        </dt>
+        <dd>Observed copy number per locus</dd>
+
+        <dt>
+
+          <code><a href="isHomozygous.html">isHomozygous()</a></code>
+
+        </dt>
+        <dd>Homozygosity per locus</dd>
+
+        <dt>
+
+          <code><a href="isAmbiguous.html">isAmbiguous()</a></code>
+
+        </dt>
+        <dd>Ambiguous calls</dd>
+
+        <dt>
+
+          <code><a href="sub-.hla_genotype.html">`[`(<i>&lt;hla_genotype&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Subset a genotype object by sample and locus</dd>
+
+        <dt>
+
+          <code><a href="dim.hla_genotype.html">dim(<i>&lt;hla_genotype&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Dimensions of a genotype object</dd>
+
+        <dt>
+
+          <code><a href="dimnames.hla_genotype.html">dimnames(<i>&lt;hla_genotype&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Dimension names of a genotype object</dd>
+
+        <dt>
+
+          <code><a href="as.data.frame.hla_genotype.html">as.data.frame(<i>&lt;hla_genotype&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Coerce a genotype object to a data frame</dd>
       </dl></div><div class="section level2">
       <h2 id="sequence-analysis">Sequence Analysis<a class="anchor" aria-label="anchor" href="#sequence-analysis"></a></h2>
 

@@ -198,6 +198,27 @@ devtools::install_github("BorchLab/deepMatchR")
 
 # Package index
 
+## HLA Import & Export
+
+Read typing data into a genotype object, and write it back out
+
+- [`loadHLA()`](https://www.borch.dev/uploads/deepMatchR/reference/loadHLA.md)
+  : Read HLA typing data into the normalized calls schema
+- [`combineHLA()`](https://www.borch.dev/uploads/deepMatchR/reference/combineHLA.md)
+  : Assemble loaded HLA calls into one genotype object
+- [`print(`*`<hla_calls_list>`*`)`](https://www.borch.dev/uploads/deepMatchR/reference/print.hla_calls_list.md)
+  : Print a list of loaded calls tables
+- [`hlaFormats()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaFormats.md)
+  : List the input formats loadHLA() can read
+- [`detectHLAFormat()`](https://www.borch.dev/uploads/deepMatchR/reference/detectHLAFormat.md)
+  : Score an input against every registered format
+- [`registerHLAFormat()`](https://www.borch.dev/uploads/deepMatchR/reference/registerHLAFormat.md)
+  : Register an input format for loadHLA()
+- [`parseGLString()`](https://www.borch.dev/uploads/deepMatchR/reference/parseGLString.md)
+  : Parse a GL String into normalized HLA calls
+- [`asGLString()`](https://www.borch.dev/uploads/deepMatchR/reference/asGLString.md)
+  : Render HLA calls as GL Strings
+
 ## HLA Genotypes
 
 Create and work with HLA genotype objects
@@ -208,6 +229,43 @@ Create and work with HLA genotype objects
   : Validate an hla_genotype object
 - [`print(`*`<hla_genotype>`*`)`](https://www.borch.dev/uploads/deepMatchR/reference/print.hla_genotype.md)
   : Print an hla_genotype object
+- [`summary(`*`<hla_genotype>`*`)`](https://www.borch.dev/uploads/deepMatchR/reference/summary.hla_genotype.md)
+  : Summarize a genotype object
+
+## Accessors
+
+The supported interface to an hla_genotype object
+
+- [`hlaCalls()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaCalls.md)
+  : Normalized HLA calls
+- [`hlaMeta()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaMeta.md)
+  [`` `hlaMeta<-`() ``](https://www.borch.dev/uploads/deepMatchR/reference/hlaMeta.md)
+  : Per-sample metadata
+- [`hlaLoci()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaLoci.md)
+  : Loci present in a genotype object
+- [`hlaSamples()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaSamples.md)
+  : Sample identifiers
+- [`hlaAlleles()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaAlleles.md)
+  : Allele calls as a matrix
+- [`imgtVersion()`](https://www.borch.dev/uploads/deepMatchR/reference/imgtVersion.md)
+  [`` `imgtVersion<-`() ``](https://www.borch.dev/uploads/deepMatchR/reference/imgtVersion.md)
+  : IMGT/HLA release recorded on the object
+- [`typingResolution()`](https://www.borch.dev/uploads/deepMatchR/reference/typingResolution.md)
+  : Typing resolution per sample and locus
+- [`copyNumber()`](https://www.borch.dev/uploads/deepMatchR/reference/copyNumber.md)
+  : Observed copy number per locus
+- [`isHomozygous()`](https://www.borch.dev/uploads/deepMatchR/reference/isHomozygous.md)
+  : Homozygosity per locus
+- [`isAmbiguous()`](https://www.borch.dev/uploads/deepMatchR/reference/isAmbiguous.md)
+  : Ambiguous calls
+- [`` `[`( ``*`<hla_genotype>`*`)`](https://www.borch.dev/uploads/deepMatchR/reference/sub-.hla_genotype.md)
+  : Subset a genotype object by sample and locus
+- [`dim(`*`<hla_genotype>`*`)`](https://www.borch.dev/uploads/deepMatchR/reference/dim.hla_genotype.md)
+  : Dimensions of a genotype object
+- [`dimnames(`*`<hla_genotype>`*`)`](https://www.borch.dev/uploads/deepMatchR/reference/dimnames.hla_genotype.md)
+  : Dimension names of a genotype object
+- [`as.data.frame(`*`<hla_genotype>`*`)`](https://www.borch.dev/uploads/deepMatchR/reference/as.data.frame.hla_genotype.md)
+  : Coerce a genotype object to a data frame
 
 ## Sequence Analysis
 

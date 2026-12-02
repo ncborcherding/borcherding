@@ -5,5 +5,5 @@ Extract allele names from various input types
 ## Usage
 
 ``` r
-.extractAlleles(x)
+.extractAlleles(x, arg_name = "genotype")
 ```
