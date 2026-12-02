@@ -67,7 +67,7 @@ environment variable `DEEPMATCHR_CACHE_DIR` to a new location.
 # Show default cache directory (does not download)
 cache_dir <- file.path(tempdir(), "wmda_test")
 print(cache_dir)
-#> [1] "/tmp/RtmpqyBOgk/wmda_test"
+#> [1] "/tmp/RtmpG9H8Nc/wmda_test"
 
 # \donttest{
 # Update to latest WMDA data (requires internet)
@@ -77,7 +77,7 @@ updateWmdaData()
 #>   Downloading rel_ser_ser.txt...
 #>   Downloading hla_nom_p.txt...
 #>   Saving to cache...
-#> Done! Cached 27260 serology mappings, 23 split mappings, 18757 P-groups
+#> Done! Cached 28597 serology mappings, 23 split mappings, 19494 P-groups
 #> Cache location: ~/.cache/deepMatchR
 
 # Force re-download even if cache exists
@@ -87,7 +87,7 @@ updateWmdaData(force = TRUE)
 #>   Downloading rel_ser_ser.txt...
 #>   Downloading hla_nom_p.txt...
 #>   Saving to cache...
-#> Done! Cached 27260 serology mappings, 23 split mappings, 18757 P-groups
+#> Done! Cached 28597 serology mappings, 23 split mappings, 19494 P-groups
 #> Cache location: ~/.cache/deepMatchR
 # }
 ```

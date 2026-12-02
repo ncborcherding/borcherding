@@ -15,6 +15,7 @@ Antigen Bead (SAB) and Panel Reactive Antibody (PRA) assay results.
 ## Loading the Package
 
 ``` r
+
 library(deepMatchR)
 library(dplyr)
 library(ggplot2)
@@ -25,6 +26,7 @@ library(ggplot2)
 **deepMatchR** includes simulated assay data for demonstrations:
 
 ``` r
+
 data("deepMatchR_example")
 
 # Available datasets:
@@ -61,6 +63,7 @@ The
 function creates publication-quality visualizations:
 
 ``` r
+
 plotAntibodies(
   result_file = deepMatchR_example[[1]],
   type = "SAB",
@@ -77,6 +80,7 @@ plotAntibodies(
 Focus on antigens of interest using `highlight_antigen`:
 
 ``` r
+
 plotAntibodies(
   result_file = deepMatchR_example[[1]],
   type = "SAB",
@@ -92,6 +96,7 @@ plotAntibodies(
 ### PRA Bar Plot
 
 ``` r
+
 plotAntibodies(
   result_file = deepMatchR_example[[3]],
   type = "PRA",
@@ -108,6 +113,7 @@ plotAntibodies(
 Track antibody levels over multiple time points:
 
 ``` r
+
 # Simulate longitudinal data
 set.seed(123)
 sab_data_list <- list(
@@ -148,6 +154,7 @@ function offers three visualization types:
 Tile area represents importance (positive beads × positivity rate):
 
 ``` r
+
 plotEplets(
   result_file = deepMatchR_example[[1]],
   plot_type = "treemap",
@@ -165,6 +172,7 @@ plotEplets(
 Ranks eplets by positivity rate at a specific threshold:
 
 ``` r
+
 plotEplets(
   result_file = deepMatchR_example[[1]],
   plot_type = "bar",
@@ -184,6 +192,7 @@ plotEplets(
 Ranks eplets by performance across multiple thresholds:
 
 ``` r
+
 plotEplets(
   result_file = deepMatchR_example[[1]],
   plot_type = "AUC",
@@ -210,6 +219,7 @@ cutoff.
 ### Visualize Reactivity Curves
 
 ``` r
+
 epletAUC(
   result_file = deepMatchR_example[[1]],
   group_by = "evidence",
@@ -227,6 +237,7 @@ epletAUC(
 ### Get AUC Values as Data
 
 ``` r
+
 auc_result <- epletAUC(
   result_file = deepMatchR_example[[1]],
   plot_results = FALSE,
@@ -248,6 +259,7 @@ head(auc_result)
 ### Advanced Filtering
 
 ``` r
+
 epletAUC(
   result_file = deepMatchR_example[[1]],
   label = FALSE,
@@ -271,6 +283,7 @@ Available palettes include:
 - `plasma` - Yellow to magenta
 
 ``` r
+
 # Using inferno palette
 plotEplets(
   result_file = deepMatchR_example[[1]],
@@ -288,6 +301,7 @@ plotEplets(
 Control the summary table with `add_table`:
 
 ``` r
+
 # Without table
 plotAntibodies(
   result_file = deepMatchR_example[[1]],
@@ -302,17 +316,17 @@ plotAntibodies(
 
 ### `plotAntibodies()`
 
-| Argument            | Default                | Description                                 |
-|---------------------|------------------------|---------------------------------------------|
-| `result_file`       | –                      | SAB/PRA data frame or named list for trends |
-| `type`              | `"SAB"`                | Assay type: “SAB” or “PRA”                  |
-| `class`             | `NULL`                 | HLA class filter: “I” or “II”               |
-| `bead_cutoffs`      | `c(2000,1000,500,250)` | MFI cutoff thresholds                       |
-| `add_table`         | `TRUE`                 | Include summary table                       |
-| `palette`           | `"spectral"`           | Color palette                               |
-| `highlight_antigen` | `NULL`                 | Antigens to highlight                       |
-| `plot_trend`        | `FALSE`                | Create time-series plot                     |
-| `vline_dates`       | `NULL`                 | Vertical line dates for trends              |
+| Argument | Default | Description |
+|----|----|----|
+| `result_file` | – | SAB/PRA data frame or named list for trends |
+| `type` | `"SAB"` | Assay type: “SAB” or “PRA” |
+| `class` | `NULL` | HLA class filter: “I” or “II” |
+| `bead_cutoffs` | `c(2000,1000,500,250)` | MFI cutoff thresholds |
+| `add_table` | `TRUE` | Include summary table |
+| `palette` | `"spectral"` | Color palette |
+| `highlight_antigen` | `NULL` | Antigens to highlight |
+| `plot_trend` | `FALSE` | Create time-series plot |
+| `vline_dates` | `NULL` | Vertical line dates for trends |
 
 ### `plotEplets()`
 
@@ -343,14 +357,15 @@ plotAntibodies(
 ## Session Information
 
 ``` r
+
 sessionInfo()
-#> R version 4.5.2 (2025-10-31)
+#> R version 4.6.2 (2026-10-29)
 #> Platform: x86_64-pc-linux-gnu
-#> Running under: Ubuntu 24.04.3 LTS
+#> Running under: Ubuntu 26.04.1 LTS
 #> 
 #> Matrix products: default
 #> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
 #> 
 #> locale:
 #>  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
@@ -365,33 +380,32 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] ggplot2_4.0.1     dplyr_1.1.4       deepMatchR_0.99.0 BiocStyle_2.38.0 
+#> [1] ggplot2_4.0.4     dplyr_1.2.1       deepMatchR_0.99.0 BiocStyle_2.40.0 
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] ggfittext_0.10.3       gtable_0.3.6           dir.expiry_1.18.0     
-#>  [4] xfun_0.56              bslib_0.10.0           lattice_0.22-7        
-#>  [7] quadprog_1.5-8         vctrs_0.7.1            tools_4.5.2           
-#> [10] generics_0.1.4         stats4_4.5.2           parallel_4.5.2        
-#> [13] tibble_3.3.1           pkgconfig_2.0.3        Matrix_1.7-4          
-#> [16] data.table_1.18.0      RColorBrewer_1.1-3     S7_0.2.1              
-#> [19] desc_1.4.3             S4Vectors_0.48.0       readxl_1.4.5          
-#> [22] lifecycle_1.0.5        compiler_4.5.2         farver_2.1.2          
-#> [25] textshaping_1.0.4      Biostrings_2.78.0      Seqinfo_1.0.0         
-#> [28] htmltools_0.5.9        sass_0.4.10            yaml_2.3.12           
-#> [31] pillar_1.11.1          pkgdown_2.2.0          crayon_1.5.3          
-#> [34] jquerylib_0.1.4        cachem_1.1.0           basilisk_1.22.0       
-#> [37] tidyselect_1.2.1       rvest_1.0.5            digest_0.6.39         
-#> [40] stringi_1.8.7          bookdown_0.46          labeling_0.4.3        
-#> [43] fastmap_1.2.0          grid_4.5.2             treemapify_2.6.0      
-#> [46] cli_3.6.5              magrittr_2.0.4         patchwork_1.3.2       
-#> [49] withr_3.0.2            filelock_1.0.3         scales_1.4.0          
-#> [52] rmarkdown_2.30         pwalign_1.6.0          XVector_0.50.0        
-#> [55] httr_1.4.7             reticulate_1.44.1      cellranger_1.1.0      
-#> [58] ragg_1.5.0             png_0.1-8              memoise_2.0.1         
-#> [61] evaluate_1.0.5         knitr_1.51             IRanges_2.44.0        
-#> [64] immReferent_0.99.6     rlang_1.1.7            Rcpp_1.1.1            
-#> [67] glue_1.8.0             BiocManager_1.30.27    xml2_1.5.2            
-#> [70] directlabels_2025.6.24 BiocGenerics_0.56.0    svglite_2.2.2         
-#> [73] jsonlite_2.0.0         R6_2.6.1               systemfonts_1.3.1     
-#> [76] fs_1.6.6
+#>  [1] ggfittext_0.10.4       gtable_0.3.6           dir.expiry_1.20.0     
+#>  [4] xfun_0.63              bslib_0.12.0           lattice_0.23-1        
+#>  [7] vctrs_0.7.3            tools_4.6.2            generics_0.1.4        
+#> [10] stats4_4.6.2           parallel_4.6.2         tibble_3.3.1          
+#> [13] pkgconfig_2.0.3        Matrix_1.7-6           data.table_1.18.6.1   
+#> [16] RColorBrewer_1.1-3     S7_1.0.0               desc_1.4.3            
+#> [19] S4Vectors_0.50.3       readxl_1.6.0           lifecycle_1.0.5       
+#> [22] compiler_4.6.2         farver_2.1.2           textshaping_1.1.0     
+#> [25] Biostrings_2.80.2      Seqinfo_1.2.0          htmltools_0.5.9       
+#> [28] sass_0.5.0             yaml_2.3.12            pillar_1.11.1         
+#> [31] pkgdown_2.2.1          crayon_1.5.3           jquerylib_0.1.4       
+#> [34] cachem_1.1.0           basilisk_1.24.0        tidyselect_1.2.1      
+#> [37] rvest_1.0.5            digest_0.6.39          stringi_1.8.9         
+#> [40] bookdown_0.48          labeling_0.4.3         fastmap_1.2.0         
+#> [43] grid_4.6.2             treemapify_2.6.1       cli_3.6.6             
+#> [46] magrittr_2.0.5         patchwork_1.3.2        withr_3.0.3           
+#> [49] filelock_1.0.3         scales_1.4.0           rmarkdown_2.32        
+#> [52] pwalign_1.8.0          XVector_0.52.0         httr_1.4.9            
+#> [55] otel_0.3.0             reticulate_1.47.0      cellranger_1.1.0      
+#> [58] ragg_1.5.2             png_0.1-9              memoise_2.0.1         
+#> [61] evaluate_1.0.5         knitr_1.52             IRanges_2.46.0        
+#> [64] immReferent_0.99.7     rlang_1.3.0            Rcpp_1.1.2            
+#> [67] glue_1.8.1             BiocManager_1.30.27    xml2_1.6.0            
+#> [70] directlabels_2026.8.27 BiocGenerics_0.58.1    jsonlite_2.0.0        
+#> [73] R6_2.6.1               systemfonts_1.3.4      fs_2.1.0
 ```

@@ -16,6 +16,7 @@ This article covers:
 ## Loading the Package
 
 ``` r
+
 library(deepMatchR)
 library(dplyr)
 ```
@@ -61,6 +62,7 @@ peptide-MHC binding prediction.
 ### Basic Usage
 
 ``` r
+
 # Define peptides and allele
 peptides <- c("SIINFEKL", "LLFGYPVYV", "GILGFVFTL")
 allele <- "A*02:01"
@@ -109,6 +111,7 @@ function estimates transplant risk by:
 ### Creating Genotypes
 
 ``` r
+
 recipient <- data.frame(
   A_1 = "A*02:01", A_2 = "A*03:01",
   B_1 = "B*07:02", B_2 = "B*08:01"
@@ -126,6 +129,7 @@ dgeno <- hlaGeno(donor)
 ### Total Risk Score
 
 ``` r
+
 total_risk <- calculatePeptideBindingLoad(
   recipient = rgeno,
   donor = dgeno,
@@ -138,6 +142,7 @@ print(total_risk)
 ### Per-Allele Summary
 
 ``` r
+
 summary_load <- calculatePeptideBindingLoad(
   recipient = rgeno,
   donor = dgeno,
@@ -154,6 +159,7 @@ print(summary_load)
 ### Detailed Peptide Results
 
 ``` r
+
 detailed_load <- calculatePeptideBindingLoad(
   recipient = rgeno,
   donor = dgeno,
@@ -189,6 +195,7 @@ The PWM backend uses pre-computed position-specific scoring matrices
 based on HLA supertypes:
 
 ``` r
+
 result_pwm <- calculatePeptideBindingLoad(
   recipient = rgeno,
   donor = dgeno,
@@ -206,6 +213,7 @@ print(result_pwm)
 ### Customizing Thresholds
 
 ``` r
+
 # Adjust binding thresholds
 result_custom <- calculatePeptideBindingLoad(
   recipient = rgeno,
@@ -267,14 +275,15 @@ Consider combining peptide binding predictions with:
 ## Session Information
 
 ``` r
+
 sessionInfo()
-#> R version 4.5.2 (2025-10-31)
+#> R version 4.6.2 (2026-10-29)
 #> Platform: x86_64-pc-linux-gnu
-#> Running under: Ubuntu 24.04.3 LTS
+#> Running under: Ubuntu 26.04.1 LTS
 #> 
 #> Matrix products: default
 #> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
 #> 
 #> locale:
 #>  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
@@ -289,30 +298,31 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] dplyr_1.1.4       deepMatchR_0.99.0 BiocStyle_2.38.0 
+#> [1] dplyr_1.2.1       deepMatchR_0.99.0 BiocStyle_2.40.0 
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] sass_0.4.10         generics_0.1.4      xml2_1.5.2         
-#>  [4] lattice_0.22-7      immReferent_0.99.6  digest_0.6.39      
-#>  [7] magrittr_2.0.4      evaluate_1.0.5      grid_4.5.2         
-#> [10] RColorBrewer_1.1-3  bookdown_0.46       fastmap_1.2.0      
-#> [13] cellranger_1.1.0    jsonlite_2.0.0      Matrix_1.7-4       
-#> [16] BiocManager_1.30.27 rvest_1.0.5         httr_1.4.7         
-#> [19] scales_1.4.0        Biostrings_2.78.0   textshaping_1.0.4  
-#> [22] jquerylib_0.1.4     cli_3.6.5           rlang_1.1.7        
-#> [25] crayon_1.5.3        XVector_0.50.0      cachem_1.1.0       
-#> [28] yaml_2.3.12         tools_4.5.2         dir.expiry_1.18.0  
-#> [31] parallel_4.5.2      memoise_2.0.1       ggplot2_4.0.1      
-#> [34] filelock_1.0.3      basilisk_1.22.0     BiocGenerics_0.56.0
-#> [37] reticulate_1.44.1   vctrs_0.7.1         R6_2.6.1           
-#> [40] png_0.1-8           stats4_4.5.2        lifecycle_1.0.5    
-#> [43] pwalign_1.6.0       Seqinfo_1.0.0       IRanges_2.44.0     
-#> [46] S4Vectors_0.48.0    fs_1.6.6            ragg_1.5.0         
-#> [49] pkgconfig_2.0.3     desc_1.4.3          pkgdown_2.2.0      
-#> [52] pillar_1.11.1       bslib_0.10.0        gtable_0.3.6       
-#> [55] data.table_1.18.0   glue_1.8.0          Rcpp_1.1.1         
-#> [58] systemfonts_1.3.1   xfun_0.56           tibble_3.3.1       
-#> [61] tidyselect_1.2.1    knitr_1.51          farver_2.1.2       
-#> [64] patchwork_1.3.2     htmltools_0.5.9     rmarkdown_2.30     
-#> [67] compiler_4.5.2      S7_0.2.1            readxl_1.4.5
+#>  [1] sass_0.5.0          generics_0.1.4      xml2_1.6.0         
+#>  [4] lattice_0.23-1      immReferent_0.99.7  digest_0.6.39      
+#>  [7] magrittr_2.0.5      evaluate_1.0.5      grid_4.6.2         
+#> [10] RColorBrewer_1.1-3  bookdown_0.48       fastmap_1.2.0      
+#> [13] cellranger_1.1.0    jsonlite_2.0.0      Matrix_1.7-6       
+#> [16] BiocManager_1.30.27 rvest_1.0.5         httr_1.4.9         
+#> [19] scales_1.4.0        Biostrings_2.80.2   textshaping_1.1.0  
+#> [22] jquerylib_0.1.4     cli_3.6.6           crayon_1.5.3       
+#> [25] rlang_1.3.0         XVector_0.52.0      cachem_1.1.0       
+#> [28] yaml_2.3.12         otel_0.3.0          tools_4.6.2        
+#> [31] dir.expiry_1.20.0   parallel_4.6.2      memoise_2.0.1      
+#> [34] ggplot2_4.0.4       filelock_1.0.3      basilisk_1.24.0    
+#> [37] BiocGenerics_0.58.1 reticulate_1.47.0   vctrs_0.7.3        
+#> [40] R6_2.6.1            png_0.1-9           stats4_4.6.2       
+#> [43] lifecycle_1.0.5     pwalign_1.8.0       Seqinfo_1.2.0      
+#> [46] IRanges_2.46.0      S4Vectors_0.50.3    fs_2.1.0           
+#> [49] ragg_1.5.2          pkgconfig_2.0.3     desc_1.4.3         
+#> [52] pkgdown_2.2.1       bslib_0.12.0        pillar_1.11.1      
+#> [55] gtable_0.3.6        data.table_1.18.6.1 glue_1.8.1         
+#> [58] Rcpp_1.1.2          systemfonts_1.3.4   xfun_0.63          
+#> [61] tibble_3.3.1        tidyselect_1.2.1    knitr_1.52         
+#> [64] farver_2.1.2        patchwork_1.3.2     htmltools_0.5.9    
+#> [67] rmarkdown_2.32      compiler_4.6.2      S7_1.0.0           
+#> [70] readxl_1.6.0
 ```

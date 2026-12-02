@@ -30,6 +30,7 @@ an overview of the main functions:
   sequence for a given HLA allele from the IMGT/HLA database.
 
   ``` r
+
   # Note: Requires internet connection
   getAlleleSequence("A*01:01")
   ```
@@ -38,6 +39,7 @@ an overview of the main functions:
   amino acid mismatches between two sequences.
 
   ``` r
+
   seq1 <- "YFAMYGEKVAHTHVDTLYVRYHY"
   seq2 <- "YFDMYGEKVAHTHVDTLYVRFHY"
   quantifyMismatch(seq1, seq2)
@@ -48,6 +50,7 @@ an overview of the main functions:
   eplet registry.
 
   ``` r
+
   quantifyEpletMismatch("A*01:01", "A*02:01")
   ```
 
@@ -57,6 +60,7 @@ an overview of the main functions:
   as a bar plot, with an optional table of antigen specificities.
 
   ``` r
+
   data(deepMatchR_example)
   plotAntibodies(deepMatchR_example[[1]], type = "SAB")
   ```
@@ -65,6 +69,7 @@ an overview of the main functions:
   reactivity from SAB results using a treemap, bar plot, or AUC plot.
 
   ``` r
+
   data(deepMatchR_example)
   plotEplets(deepMatchR_example[[1]], plot_type = "treemap")
   ```
@@ -74,6 +79,7 @@ an overview of the main functions:
   range of MFI cutoffs.
 
   ``` r
+
   data(deepMatchR_example)
   epletAUC(deepMatchR_example[[1]], plot_results = TRUE)
   ```
@@ -86,6 +92,7 @@ an overview of the main functions:
   learning model for MHC binding prediction.
 
   ``` r
+
   peptides <- c("SIINFEKL", "LLFGYPVYV", "GILGFVFTL")
   predictMHCnuggets(peptides, allele = "A*02:01", mhc_class = "I")
   ```
@@ -102,6 +109,7 @@ an overview of the main functions:
     4.1](https://services.healthtech.dtu.dk/services/NetMHCpan-4.1/)
 
   ``` r
+
   recipient <- hlaGeno(data.frame(A_1 = "A*02:01", A_2 = "A*03:01"))
   donor <- hlaGeno(data.frame(A_1 = "A*01:01", A_2 = "A*24:02"))
   calculatePeptideBindingLoad(recipient, donor, return = "summary")
@@ -152,6 +160,7 @@ to install NetMHCpan 4.1 separately:
 6.  **Use in deepMatchR**: Provide the path to the executable:
 
     ``` r
+
     calculatePeptideBindingLoad(
       recipient = rgeno,
       donor = dgeno,
@@ -169,6 +178,7 @@ to install NetMHCpan 4.1 separately:
 To run deepMatchR, open R and install deepMatchR from github:
 
 ``` r
+
 devtools::install_github("BorchLab/deepMatchR")
 ```
 
