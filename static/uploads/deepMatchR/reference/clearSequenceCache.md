@@ -30,7 +30,7 @@ Invisible NULL
 ``` r
 # Clear in-memory cache
 clearSequenceCache()
-#> Note: In-memory cache clearing requires restarting R session or re-sourcing functions
+#> Cleared the in-memory sequence cache (1 memoised lookup(s), 2 loaded IMGT set(s))
 
 # Clear filesystem cache
 clearSequenceCache(cache_dir = "~/.hla_cache")
