@@ -30,7 +30,7 @@ Invisible NULL
 ``` r
 # Clear in-memory cache
 clearSequenceCache()
-#> Cleared the in-memory sequence cache (1 memoised lookup(s), 2 loaded IMGT set(s))
+#> Cleared the in-memory sequence cache (1 memoised lookup(s), 2 loaded IMGT set(s), 3 residue projection(s))
 
 # Clear filesystem cache
 clearSequenceCache(cache_dir = "~/.hla_cache")

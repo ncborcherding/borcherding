@@ -38,7 +38,6 @@ BiocManager::install("deepMatchR")
 ``` r
 
 library(deepMatchR)
-library(dplyr)
 library(ggplot2)
 ```
 
@@ -204,6 +203,109 @@ copyNumber(dr)
 #> sim06    2    1    1    0
 ```
 
+### Match Grades
+
+[`matchGrade()`](https://www.borch.dev/uploads/deepMatchR/reference/matchGrade.md)
+reports the “X of N” grade donor selection actually runs on. `panel`
+names the conventional loci – `"6"` is A, B and DRB1, `"8"` adds C,
+`"10"` adds DQB1, `"12"` adds DPB1 – and `level` switches between
+comparing alleles and comparing serologic equivalents.
+
+``` r
+
+pair_geno <- hlaGeno(data.frame(
+  sample_id = c("recipient", "donor"),
+  A_1    = c("A*01:01", "A*01:01"),
+  A_2    = c("A*01:01", "A*02:01"),
+  B_1    = c("B*07:02", "B*07:02"),
+  B_2    = c("B*08:01", "B*08:01"),
+  DRB1_1 = c("DRB1*03:01", "DRB1*03:01"),
+  DRB1_2 = c("DRB1*04:01", "DRB1*04:01"),
+  stringsAsFactors = FALSE
+))
+
+rd_pair <- pairHLA(pair_geno, recipient = "recipient", donor = "donor",
+                   verbose = FALSE)
+matchGrade(rd_pair, panel = "6", verbose = FALSE)
+#>   pair_id recipient_id donor_id grade matched compared mm_hvg mm_gvh
+#> 1   pair1    recipient    donor   5/6       5        6      1      0
+#>   uncomparable     loci
+#> 1            0 A,B,DRB1
+```
+
+That pair is the textbook one-way mismatch, and it shows why the grade
+and the mismatch counts are reported separately. The recipient is
+homozygous `A*01:01`; the donor carries `A*01:01` and `A*02:01`. One of
+the two A slots is matched, so the grade is 5 of 6 – but the donor’s
+`A*02:01` is foreign to the recipient while the recipient carries
+nothing the donor lacks, so the mismatch exists in the host-versus-graft
+direction only. Swap the two and the directions swap with them. A
+measure that counted slots in both directions would report one mismatch
+either way and lose the distinction that decides a transplant.
+
+``` r
+
+matchGrade(rd_pair, panel = "6", return = "per_locus", verbose = FALSE)
+#>   pair_id recipient_id donor_id locus n_recipient n_donor matched compared
+#> 1   pair1    recipient    donor     A           2       2       1        2
+#> 2   pair1    recipient    donor     B           2       2       2        2
+#> 3   pair1    recipient    donor  DRB1           2       2       2        2
+#>   mm_hvg mm_gvh uncomparable
+#> 1      1      0            0
+#> 2      0      0            0
+#> 3      0      0            0
+```
+
+Antigen-level grading compares serologic equivalents instead of alleles,
+which is the classic 6/6 kidney grade. `A*02:01` and `A*02:06` are
+different alleles but both are A2:
+
+``` r
+
+split_geno <- hlaGeno(data.frame(
+  sample_id = c("recipient", "donor"),
+  A_1 = c("A*02:01", "A*02:06"),
+  A_2 = c("A*01:01", "A*01:01"),
+  stringsAsFactors = FALSE
+))
+split_pair <- pairHLA(split_geno, recipient = "recipient", donor = "donor",
+                      verbose = FALSE)
+
+matchGrade(split_pair, verbose = FALSE)$grade                   # allele level
+#> [1] "1/2"
+matchGrade(split_pair, level = "antigen", verbose = FALSE)$grade # antigen level
+#> [1] "2/2"
+```
+
+DRB3, DRB4 and DRB5 are graded from their copy number rather than from a
+column count, which is what the calls table was built for. A gene one
+side carries and the other genuinely lacks is one slot compared and a
+mismatch in that side’s direction; a gene both sides lack contributes to
+neither the numerator nor the denominator, so a shared absence is never
+credited as a match.
+
+``` r
+
+drb_geno <- hlaGeno(data.frame(
+  sample_id = c("recipient", "donor"),
+  DRB1_1 = c("DRB1*03:01", "DRB1*01:01"),
+  DRB1_2 = c("DRB1*03:01", "DRB1*01:01"),
+  DRB3_1 = c("DRB3*01:01", "DRBX*NNNN"),
+  DRB3_2 = c("DRB3*01:01", "DRBX*NNNN"),
+  stringsAsFactors = FALSE
+))
+drb_pair <- pairHLA(drb_geno, recipient = "recipient", donor = "donor",
+                    verbose = FALSE)
+
+matchGrade(drb_pair, return = "per_locus", verbose = FALSE)
+#>   pair_id recipient_id donor_id locus n_recipient n_donor matched compared
+#> 1   pair1    recipient    donor  DRB1           2       2       0        2
+#> 2   pair1    recipient    donor  DRB3           2       0       0        2
+#>   mm_hvg mm_gvh uncomparable
+#> 1      1      1            0
+#> 2      0      1            0
+```
+
 ## Sequence-Level Analysis
 
 ### Retrieving Allele Sequences
@@ -313,6 +415,63 @@ The detail output includes:
 | `filter_polarity` | `NULL` | Filter by polarity change (`TRUE`/`FALSE`/`NULL`) |
 | `return` | `"count"` | Output type: `"count"` or `"detail"` |
 | `na_action` | `"exclude"` | Handle unknown residues: `"exclude"`, `"error"`, `"count"` |
+
+### Residues and Positions
+
+Sequence comparison above counts differences between whole alleles. For
+work at the level of individual residues – fine mapping, per-position
+association testing, anything that has to line up with the eplet
+registry – the alleles first have to be put into one coordinate system.
+
+``` r
+
+# IMGT mature-protein numbering: position 1 is the first residue after the
+# signal peptide.
+alleleResidues(c("DRB1*01:01", "DRB1*04:01", "DRB1*15:01"),
+               positions = c(11, 13, 71, 86))
+#>            11  13  71  86 
+#> DRB1*01:01 "L" "F" "R" "G"
+#> DRB1*04:01 "V" "H" "K" "G"
+#> DRB1*15:01 "P" "R" "A" "V"
+```
+
+[`positionVariability()`](https://www.borch.dev/uploads/deepMatchR/reference/positionVariability.md)
+says which positions vary, and
+[`hlaDosage()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaDosage.md)
+turns a genotype object into the numeric matrix modelling wants, with
+features named `DRB1_86_G`:
+
+``` r
+
+dr_cohort <- hlaGeno(data.frame(
+  DRB1_1 = c("DRB1*15:01", "DRB1*04:01", "DRB1*03:01"),
+  DRB1_2 = c("DRB1*15:01", "DRB1*11:01", "DRB1*13:01")
+))
+
+hlaDosage(dr_cohort, positions = c(11, 86), verbose = FALSE)
+#>         DRB1_11_P DRB1_11_S DRB1_11_V DRB1_86_G DRB1_86_V
+#> sample1         2         0         0         0         2
+#> sample2         0         1         1         2         0
+#> sample3         0         2         0         0         2
+#> attr(,"features")
+#>   locus position residue
+#> 1  DRB1       11       P
+#> 2  DRB1       11       S
+#> 3  DRB1       11       V
+#> 4  DRB1       86       G
+#> 5  DRB1       86       V
+#> attr(,"n_typed")
+#>         DRB1
+#> sample1    2
+#> sample2    2
+#> sample3    2
+```
+
+The [Sequence & Mismatch
+Analysis](https://www.borch.dev/uploads/deepMatchR/articles/sequence-analysis.md)
+article covers the coordinate system, the antigen-binding domain
+defaults, and what the dosage denominator means when a locus is only
+half typed.
 
 ## Donor-Recipient Matching
 
@@ -549,6 +708,14 @@ binding_results <- tryCatch(
     NULL
   }
 )
+#> Installing pyenv ...
+#> Done! pyenv has been installed to '/home/runner/.local/share/r-reticulate/pyenv/bin/pyenv'.
+#> Using Python: /home/runner/.pyenv/versions/3.10.22/bin/python3.10
+#> Creating virtual environment '/home/runner/.cache/R/basilisk/1.24.0/deepMatchR/0.99.0/deepmatchrEnv_v2' ...
+#> Done!
+#> Installing packages: pip, wheel, setuptools
+#> Installing packages: 'mhcnuggets==2.4.1', 'tensorflow==2.19.1'
+#> Virtual environment '/home/runner/.cache/R/basilisk/1.24.0/deepMatchR/0.99.0/deepmatchrEnv_v2' successfully created.
 #> Predicting for 2 peptides
 #> Number of peptides skipped/total due to length 0 / 0
 #> Building model
@@ -680,12 +847,16 @@ Track antibody levels over multiple time points:
 
 # Simulate longitudinal data
 set.seed(123)
+# Scale each bead's MFI by a random factor to stand in for a later draw.
+scale_mfi <- function(df, lo, hi) {
+  df$NormalValue <- df$NormalValue * runif(nrow(df), lo, hi)
+  df
+}
+
 sab_data_list <- list(
   "01/01/2023" = deepMatchR_example[[1]],
-  "02/01/2023" = deepMatchR_example[[1]] %>%
-    mutate(NormalValue = NormalValue * runif(n(), 0.5, 0.8)),
-  "03/01/2023" = deepMatchR_example[[1]] %>%
-    mutate(NormalValue = NormalValue * runif(n(), 1, 3))
+  "02/01/2023" = scale_mfi(deepMatchR_example[[1]], 0.5, 0.8),
+  "03/01/2023" = scale_mfi(deepMatchR_example[[1]], 1, 3)
 )
 
 plotAntibodies(
@@ -854,7 +1025,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] ggplot2_4.0.4     dplyr_1.2.1       deepMatchR_0.99.0 BiocStyle_2.40.0 
+#> [1] ggplot2_4.0.4     deepMatchR_0.99.0 BiocStyle_2.40.0 
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] ggfittext_0.10.4       gtable_0.3.6           dir.expiry_1.20.0     
@@ -869,19 +1040,19 @@ sessionInfo()
 #> [28] yaml_2.3.12            pillar_1.11.1          pkgdown_2.2.1         
 #> [31] crayon_1.5.3           jquerylib_0.1.4        cachem_1.1.0          
 #> [34] basilisk_1.24.0        tidyselect_1.2.1       rvest_1.0.5           
-#> [37] digest_0.6.39          stringi_1.8.9          bookdown_0.48         
-#> [40] labeling_0.4.3         fastmap_1.2.0          grid_4.6.2            
-#> [43] treemapify_2.6.1       cli_3.6.6              magrittr_2.0.5        
-#> [46] patchwork_1.3.2        withr_3.0.3            filelock_1.0.3        
-#> [49] scales_1.4.0           rmarkdown_2.32         pwalign_1.8.0         
-#> [52] XVector_0.52.0         httr_1.4.9             otel_0.3.0            
-#> [55] reticulate_1.47.0      ragg_1.5.2             png_0.1-9             
-#> [58] memoise_2.0.1          evaluate_1.0.5         knitr_1.52            
-#> [61] IRanges_2.46.0         immReferent_0.99.7     rlang_1.3.0           
-#> [64] Rcpp_1.1.2             glue_1.8.1             BiocManager_1.30.27   
-#> [67] xml2_1.6.0             directlabels_2026.8.27 BiocGenerics_0.58.1   
-#> [70] jsonlite_2.0.0         R6_2.6.1               systemfonts_1.3.4     
-#> [73] fs_2.1.0
+#> [37] digest_0.6.39          stringi_1.8.9          dplyr_1.2.1           
+#> [40] bookdown_0.48          labeling_0.4.3         fastmap_1.2.0         
+#> [43] grid_4.6.2             treemapify_2.6.1       cli_3.6.6             
+#> [46] magrittr_2.0.5         patchwork_1.3.2        withr_3.0.3           
+#> [49] filelock_1.0.3         scales_1.4.0           rappdirs_0.3.4        
+#> [52] rmarkdown_2.32         pwalign_1.8.0          XVector_0.52.0        
+#> [55] httr_1.4.9             otel_0.3.0             reticulate_1.47.0     
+#> [58] ragg_1.5.2             png_0.1-9              memoise_2.0.1         
+#> [61] evaluate_1.0.5         knitr_1.52             IRanges_2.46.0        
+#> [64] immReferent_0.99.7     rlang_1.3.0            Rcpp_1.1.2            
+#> [67] glue_1.8.1             BiocManager_1.30.27    xml2_1.6.0            
+#> [70] directlabels_2026.8.27 BiocGenerics_0.58.1    jsonlite_2.0.0        
+#> [73] R6_2.6.1               systemfonts_1.3.4      fs_2.1.0
 ```
 
 ## Getting Help
@@ -889,4 +1060,4 @@ sessionInfo()
 If you have questions, suggestions, or encounter issues:
 
 - **GitHub Issues:**
-  [github.com/BorchLab/deepMatchR/issues](https://github.com/ncborcherding/deepMatchR/issues)
+  [github.com/BorchLab/deepMatchR/issues](https://github.com/BorchLab/deepMatchR/issues)

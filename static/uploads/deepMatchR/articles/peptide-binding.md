@@ -18,7 +18,6 @@ This article covers:
 ``` r
 
 library(deepMatchR)
-library(dplyr)
 ```
 
 ## Background
@@ -308,7 +307,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] dplyr_1.2.1       deepMatchR_0.99.0 BiocStyle_2.40.0 
+#> [1] deepMatchR_0.99.0 BiocStyle_2.40.0 
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] sass_0.5.0          generics_0.1.4      xml2_1.6.0         
@@ -321,17 +320,17 @@ sessionInfo()
 #> [22] cli_3.6.6           rlang_1.3.0         crayon_1.5.3       
 #> [25] XVector_0.52.0      cachem_1.1.0        yaml_2.3.12        
 #> [28] otel_0.3.0          tools_4.6.2         dir.expiry_1.20.0  
-#> [31] parallel_4.6.2      memoise_2.0.1       ggplot2_4.0.4      
-#> [34] filelock_1.0.3      basilisk_1.24.0     BiocGenerics_0.58.1
-#> [37] reticulate_1.47.0   vctrs_0.7.3         R6_2.6.1           
-#> [40] png_0.1-9           stats4_4.6.2        lifecycle_1.0.5    
-#> [43] pwalign_1.8.0       Seqinfo_1.2.0       IRanges_2.46.0     
-#> [46] S4Vectors_0.50.3    fs_2.1.0            ragg_1.5.2         
-#> [49] pkgconfig_2.0.3     desc_1.4.3          pkgdown_2.2.1      
-#> [52] bslib_0.12.0        pillar_1.11.1       gtable_0.3.6       
-#> [55] data.table_1.18.6.1 glue_1.8.1          Rcpp_1.1.2         
-#> [58] systemfonts_1.3.4   xfun_0.63           tibble_3.3.1       
-#> [61] tidyselect_1.2.1    knitr_1.52          farver_2.1.2       
-#> [64] htmltools_0.5.9     rmarkdown_2.32      compiler_4.6.2     
-#> [67] S7_1.0.0
+#> [31] parallel_4.6.2      memoise_2.0.1       dplyr_1.2.1        
+#> [34] ggplot2_4.0.4       filelock_1.0.3      basilisk_1.24.0    
+#> [37] BiocGenerics_0.58.1 reticulate_1.47.0   vctrs_0.7.3        
+#> [40] R6_2.6.1            png_0.1-9           stats4_4.6.2       
+#> [43] lifecycle_1.0.5     pwalign_1.8.0       Seqinfo_1.2.0      
+#> [46] IRanges_2.46.0      S4Vectors_0.50.3    fs_2.1.0           
+#> [49] ragg_1.5.2          pkgconfig_2.0.3     desc_1.4.3         
+#> [52] pkgdown_2.2.1       bslib_0.12.0        pillar_1.11.1      
+#> [55] gtable_0.3.6        data.table_1.18.6.1 glue_1.8.1         
+#> [58] Rcpp_1.1.2          systemfonts_1.3.4   xfun_0.63          
+#> [61] tibble_3.3.1        tidyselect_1.2.1    knitr_1.52         
+#> [64] farver_2.1.2        htmltools_0.5.9     rmarkdown_2.32     
+#> [67] compiler_4.6.2      S7_1.0.0
 ```

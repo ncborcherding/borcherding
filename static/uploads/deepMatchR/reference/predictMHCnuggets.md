@@ -119,30 +119,26 @@ bioRxiv. GitHub: https://github.com/KarchinLab/mhcnuggets
 ## Examples
 
 ``` r
-# \donttest{
-# MHCnuggets requires Python/TensorFlow and is not available on Windows
-if (.Platform$OS.type != "windows") {
-  res <- predictMHCnuggets(
-    peptides = c("SIINFEKL","LLFGYPVYV"),
-    allele   = "A*02:01",
-    mhc_class = "I",
-    rank_output = TRUE
-  )
-  head(res)
-}
-#> Installing pyenv ...
-#> Done! pyenv has been installed to '/home/runner/.local/share/r-reticulate/pyenv/bin/pyenv'.
-#> Using Python: /home/runner/.pyenv/versions/3.10.22/bin/python3.10
-#> Creating virtual environment '/home/runner/.cache/R/basilisk/1.24.0/deepMatchR/0.99.0/deepmatchrEnv_v2' ... 
-#> + /home/runner/.pyenv/versions/3.10.22/bin/python3.10 -m venv /home/runner/.cache/R/basilisk/1.24.0/deepMatchR/0.99.0/deepmatchrEnv_v2
-#> Done!
-#> Installing packages: pip, wheel, setuptools
-#> + /home/runner/.cache/R/basilisk/1.24.0/deepMatchR/0.99.0/deepmatchrEnv_v2/bin/python -m pip install --upgrade pip wheel setuptools
-#> Installing packages: 'mhcnuggets==2.4.1', 'tensorflow==2.19.1'
-#> + /home/runner/.cache/R/basilisk/1.24.0/deepMatchR/0.99.0/deepmatchrEnv_v2/bin/python -m pip install --upgrade --no-user 'mhcnuggets==2.4.1' 'tensorflow==2.19.1'
-#> Virtual environment '/home/runner/.cache/R/basilisk/1.24.0/deepMatchR/0.99.0/deepmatchrEnv_v2' successfully created.
-#>     peptide    ic50
-#> 1  SIINFEKL 5600.06
-#> 2 LLFGYPVYV  535.92
-# }
+# Which backends can run here. The mhcnuggets backend needs a managed
+# Python environment, so basilisk and reticulate -- both Suggests -- have
+# to be installed, and it does not run on Windows because of TensorFlow
+# and HDF5 path length limits.
+!.Platform$OS.type == "windows" &&
+  requireNamespace("basilisk", quietly = TRUE) &&
+  requireNamespace("reticulate", quietly = TRUE)
+#> [1] TRUE
+
+if (FALSE) { # \dontrun{
+# Not run by R CMD check. Having basilisk and reticulate installed is not
+# sufficient: the Python environment is built on first use, so this can
+# fail on a correctly configured machine, and a check that runs it inherits
+# that failure. The "pwm" and "netmhcpan" backends need no Python.
+res <- predictMHCnuggets(
+  peptides = c("SIINFEKL","LLFGYPVYV"),
+  allele   = "A*02:01",
+  mhc_class = "I",
+  rank_output = TRUE
+)
+head(res)
+} # }
 ```

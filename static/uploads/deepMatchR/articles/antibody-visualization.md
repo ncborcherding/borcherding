@@ -17,7 +17,6 @@ Antigen Bead (SAB) and Panel Reactive Antibody (PRA) assay results.
 ``` r
 
 library(deepMatchR)
-library(dplyr)
 library(ggplot2)
 ```
 
@@ -116,12 +115,16 @@ Track antibody levels over multiple time points:
 
 # Simulate longitudinal data
 set.seed(123)
+# Scale each bead's MFI by a random factor to stand in for a later draw.
+scale_mfi <- function(df, lo, hi) {
+  df$NormalValue <- df$NormalValue * runif(nrow(df), lo, hi)
+  df
+}
+
 sab_data_list <- list(
   "01/01/2023" = deepMatchR_example[[1]],
-  "02/01/2023" = deepMatchR_example[[1]] %>%
-    mutate(NormalValue = NormalValue * runif(n(), 0.5, 0.8)),
-  "03/01/2023" = deepMatchR_example[[1]] %>%
-    mutate(NormalValue = NormalValue * runif(n(), 1, 3))
+  "02/01/2023" = scale_mfi(deepMatchR_example[[1]], 0.5, 0.8),
+  "03/01/2023" = scale_mfi(deepMatchR_example[[1]], 1, 3)
 )
 
 plotAntibodies(
@@ -380,7 +383,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] ggplot2_4.0.4     dplyr_1.2.1       deepMatchR_0.99.0 BiocStyle_2.40.0 
+#> [1] ggplot2_4.0.4     deepMatchR_0.99.0 BiocStyle_2.40.0 
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] sass_0.5.0             generics_0.1.4         xml2_1.6.0            
@@ -393,16 +396,17 @@ sessionInfo()
 #> [22] rlang_1.3.0            crayon_1.5.3           XVector_0.52.0        
 #> [25] withr_3.0.3            cachem_1.1.0           yaml_2.3.12           
 #> [28] otel_0.3.0             treemapify_2.6.1       parallel_4.6.2        
-#> [31] tools_4.6.2            memoise_2.0.1          BiocGenerics_0.58.1   
-#> [34] vctrs_0.7.3            R6_2.6.1               stats4_4.6.2          
-#> [37] lifecycle_1.0.5        pwalign_1.8.0          Seqinfo_1.2.0         
-#> [40] S4Vectors_0.50.3       fs_2.1.0               IRanges_2.46.0        
-#> [43] ragg_1.5.2             pkgconfig_2.0.3        desc_1.4.3            
-#> [46] pkgdown_2.2.1          pillar_1.11.1          bslib_0.12.0          
-#> [49] gtable_0.3.6           Rcpp_1.1.2             data.table_1.18.6.1   
-#> [52] glue_1.8.1             ggfittext_0.10.4       systemfonts_1.3.4     
-#> [55] xfun_0.63              tibble_3.3.1           tidyselect_1.2.1      
-#> [58] knitr_1.52             farver_2.1.2           patchwork_1.3.2       
-#> [61] htmltools_0.5.9        labeling_0.4.3         rmarkdown_2.32        
-#> [64] compiler_4.6.2         directlabels_2026.8.27 S7_1.0.0
+#> [31] tools_4.6.2            memoise_2.0.1          dplyr_1.2.1           
+#> [34] BiocGenerics_0.58.1    vctrs_0.7.3            R6_2.6.1              
+#> [37] stats4_4.6.2           lifecycle_1.0.5        pwalign_1.8.0         
+#> [40] Seqinfo_1.2.0          S4Vectors_0.50.3       fs_2.1.0              
+#> [43] IRanges_2.46.0         ragg_1.5.2             pkgconfig_2.0.3       
+#> [46] desc_1.4.3             pkgdown_2.2.1          pillar_1.11.1         
+#> [49] bslib_0.12.0           gtable_0.3.6           Rcpp_1.1.2            
+#> [52] data.table_1.18.6.1    glue_1.8.1             ggfittext_0.10.4      
+#> [55] systemfonts_1.3.4      xfun_0.63              tibble_3.3.1          
+#> [58] tidyselect_1.2.1       knitr_1.52             farver_2.1.2          
+#> [61] patchwork_1.3.2        htmltools_0.5.9        labeling_0.4.3        
+#> [64] rmarkdown_2.32         compiler_4.6.2         directlabels_2026.8.27
+#> [67] S7_1.0.0
 ```

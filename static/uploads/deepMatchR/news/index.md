@@ -108,6 +108,96 @@ the behaviour changes that came with it.
   number state afterwards, so a seeded fixture inside a larger
   simulation does not shift that simulation’s stream.
 
+### New: residue numbering, dosage and position variability
+
+- [`alleleResidues()`](https://www.borch.dev/uploads/deepMatchR/reference/alleleResidues.md)
+  puts every allele of a locus into IMGT mature-protein numbering –
+  position 1 is the first residue after the signal peptide, which is the
+  numbering the eplet registry, the published pocket definitions and the
+  HLA literature all use. It is the primitive the two verbs below sit
+  on, and it is useful on its own when you want the residues rather than
+  an encoding of them.
+- Numbering is derived locally rather than downloaded. Each allele is
+  aligned to its locus’s IMGT reference allele with the `pwalign`
+  machinery the package already carries, and positions are read off the
+  reference. That keeps `immReferent` the only route to IMGT: deepMatchR
+  gains no second downloader and no second cache that could disagree
+  with it about the release. The trade-off is that residues an allele
+  inserts relative to the reference are dropped, because IMGT names
+  those with letter suffixes (`104A`) this coordinate system cannot
+  express; no such insertion occurs in the antigen-binding domain of any
+  classical locus.
+- The derivation is checked rather than asserted. Eplet names in
+  `deepMatchR_eplets` encode a position and the residue expected there,
+  so the bundled registry is an independent test of the coordinate
+  system: agreement is 99.7-100% across HLA-A, -B, -C, -DRB1/3/4/5,
+  -DQA1, -DQB1, -DPA1 and -DPB1, and the residual rows are ones whose
+  allele name no longer matches the protein it had in the registry’s
+  IMGT release. A shifted coordinate system would put that figure near
+  zero. The per-locus signal-peptide length is verified against the
+  reference allele’s mature-start motif on every load, so a future IMGT
+  release that moved it would fail loudly instead of renumbering
+  everything by one.
+- Partial IMGT entries are placed by the alignment rather than by an
+  offset, which matters more than it sounds: well over a quarter of the
+  protein entries for the classical loci are translations of exon 2
+  alone or exons 2-3 alone, and those begin at mature residue 2, because
+  the first codon of the mature class I protein straddles the exon 1/2
+  boundary. Positions such an entry does not cover come back `NA` rather
+  than as a residue shifted out of frame.
+- [`hlaDosage()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaDosage.md)
+  encodes a genotype object as the number of copies carrying each amino
+  acid at each position – features named `DRB1_86_G` – which is the
+  numeric representation per-position association testing, fine mapping
+  and PCA of allele space all want and an allele name cannot provide.
+  `encoding` switches between copy counts and presence, `domain`
+  defaults to the antigen-binding domain, and the returned matrix
+  carries a `features` data.frame and the per-locus dosage denominator
+  as attributes.
+- Dosage counts *typed* copies, and says so. A locus with one resolved
+  call and an untyped second slot has a denominator of 1, recorded in
+  the `n_typed` attribute; `copies = "two"` applies the homozygous
+  assumption that most labs report under, but you have to ask for it. A
+  locus typed and found genuinely absent is 0 at every residue rather
+  than `NA`, since the gene really carries none – the distinction the
+  calls table was built to hold.
+- [`positionVariability()`](https://www.borch.dev/uploads/deepMatchR/reference/positionVariability.md)
+  reports Shannon entropy, the Wu-Kabat variability coefficient and the
+  residue count per position, over an allele vector or over a cohort.
+  Both measures are given because they disagree usefully: entropy ranks
+  a position with two common residues highly, Wu-Kabat ranks one with a
+  dominant residue and many rare ones highly. `weight` chooses between
+  counting every typed copy in the cohort and counting each distinct
+  allele once.
+
+### New: match grades
+
+- [`matchGrade()`](https://www.borch.dev/uploads/deepMatchR/reference/matchGrade.md)
+  reports the “X of N” grade donor selection runs on – 6/6 and 8/8 in
+  solid organ, 8/8, 10/10 and 12/12 in haematopoietic cell transplant –
+  with `panel` naming the conventional loci and `level` switching
+  between allele and antigen (serologic) comparison. The default
+  resolution is two fields, because a clinical allele-level grade is a
+  two-field grade and comparing four-field typings verbatim would score
+  `A*02:01:01:01` against `A*02:01:01:02` as a mismatch.
+- The grade counts matched slots, while the `mm_hvg` and `mm_gvh`
+  columns beside it count distinct foreign alleles per direction. That
+  separation is the point: a recipient homozygous for `A*01:01` against
+  a donor carrying `A*01:01` and `A*02:01` is one matched slot of two,
+  one mismatch to the recipient and none to the donor. Counting slots in
+  both directions would report one either way and lose the one-way
+  mismatch that decides a transplant.
+- DRB3/4/5 are handled from their copy number rather than from column
+  count, which is what the calls table was built for. A gene one side
+  carries and the other genuinely lacks is one slot compared and a
+  mismatch in that side’s direction; a gene both sides lack contributes
+  to neither numerator nor denominator, so a shared absence is not
+  credited as a match; and a locus that was never on the panel stays out
+  of the result entirely.
+- `denominator = "observed"` lets an incompletely typed locus lower the
+  denominator instead of silently scoring as mismatched, while `"panel"`
+  fixes two slots per locus for the conventional reading of “8/8”.
+
 ### New: pairs, cohorts and Bioconductor containers
 
 - [`pairHLA()`](https://www.borch.dev/uploads/deepMatchR/reference/pairHLA.md)
@@ -194,15 +284,44 @@ the behaviour changes that came with it.
 - `toSerology(return = "genotype")` hand-rolled the object and would
   have dropped any field added to the class. It routes through the
   constructor.
+- [`updateWmdaData()`](https://www.borch.dev/uploads/deepMatchR/reference/updateWmdaData.md)
+  produced non-serologic results for most class I and DRB1 alleles.
+  `rel_dna_ser.txt` does not always name an antigen: for roughly half of
+  those alleles it gives a four-digit allele-level code instead, so
+  `A*02:01` is reported as `0201` rather than `2`, and the old parser
+  pasted that onto the locus prefix to yield “A0201”. The codes are now
+  rolled up to their antigen using the fourth field of
+  `rel_ser_ser.txt`, which the parser had been ignoring. The roll-up has
+  to be a lookup rather than string surgery, because the leading digits
+  are not the antigen – `4013` is B47, `1502` is B75 and `4802` is B72.
+  Codes WMDA does not list, which is all of DPB1, fall back to the
+  leading digits with zero-padding removed.
+- `.parseSerSer()` joined broad-to-split relationships with `|` while
+  the bundled `deepMatchR_wmda_splits` table and `rel_ser_ser.txt`
+  itself use `/`, so `resolve_splits = TRUE` could not read its own
+  downloaded data. Both sides now use `/`.
+- The
+  [`updateWmdaData()`](https://www.borch.dev/uploads/deepMatchR/reference/updateWmdaData.md)
+  and
+  [`clearWmdaCache()`](https://www.borch.dev/uploads/deepMatchR/reference/clearWmdaCache.md)
+  examples wrote to and deleted the real user cache.
+  `R CMD check --as-cran` runs `\donttest` examples, so checking the
+  package downloaded fresh WMDA data into
+  [`tools::R_user_dir()`](https://rdrr.io/r/tools/userdir.html) and
+  every later
+  [`toSerology()`](https://www.borch.dev/uploads/deepMatchR/reference/toSerology.md)
+  call in that session – the test suite included – read it instead of
+  the bundled tables. Both examples are now `\dontrun`.
 
 ### Dependencies and packaging
 
 - `Imports` drops to 13 from 17. `dplyr` is gone – it was used by one
   function, and `data.table` was already a hard dependency, so carrying
-  both made no sense; this removes the largest transitive tree in the
-  package. `basilisk`, `reticulate`, `patchwork` and `readxl` move to
-  `Suggests` behind runtime checks, so a managed Python environment is
-  no longer forced on users who never touch the mhcnuggets backend.
+  both made no sense (the five vignettes dropped it too); this removes
+  the largest transitive tree in the package. `basilisk`, `reticulate`,
+  `patchwork` and `readxl` move to `Suggests` behind runtime checks, so
+  a managed Python environment is no longer forced on users who never
+  touch the mhcnuggets backend.
 - `rappdirs` is replaced by base
   [`tools::R_user_dir()`](https://rdrr.io/r/tools/userdir.html), which
   is what Bioconductor expects for a cache location. `pracma` and

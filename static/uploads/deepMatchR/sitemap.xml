@@ -11,6 +11,7 @@
 <url><loc>https://www.borch.dev/uploads/deepMatchR/authors.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/index.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/news/index.html</loc></url>
+<url><loc>https://www.borch.dev/uploads/deepMatchR/reference/alleleResidues.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/as.data.frame.hla_genotype.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/asGLString.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/asSummarizedExperiment.html</loc></url>
@@ -46,6 +47,7 @@
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/getSequenceStats.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/hlaAlleles.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/hlaCalls.html</loc></url>
+<url><loc>https://www.borch.dev/uploads/deepMatchR/reference/hlaDosage.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/hlaFormats.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/hlaGeno.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/hlaLoci.html</loc></url>
@@ -59,11 +61,13 @@
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/isHomozygous.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/length.hla_pairs.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/loadHLA.html</loc></url>
+<url><loc>https://www.borch.dev/uploads/deepMatchR/reference/matchGrade.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/matchLoad.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/pairHLA.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/parseGLString.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/plotAntibodies.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/plotEplets.html</loc></url>
+<url><loc>https://www.borch.dev/uploads/deepMatchR/reference/positionVariability.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/predictMHCnuggets.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/print.hla_calls_list.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/print.hla_genotype.html</loc></url>

@@ -64,30 +64,22 @@ environment variable `DEEPMATCHR_CACHE_DIR` to a new location.
 ## Examples
 
 ``` r
-# Show default cache directory (does not download)
-cache_dir <- file.path(tempdir(), "wmda_test")
-print(cache_dir)
-#> [1] "/tmp/RtmpKbvwDR/wmda_test"
+# Where the cache that toSerology() reads would live. Nothing is
+# downloaded and nothing is written.
+print(tools::R_user_dir("deepMatchR", which = "cache"))
+#> [1] "/home/runner/.cache/R/deepMatchR"
 
-# \donttest{
-# Update to latest WMDA data (requires internet)
+if (FALSE) { # \dontrun{
+# Update to the latest WMDA data (requires internet). This writes to the
+# user cache above, so it is never run by R CMD check -- an example that
+# populated that cache would change what toSerology() returns for the rest
+# of the session.
 updateWmdaData()
-#> Downloading WMDA data (version: Latest)...
-#>   Downloading rel_dna_ser.txt...
-#>   Downloading rel_ser_ser.txt...
-#>   Downloading hla_nom_p.txt...
-#>   Saving to cache...
-#> Done! Cached 28597 serology mappings, 23 split mappings, 19494 P-groups
-#> Cache location: /home/runner/.cache/R/deepMatchR
 
 # Force re-download even if cache exists
 updateWmdaData(force = TRUE)
-#> Downloading WMDA data (version: Latest)...
-#>   Downloading rel_dna_ser.txt...
-#>   Downloading rel_ser_ser.txt...
-#>   Downloading hla_nom_p.txt...
-#>   Saving to cache...
-#> Done! Cached 28597 serology mappings, 23 split mappings, 19494 P-groups
-#> Cache location: /home/runner/.cache/R/deepMatchR
-# }
+
+# Download somewhere throwaway instead, leaving the real cache alone
+updateWmdaData(cache_dir = file.path(tempdir(), "wmda-scratch"))
+} # }
 ```

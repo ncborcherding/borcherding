@@ -87,11 +87,11 @@ uses the default cache location.</p></dd>
 <span class="r-in"><span><span class="fu">clearWmdaCache</span><span class="op">(</span>cache_dir <span class="op">=</span> <span class="va">cache_dir</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> No WMDA cache found</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="co"># Clear the default WMDA cache</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="co"># Clear the default WMDA cache. Not run by R CMD check: it would delete a</span></span></span>
+<span class="r-in"><span><span class="co"># cache the user built with updateWmdaData().</span></span></span>
 <span class="r-in"><span><span class="fu">clearWmdaCache</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> No WMDA cache found</span>
-<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

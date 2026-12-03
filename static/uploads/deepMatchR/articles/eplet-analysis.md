@@ -15,7 +15,6 @@ This article covers eplet-based analysis in **deepMatchR**.
 ``` r
 
 library(deepMatchR)
-library(dplyr)
 ```
 
 ## Understanding Eplets
@@ -25,7 +24,7 @@ library(dplyr)
 Eplets are small configurations of polymorphic amino acid residues on
 the molecular surface of HLA molecules. They were originally defined by
 the HLAMatchmaker algorithm and are catalogued in the [Eplet
-Registry](http://www.epregistry.com.br/).
+Registry](https://www.epregistry.com.br/).
 
 Key concepts:
 
@@ -243,7 +242,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] dplyr_1.2.1       deepMatchR_0.99.0 BiocStyle_2.40.0 
+#> [1] deepMatchR_0.99.0 BiocStyle_2.40.0 
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] sass_0.5.0          generics_0.1.4      xml2_1.6.0         
@@ -255,15 +254,15 @@ sessionInfo()
 #> [19] jquerylib_0.1.4     cli_3.6.6           rlang_1.3.0        
 #> [22] crayon_1.5.3        XVector_0.52.0      cachem_1.1.0       
 #> [25] yaml_2.3.12         otel_0.3.0          parallel_4.6.2     
-#> [28] tools_4.6.2         memoise_2.0.1       ggplot2_4.0.4      
-#> [31] BiocGenerics_0.58.1 vctrs_0.7.3         R6_2.6.1           
-#> [34] stats4_4.6.2        lifecycle_1.0.5     pwalign_1.8.0      
-#> [37] Seqinfo_1.2.0       S4Vectors_0.50.3    fs_2.1.0           
-#> [40] IRanges_2.46.0      ragg_1.5.2          pkgconfig_2.0.3    
-#> [43] desc_1.4.3          pkgdown_2.2.1       pillar_1.11.1      
-#> [46] bslib_0.12.0        gtable_0.3.6        data.table_1.18.6.1
-#> [49] glue_1.8.1          systemfonts_1.3.4   xfun_0.63          
-#> [52] tibble_3.3.1        tidyselect_1.2.1    knitr_1.52         
-#> [55] farver_2.1.2        htmltools_0.5.9     rmarkdown_2.32     
-#> [58] compiler_4.6.2      S7_1.0.0
+#> [28] tools_4.6.2         memoise_2.0.1       dplyr_1.2.1        
+#> [31] ggplot2_4.0.4       BiocGenerics_0.58.1 vctrs_0.7.3        
+#> [34] R6_2.6.1            stats4_4.6.2        lifecycle_1.0.5    
+#> [37] pwalign_1.8.0       Seqinfo_1.2.0       S4Vectors_0.50.3   
+#> [40] fs_2.1.0            IRanges_2.46.0      ragg_1.5.2         
+#> [43] pkgconfig_2.0.3     desc_1.4.3          pkgdown_2.2.1      
+#> [46] pillar_1.11.1       bslib_0.12.0        gtable_0.3.6       
+#> [49] data.table_1.18.6.1 glue_1.8.1          systemfonts_1.3.4  
+#> [52] xfun_0.63           tibble_3.3.1        tidyselect_1.2.1   
+#> [55] knitr_1.52          farver_2.1.2        htmltools_0.5.9    
+#> [58] rmarkdown_2.32      compiler_4.6.2      S7_1.0.0
 ```

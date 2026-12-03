@@ -84,6 +84,8 @@ Assemble recipient-donor pairs and score a whole cohort
   : Assemble Recipient-Donor Pairs
 - [`matchLoad()`](https://www.borch.dev/uploads/deepMatchR/reference/matchLoad.md)
   : Score Every Pair With Any Mismatch Metric
+- [`matchGrade()`](https://www.borch.dev/uploads/deepMatchR/reference/matchGrade.md)
+  : Antigen and allele match grades
 - [`hlaPairs()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaPairs.md)
   : The edge table of a pair object
 - [`print(`*`<hla_pairs>`*`)`](https://www.borch.dev/uploads/deepMatchR/reference/print.hla_pairs.md)
@@ -119,6 +121,17 @@ Functions for retrieving and comparing HLA sequences
   : Get Sequence Statistics
 - [`clearSequenceCache()`](https://www.borch.dev/uploads/deepMatchR/reference/clearSequenceCache.md)
   : Clear Sequence Cache
+
+## Residues & Positions
+
+Put alleles into IMGT numbering, then encode or summarise positions
+
+- [`alleleResidues()`](https://www.borch.dev/uploads/deepMatchR/reference/alleleResidues.md)
+  : Residues Carried by HLA Alleles at IMGT Positions
+- [`hlaDosage()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaDosage.md)
+  : Residue Dosage Matrix for a Genotype Object
+- [`positionVariability()`](https://www.borch.dev/uploads/deepMatchR/reference/positionVariability.md)
+  : Amino Acid Variability per IMGT Position
 
 ## Eplet Analysis
 
