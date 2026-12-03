@@ -44,6 +44,8 @@
     <li><a class="dropdown-item" href="../articles/sequence-analysis.html">Sequence &amp; Mismatch Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/eplet-analysis.html">Eplet Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/peptide-binding.html">Peptide Binding Prediction</a></li>
+    <li><a class="dropdown-item" href="../articles/clinical-matching.html">Clinical Matching</a></li>
+    <li><a class="dropdown-item" href="../articles/population-genetics.html">Population Genetics</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Visualization</h6></li>
     <li><a class="dropdown-item" href="../articles/antibody-visualization.html">Antibody Visualization</a></li>
@@ -385,6 +387,33 @@ never credited as a match.</p>
 <span><span class="co">#&gt; 1      1      1            0</span></span>
 <span><span class="co">#&gt; 2      0      1            0</span></span></code></pre></div>
 </div>
+<div class="section level3">
+<h3 id="dpb1-permissiveness">DPB1 Permissiveness<a class="anchor" aria-label="anchor" href="#dpb1-permissiveness"></a>
+</h3>
+<p>DPB1 is mismatched in most unrelated-donor transplants, so the grade
+is rarely the useful number there. <code><a href="../reference/dpb1TCE.html">dpb1TCE()</a></code> sorts DPB1
+alleles into T-cell-epitope immunogenicity groups – 1 the most
+immunogenic, 3 the least – and classifies a mismatch by comparing
+groups.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dp_geno</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hlaGeno.html">hlaGeno</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  sample_id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"recipient"</span>, <span class="st">"donor"</span><span class="op">)</span>,</span>
+<span>  DPB1_1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DPB1*04:01"</span>, <span class="st">"DPB1*03:01"</span><span class="op">)</span>,</span>
+<span>  DPB1_2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DPB1*04:02"</span>, <span class="st">"DPB1*04:01"</span><span class="op">)</span>,</span>
+<span>  stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">dp_pair</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pairHLA.html">pairHLA</a></span><span class="op">(</span><span class="va">dp_geno</span>, recipient <span class="op">=</span> <span class="st">"recipient"</span>, donor <span class="op">=</span> <span class="st">"donor"</span>,</span>
+<span>                   verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/dpb1TCE.html">dpb1TCE</a></span><span class="op">(</span><span class="va">dp_pair</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   pair_id recipient_id donor_id rec_group don_group mismatch     classification</span></span>
+<span><span class="co">#&gt; 1   pair1    recipient    donor         3         2     TRUE non-permissive HvG</span></span></code></pre></div>
+<p>The donor carries group 2 against a group 3 recipient, so the
+recipient can respond to material the graft carries: non-permissive in
+the host-versus-graft direction. See the <em>Clinical Matching</em>
+article for the full treatment, including why a DPB1-identical pair is
+reported as <code>"matched"</code> rather than permissive.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="sequence-level-analysis">Sequence-Level Analysis<a class="anchor" aria-label="anchor" href="#sequence-level-analysis"></a>
@@ -394,10 +423,10 @@ never credited as a match.</p>
 </h3>
 <p>The <code><a href="../reference/getAlleleSequence.html">getAlleleSequence()</a></code> function retrieves protein
 sequences from the IMGT/HLA database.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Get the amino acid sequence for A*01:01</span></span>
 <span><span class="va">a0101_seq</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/getAlleleSequence.html">getAlleleSequence</a></span><span class="op">(</span><span class="st">"A*01:01"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># View first 50 amino acids</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">a0101_seq</span>, <span class="fl">1</span>, <span class="fl">50</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "MAVMAPRTLLLLLSGALALTQTWAGSHSMRYFFTSVSRPGRGEPRFIAVG"</span></span></code></pre></div>
@@ -411,7 +440,7 @@ biophysical properties.</p>
 <div class="section level4">
 <h4 id="basic-usage">Basic Usage<a class="anchor" aria-label="anchor" href="#basic-usage"></a>
 </h4>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">seq1</span> <span class="op">&lt;-</span> <span class="st">"YFAMYGEKVAHTHVDTLYVRYHY"</span></span>
 <span><span class="va">seq2</span> <span class="op">&lt;-</span> <span class="st">"YFDMYGEKVAHTHVDTLYVRFHY"</span></span>
 <span></span>
@@ -431,7 +460,7 @@ neutral</li>
 <strong>Polarity:</strong> Nonpolar {A,V,L,I,P,M,F,W,G}; Polar
 {S,T,N,Q,Y,C,H,K,R,D,E}</li>
 </ul>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Only charge-changing mismatches</span></span>
 <span><span class="fu"><a href="../reference/quantifyMismatch.html">quantifyMismatch</a></span><span class="op">(</span><span class="va">seq1</span>, </span>
 <span>                 <span class="va">seq2</span>, </span>
@@ -454,7 +483,7 @@ neutral</li>
 <div class="section level4">
 <h4 id="detailed-position-by-position-analysis">Detailed Position-by-Position Analysis<a class="anchor" aria-label="anchor" href="#detailed-position-by-position-analysis"></a>
 </h4>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">details</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/quantifyMismatch.html">quantifyMismatch</a></span><span class="op">(</span><span class="va">seq1</span>, </span>
 <span>                            <span class="va">seq2</span>, </span>
 <span>                            return <span class="op">=</span> <span class="st">"detail"</span><span class="op">)</span></span>
@@ -545,7 +574,7 @@ For work at the level of individual residues – fine mapping,
 per-position association testing, anything that has to line up with the
 eplet registry – the alleles first have to be put into one coordinate
 system.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># IMGT mature-protein numbering: position 1 is the first residue after the</span></span>
 <span><span class="co"># signal peptide.</span></span>
 <span><span class="fu"><a href="../reference/alleleResidues.html">alleleResidues</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DRB1*01:01"</span>, <span class="st">"DRB1*04:01"</span>, <span class="st">"DRB1*15:01"</span><span class="op">)</span>,</span>
@@ -557,7 +586,7 @@ system.</p>
 <p><code><a href="../reference/positionVariability.html">positionVariability()</a></code> says which positions vary, and
 <code><a href="../reference/hlaDosage.html">hlaDosage()</a></code> turns a genotype object into the numeric matrix
 modelling wants, with features named <code>DRB1_86_G</code>:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dr_cohort</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hlaGeno.html">hlaGeno</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  DRB1_1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DRB1*15:01"</span>, <span class="st">"DRB1*04:01"</span>, <span class="st">"DRB1*03:01"</span><span class="op">)</span>,</span>
 <span>  DRB1_2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DRB1*15:01"</span>, <span class="st">"DRB1*11:01"</span>, <span class="st">"DRB1*13:01"</span><span class="op">)</span></span>
@@ -597,7 +626,7 @@ acid mismatches across HLA loci between a donor and recipient.</p>
 <div class="section level4">
 <h4 id="total-mismatch-load">Total Mismatch Load<a class="anchor" aria-label="anchor" href="#total-mismatch-load"></a>
 </h4>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/calculateMismatchLoad.html">calculateMismatchLoad</a></span><span class="op">(</span><span class="va">rgeno</span>, </span>
 <span>                      <span class="va">dgeno</span>, </span>
 <span>                      parallel <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
@@ -606,7 +635,7 @@ acid mismatches across HLA loci between a donor and recipient.</p>
 <div class="section level4">
 <h4 id="per-locus-breakdown">Per-Locus Breakdown<a class="anchor" aria-label="anchor" href="#per-locus-breakdown"></a>
 </h4>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">per_locus</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculateMismatchLoad.html">calculateMismatchLoad</a></span><span class="op">(</span></span>
 <span>  <span class="va">rgeno</span>, <span class="va">dgeno</span>,</span>
 <span>  return <span class="op">=</span> <span class="st">"per_locus"</span>,</span>
@@ -624,7 +653,7 @@ acid mismatches across HLA loci between a donor and recipient.</p>
 </h4>
 <p>View mismatches between each recipient-donor allele pair at a
 specific locus:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mB</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculateMismatchLoad.html">calculateMismatchLoad</a></span><span class="op">(</span></span>
 <span>  <span class="va">rgeno</span>, <span class="va">dgeno</span>,</span>
 <span>  return <span class="op">=</span> <span class="st">"pairwise"</span>,</span>
@@ -640,7 +669,7 @@ specific locus:</p>
 <div class="section level4">
 <h4 id="applying-filters">Applying Filters<a class="anchor" aria-label="anchor" href="#applying-filters"></a>
 </h4>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Charge-changing mismatches only</span></span>
 <span><span class="fu"><a href="../reference/calculateMismatchLoad.html">calculateMismatchLoad</a></span><span class="op">(</span><span class="va">rgeno</span>, </span>
 <span>                      <span class="va">dgeno</span>, </span>
@@ -745,7 +774,7 @@ immunogenicity.</p>
 </h3>
 <p>The <code><a href="../reference/quantifyEpletMismatch.html">quantifyEpletMismatch()</a></code> function calculates the
 number of non-shared eplets between two alleles.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Basic eplet comparison (A1/A2 evidence level)</span></span>
 <span><span class="fu"><a href="../reference/quantifyEpletMismatch.html">quantifyEpletMismatch</a></span><span class="op">(</span><span class="st">"A*01:01"</span>, </span>
 <span>                      <span class="st">"A*02:01"</span><span class="op">)</span></span>
@@ -772,7 +801,7 @@ donor-specific eplets across all loci.</p>
 <div class="section level4">
 <h4 id="total-eplet-load">Total Eplet Load<a class="anchor" aria-label="anchor" href="#total-eplet-load"></a>
 </h4>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/calculateEpletLoad.html">calculateEpletLoad</a></span><span class="op">(</span><span class="va">rgeno</span>, </span>
 <span>                   <span class="va">dgeno</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 19</span></span></code></pre></div>
@@ -780,7 +809,7 @@ donor-specific eplets across all loci.</p>
 <div class="section level4">
 <h4 id="per-locus-summary">Per-Locus Summary<a class="anchor" aria-label="anchor" href="#per-locus-summary"></a>
 </h4>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">per</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculateEpletLoad.html">calculateEpletLoad</a></span><span class="op">(</span><span class="va">rgeno</span>, </span>
 <span>                          <span class="va">dgeno</span>, </span>
 <span>                          return <span class="op">=</span> <span class="st">"per_locus"</span><span class="op">)</span></span>
@@ -794,7 +823,7 @@ donor-specific eplets across all loci.</p>
 <div class="section level4">
 <h4 id="pairwise-allele-matrix-1">Pairwise Allele Matrix<a class="anchor" aria-label="anchor" href="#pairwise-allele-matrix-1"></a>
 </h4>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mB</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculateEpletLoad.html">calculateEpletLoad</a></span><span class="op">(</span></span>
 <span>  <span class="va">rgeno</span>, <span class="va">dgeno</span>,</span>
 <span>  return <span class="op">=</span> <span class="st">"pairwise"</span>,</span>
@@ -809,7 +838,7 @@ donor-specific eplets across all loci.</p>
 <div class="section level4">
 <h4 id="applying-evidence-and-exposition-filters">Applying Evidence and Exposition Filters<a class="anchor" aria-label="anchor" href="#applying-evidence-and-exposition-filters"></a>
 </h4>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># High-exposition eplets only</span></span>
 <span><span class="fu"><a href="../reference/calculateEpletLoad.html">calculateEpletLoad</a></span><span class="op">(</span><span class="va">rgeno</span>, </span>
 <span>                   <span class="va">dgeno</span>, </span>
@@ -847,7 +876,7 @@ does not run on Windows at all, because of TensorFlow/HDF5 path length
 limits. The <code>pwm</code> and <code>netmhcpan</code> backends of
 <code><a href="../reference/calculatePeptideBindingLoad.html">calculatePeptideBindingLoad()</a></code> need no Python.</p>
 </blockquote>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Define peptides and allele</span></span>
 <span><span class="va">peptides</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SIINFEKL"</span>, <span class="st">"LLFGYPVYV"</span><span class="op">)</span></span>
 <span><span class="va">allele</span> <span class="op">&lt;-</span> <span class="st">"A*02:01"</span></span>
@@ -912,7 +941,7 @@ scores</li>
 <div class="section level4">
 <h4 id="total-risk-score">Total Risk Score<a class="anchor" aria-label="anchor" href="#total-risk-score"></a>
 </h4>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">total_risk</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculatePeptideBindingLoad.html">calculatePeptideBindingLoad</a></span><span class="op">(</span></span>
 <span>  recipient <span class="op">=</span> <span class="va">rgeno</span>,</span>
 <span>  donor <span class="op">=</span> <span class="va">dgeno</span>,</span>
@@ -924,7 +953,7 @@ scores</li>
 <div class="section level4">
 <h4 id="per-allele-summary">Per-Allele Summary<a class="anchor" aria-label="anchor" href="#per-allele-summary"></a>
 </h4>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">summary_load</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculatePeptideBindingLoad.html">calculatePeptideBindingLoad</a></span><span class="op">(</span></span>
 <span>  recipient <span class="op">=</span> <span class="va">rgeno</span>,</span>
 <span>  donor <span class="op">=</span> <span class="va">dgeno</span>,</span>
@@ -944,7 +973,7 @@ scores</li>
 <div class="section level4">
 <h4 id="detailed-peptide-level-results">Detailed Peptide-Level Results<a class="anchor" aria-label="anchor" href="#detailed-peptide-level-results"></a>
 </h4>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">detailed_load</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculatePeptideBindingLoad.html">calculatePeptideBindingLoad</a></span><span class="op">(</span></span>
 <span>  recipient <span class="op">=</span> <span class="va">rgeno</span>,</span>
 <span>  donor <span class="op">=</span> <span class="va">dgeno</span>,</span>
@@ -972,7 +1001,7 @@ publication-quality visualizations of SAB and PRA assay data.</p>
 <div class="section level4">
 <h4 id="sab-bar-plot">SAB Bar Plot<a class="anchor" aria-label="anchor" href="#sab-bar-plot"></a>
 </h4>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotAntibodies.html">plotAntibodies</a></span><span class="op">(</span></span>
 <span>  result_file <span class="op">=</span> <span class="va">deepMatchR_example</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"SAB"</span>,</span>
@@ -986,7 +1015,7 @@ publication-quality visualizations of SAB and PRA assay data.</p>
 <div class="section level4">
 <h4 id="pra-bar-plot">PRA Bar Plot<a class="anchor" aria-label="anchor" href="#pra-bar-plot"></a>
 </h4>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotAntibodies.html">plotAntibodies</a></span><span class="op">(</span></span>
 <span>  result_file <span class="op">=</span> <span class="va">deepMatchR_example</span><span class="op">[[</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"PRA"</span>,</span>
@@ -1000,7 +1029,7 @@ publication-quality visualizations of SAB and PRA assay data.</p>
 <h4 id="time-series-trend-plot">Time-Series Trend Plot<a class="anchor" aria-label="anchor" href="#time-series-trend-plot"></a>
 </h4>
 <p>Track antibody levels over multiple time points:</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Simulate longitudinal data</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
 <span><span class="co"># Scale each bead's MFI by a random factor to stand in for a later draw.</span></span>
@@ -1034,7 +1063,7 @@ provides a more robust measure than a single cutoff.</p>
 <div class="section level4">
 <h4 id="visualize-reactivity-curves">Visualize Reactivity Curves<a class="anchor" aria-label="anchor" href="#visualize-reactivity-curves"></a>
 </h4>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/calculateAUC.html">epletAUC</a></span><span class="op">(</span></span>
 <span>  result_file <span class="op">=</span> <span class="va">deepMatchR_example</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  group_by <span class="op">=</span> <span class="st">"evidence"</span>,</span>
@@ -1050,7 +1079,7 @@ provides a more robust measure than a single cutoff.</p>
 <div class="section level4">
 <h4 id="get-auc-values-as-data">Get AUC Values as Data<a class="anchor" aria-label="anchor" href="#get-auc-values-as-data"></a>
 </h4>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">auc_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculateAUC.html">epletAUC</a></span><span class="op">(</span></span>
 <span>  result_file <span class="op">=</span> <span class="va">deepMatchR_example</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  plot_results <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -1071,7 +1100,7 @@ provides a more robust measure than a single cutoff.</p>
 <div class="section level4">
 <h4 id="advanced-filtering">Advanced Filtering<a class="anchor" aria-label="anchor" href="#advanced-filtering"></a>
 </h4>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/calculateAUC.html">epletAUC</a></span><span class="op">(</span></span>
 <span>  result_file <span class="op">=</span> <span class="va">deepMatchR_example</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  label <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -1092,7 +1121,7 @@ types for eplet reactivity data.</p>
 </h4>
 <p>Ideal for an overview of eplet prominence. Tile area represents
 importance (positive beads x positivity rate):</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotEplets.html">plotEplets</a></span><span class="op">(</span></span>
 <span>  result_file <span class="op">=</span> <span class="va">deepMatchR_example</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  plot_type <span class="op">=</span> <span class="st">"treemap"</span>,</span>
@@ -1107,7 +1136,7 @@ importance (positive beads x positivity rate):</p>
 <h4 id="bar-plot">Bar Plot<a class="anchor" aria-label="anchor" href="#bar-plot"></a>
 </h4>
 <p>Ranks eplets by positivity rate at a specific threshold:</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotEplets.html">plotEplets</a></span><span class="op">(</span></span>
 <span>  result_file <span class="op">=</span> <span class="va">deepMatchR_example</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  plot_type <span class="op">=</span> <span class="st">"bar"</span>,</span>
@@ -1124,7 +1153,7 @@ importance (positive beads x positivity rate):</p>
 <h4 id="auc-bar-plot">AUC Bar Plot<a class="anchor" aria-label="anchor" href="#auc-bar-plot"></a>
 </h4>
 <p>Ranks eplets by performance across multiple thresholds:</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotEplets.html">plotEplets</a></span><span class="op">(</span></span>
 <span> result_file <span class="op">=</span> <span class="va">deepMatchR_example</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  plot_type <span class="op">=</span> <span class="st">"AUC"</span>,</span>
@@ -1141,9 +1170,103 @@ importance (positive beads x positivity rate):</p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="the-virtual-crossmatch">The Virtual Crossmatch<a class="anchor" aria-label="anchor" href="#the-virtual-crossmatch"></a>
+</h2>
+<p><code><a href="../reference/virtualCrossmatch.html">virtualCrossmatch()</a></code> puts a recipient’s antibody profile
+against a donor’s typing and reports each donor allele as unacceptable,
+acceptable, or not on the panel.</p>
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">candidate</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hlaGeno.html">hlaGeno</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  A_1 <span class="op">=</span> <span class="st">"A*01:01"</span>, A_2 <span class="op">=</span> <span class="st">"A*24:02"</span>,</span>
+<span>  B_1 <span class="op">=</span> <span class="st">"B*08:01"</span>, B_2 <span class="op">=</span> <span class="st">"B*57:01"</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/virtualCrossmatch.html">virtualCrossmatch</a></span><span class="op">(</span><span class="va">deepMatchR_example</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="va">candidate</span>, cutoff <span class="op">=</span> <span class="fl">2000</span>,</span>
+<span>                  verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   sample_id locus donor_allele       status     mfi n_beads beads</span></span>
+<span><span class="co">#&gt; 1   sample1     A      A*01:01   acceptable    0.00       1     3</span></span>
+<span><span class="co">#&gt; 2   sample1     A      A*24:02 unacceptable 6420.88       1    11</span></span>
+<span><span class="co">#&gt; 3   sample1     B      B*08:01   acceptable    0.00       1    35</span></span>
+<span><span class="co">#&gt; 4   sample1     B      B*57:01 unacceptable 9422.34       1    72</span></span></code></pre></div>
+<p>The third status is why the function exists. A panel carries about a
+hundred alleles and a donor can be typed for one that is not among them,
+so a donor with no unacceptable alleles but some untested ones is
+predicted <code>"indeterminate"</code> rather than negative.</p>
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/virtualCrossmatch.html">virtualCrossmatch</a></span><span class="op">(</span><span class="va">deepMatchR_example</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="va">candidate</span>, level <span class="op">=</span> <span class="st">"donor"</span>,</span>
+<span>                  verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   sample_id n_alleles n_unacceptable n_not_on_panel max_mfi prediction</span></span>
+<span><span class="co">#&gt; 1   sample1         4              2              0 9422.34   positive</span></span></code></pre></div>
+<p><code><a href="../reference/deconvoluteEplets.html">deconvoluteEplets()</a></code> asks which eplets explain a
+reactivity pattern, <code><a href="../reference/calculateCPRA.html">calculateCPRA()</a></code> turns unacceptable
+antigens into a cPRA against a reference frequency table, and
+<code><a href="../reference/sabQC.html">sabQC()</a></code> flags the beads you should not read a cutoff off
+of. The <em>Clinical Matching</em> and <em>Eplet Analysis</em> articles
+cover all three.</p>
+</div>
+<div class="section level2">
+<h2 id="population-genetics-and-association-testing">Population Genetics and Association Testing<a class="anchor" aria-label="anchor" href="#population-genetics-and-association-testing"></a>
+</h2>
+<p>The same object supports cohort-level work.
+<code><a href="../reference/alleleFrequency.html">alleleFrequency()</a></code> tabulates frequencies with Wilson score
+intervals, <code><a href="../reference/hweTest.html">hweTest()</a></code> checks Hardy-Weinberg with a Monte
+Carlo exact test, and <code><a href="../reference/hlaHaplotypes.html">hlaHaplotypes()</a></code> plus
+<code><a href="../reference/hlaLD.html">hlaLD()</a></code> give two-locus haplotype frequencies and linkage
+disequilibrium.</p>
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
+<span><span class="va">pop</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simulateCohort.html">simulateCohort</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">150</span>, loci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/alleleFrequency.html">alleleFrequency</a></span><span class="op">(</span><span class="va">pop</span>, loci <span class="op">=</span> <span class="st">"A"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   locus  allele count n_chromosomes  frequency   conf_low conf_high</span></span>
+<span><span class="co">#&gt; 1     A A*25:31    90           300 0.30000000 0.25093966 0.3541175</span></span>
+<span><span class="co">#&gt; 2     A A*11:61    48           300 0.16000000 0.12285355 0.2057437</span></span>
+<span><span class="co">#&gt; 3     A A*33:07    26           300 0.08666667 0.05982890 0.1239560</span></span>
+<span><span class="co">#&gt; 4     A A*33:90    25           300 0.08333333 0.05708087 0.1201216</span></span>
+<span><span class="fu"><a href="../reference/hlaLD.html">hlaLD</a></span><span class="op">(</span><span class="va">pop</span>, loci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   locus_1 locus_2 n_samples n_haplotypes        wn    dprime    chisq  df</span></span>
+<span><span class="co">#&gt; 1       A       B       150          119 0.3154398 0.4667963 567.1628 361</span></span>
+<span><span class="co">#&gt;        p_value</span></span>
+<span><span class="co">#&gt; 1 2.245347e-11</span></span></code></pre></div>
+<p>The chi-square here is worth distrusting: 150 samples spread over a
+hundred-odd haplotypes leaves most cells near-empty, which inflates the
+statistic whether or not the loci are linked. <code>wn</code> and
+<code>dprime</code> are the numbers to read at this sample size.</p>
+<p><code><a href="../reference/hlaAssociation.html">hlaAssociation()</a></code> scans features against an outcome –
+alleles, residues, or whole positions by an omnibus test – for
+continuous, binary and time-to-event outcomes.</p>
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
+<span><span class="va">outcome</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="../reference/hlaSamples.html">hlaSamples</a></span><span class="op">(</span><span class="va">pop</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1</span>, <span class="fl">0.35</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/hlaAssociation.html">hlaAssociation</a></span><span class="op">(</span><span class="va">pop</span>, <span class="va">outcome</span>, min_count <span class="op">=</span> <span class="fl">10</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   locus  allele   n n_carriers   estimate std_error statistic    p_value</span></span>
+<span><span class="co">#&gt; 1     B B*55:04 150         33 -1.1523715 0.4674572 -2.465192 0.01369400</span></span>
+<span><span class="co">#&gt; 2     A A*66:20 150         14 -1.3432108 0.7837406 -1.713846 0.08655698</span></span>
+<span><span class="co">#&gt; 3     A A*33:90 150         25 -0.7137665 0.5028558 -1.419426 0.15577492</span></span>
+<span><span class="co">#&gt; 4     A A*33:07 150         24  0.5639327 0.4024319  1.401312 0.16112072</span></span>
+<span><span class="co">#&gt;       p_adj</span></span>
+<span><span class="co">#&gt; 1 0.2191040</span></span>
+<span><span class="co">#&gt; 2 0.6444829</span></span>
+<span><span class="co">#&gt; 3 0.6444829</span></span>
+<span><span class="co">#&gt; 4 0.6444829</span></span></code></pre></div>
+<p>And <code><a href="../reference/hlaDivergence.html">hlaDivergence()</a></code> measures how far apart the two
+alleles one person carries are, which is a per-individual biomarker
+rather than a cohort summary.</p>
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/hlaDivergence.html">hlaDivergence</a></span><span class="op">(</span><span class="va">pop</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="op">]</span>, aggregate <span class="op">=</span> <span class="st">"class"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   sample_id class n_loci divergence</span></span>
+<span><span class="co">#&gt; 1    sim001     I      2   3.422652</span></span>
+<span><span class="co">#&gt; 2    sim002     I      2   7.448091</span></span>
+<span><span class="co">#&gt; 3    sim003     I      2   8.033242</span></span>
+<span><span class="co">#&gt; 4    sim004     I      2   9.566298</span></span></code></pre></div>
+<p>The <em>Population Genetics &amp; Association Testing</em> article
+covers all of these, including why the Hardy-Weinberg default is an
+exact test and what the association scan’s <code>n</code> and
+<code>min_count</code> columns are protecting you from.</p>
+</div>
+<div class="section level2">
 <h2 id="session-information">Session Information<a class="anchor" aria-label="anchor" href="#session-information"></a>
 </h2>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>

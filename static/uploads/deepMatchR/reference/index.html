@@ -25,6 +25,8 @@
     <li><a class="dropdown-item" href="../articles/sequence-analysis.html">Sequence &amp; Mismatch Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/eplet-analysis.html">Eplet Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/peptide-binding.html">Peptide Binding Prediction</a></li>
+    <li><a class="dropdown-item" href="../articles/clinical-matching.html">Clinical Matching</a></li>
+    <li><a class="dropdown-item" href="../articles/population-genetics.html">Population Genetics</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Visualization</h6></li>
     <li><a class="dropdown-item" href="../articles/antibody-visualization.html">Antibody Visualization</a></li>
@@ -431,6 +433,105 @@
         </dt>
         <dd>Amino Acid Variability per IMGT Position</dd>
       </dl></div><div class="section level2">
+      <h2 id="divergence">Divergence<a class="anchor" aria-label="anchor" href="#divergence"></a></h2>
+
+      <div class="section-desc"><p>How different are the two alleles a person carries</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="hlaDivergence.html">hlaDivergence()</a></code>
+
+        </dt>
+        <dd>HLA evolutionary divergence</dd>
+      </dl></div><div class="section level2">
+      <h2 id="clinical-matching">Clinical Matching<a class="anchor" aria-label="anchor" href="#clinical-matching"></a></h2>
+
+      <div class="section-desc"><p>Grades, DPB1 permissiveness and the virtual crossmatch</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="dpb1TCE.html">dpb1TCE()</a></code>
+
+        </dt>
+        <dd>HLA-DPB1 T-cell-epitope groups and permissiveness</dd>
+
+        <dt>
+
+          <code><a href="virtualCrossmatch.html">virtualCrossmatch()</a></code>
+
+        </dt>
+        <dd>Virtual crossmatch of a recipient's antibody profile against a donor</dd>
+
+        <dt>
+
+          <code><a href="calculateCPRA.html">calculateCPRA()</a></code>
+
+        </dt>
+        <dd>Calculated panel-reactive antibody</dd>
+      </dl></div><div class="section level2">
+      <h2 id="population-genetics">Population Genetics<a class="anchor" aria-label="anchor" href="#population-genetics"></a></h2>
+
+      <div class="section-desc"><p>Frequencies, Hardy-Weinberg, haplotypes and linkage disequilibrium</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="alleleFrequency.html">alleleFrequency()</a></code>
+
+        </dt>
+        <dd>Allele frequencies with confidence intervals</dd>
+
+        <dt>
+
+          <code><a href="hweTest.html">hweTest()</a></code>
+
+        </dt>
+        <dd>Hardy-Weinberg equilibrium test</dd>
+
+        <dt>
+
+          <code><a href="hlaHaplotypes.html">hlaHaplotypes()</a></code>
+
+        </dt>
+        <dd>Two-locus haplotype frequencies</dd>
+
+        <dt>
+
+          <code><a href="hlaLD.html">hlaLD()</a></code>
+
+        </dt>
+        <dd>Two-locus linkage disequilibrium</dd>
+      </dl></div><div class="section level2">
+      <h2 id="association-testing">Association Testing<a class="anchor" aria-label="anchor" href="#association-testing"></a></h2>
+
+      <div class="section-desc"><p>Allele, residue and position-level association with an outcome</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="hlaAssociation.html">hlaAssociation()</a></code>
+
+        </dt>
+        <dd>Association testing of HLA features against an outcome</dd>
+      </dl></div><div class="section level2">
       <h2 id="eplet-analysis">Eplet Analysis<a class="anchor" aria-label="anchor" href="#eplet-analysis"></a></h2>
 
       <div class="section-desc"><p>Functions for eplet-based immunogenicity analysis</p></div>
@@ -453,6 +554,13 @@
 
         </dt>
         <dd>Calculate Eplet Load Between Donor and Recipient Genotypes</dd>
+
+        <dt>
+
+          <code><a href="deconvoluteEplets.html">deconvoluteEplets()</a></code>
+
+        </dt>
+        <dd>Which eplets explain a reactivity pattern</dd>
       </dl></div><div class="section level2">
       <h2 id="peptide-binding-prediction">Peptide Binding Prediction<a class="anchor" aria-label="anchor" href="#peptide-binding-prediction"></a></h2>
 
@@ -521,9 +629,9 @@
         </dt>
         <dd>Clear WMDA Cache</dd>
       </dl></div><div class="section level2">
-      <h2 id="antibody-visualization">Antibody Visualization<a class="anchor" aria-label="anchor" href="#antibody-visualization"></a></h2>
+      <h2 id="antibody-assays">Antibody Assays<a class="anchor" aria-label="anchor" href="#antibody-assays"></a></h2>
 
-      <div class="section-desc"><p>Visualize SAB and PRA assay results</p></div>
+      <div class="section-desc"><p>Visualize and quality-control SAB and PRA assay results</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -550,6 +658,13 @@
 
         </dt>
         <dd>Calculate Antigen AUC Based on MFI</dd>
+
+        <dt>
+
+          <code><a href="sabQC.html">sabQC()</a></code>
+
+        </dt>
+        <dd>Quality control for a single-antigen bead run</dd>
       </dl></div><div class="section level2">
       <h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a></h2>
 
@@ -573,6 +688,13 @@
 
         </dt>
         <dd>CREG–Allele Mapping Data</dd>
+
+        <dt>
+
+          <code><a href="deepMatchR_dpb1_tce.html">deepMatchR_dpb1_tce</a></code>
+
+        </dt>
+        <dd>HLA-DPB1 T-Cell Epitope Group Assignments</dd>
 
         <dt>
 

@@ -25,6 +25,8 @@
     <li><a class="dropdown-item" href="../articles/sequence-analysis.html">Sequence &amp; Mismatch Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/eplet-analysis.html">Eplet Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/peptide-binding.html">Peptide Binding Prediction</a></li>
+    <li><a class="dropdown-item" href="../articles/clinical-matching.html">Clinical Matching</a></li>
+    <li><a class="dropdown-item" href="../articles/population-genetics.html">Population Genetics</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Visualization</h6></li>
     <li><a class="dropdown-item" href="../articles/antibody-visualization.html">Antibody Visualization</a></li>
@@ -75,6 +77,57 @@
 <code>missing_rate</code> and <code>ambiguity_rate</code> degrade a proportion of the slots into <code>untyped</code> and <code>ambiguity_list</code> calls, for testing how a verb copes with incomplete or ambiguous typing. Genes known to be absent are never degraded; an absence is a result, not an empty slot.</li>
 <li>
 <code>seed</code> makes a cohort reproducible and restores the caller’s random number state afterwards, so a seeded fixture inside a larger simulation does not shift that simulation’s stream.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-evolutionary-divergence-0-99-0">New: evolutionary divergence<a class="anchor" aria-label="anchor" href="#new-evolutionary-divergence-0-99-0"></a></h3>
+<ul><li>
+<code><a href="../reference/hlaDivergence.html">hlaDivergence()</a></code> gives HLA evolutionary divergence – the Grantham distance between the two alleles a person carries, averaged over the antigen-binding domain. Per locus, by class, or as one number per sample.</li>
+<li>The Grantham matrix is the published table rather than a recomputation from Grantham’s formula. Recomputing from the amino-acid property values reproduces the table to within one unit for most pairs but not all, so a recomputed matrix would not be the one the HED literature and other implementations use.</li>
+<li>A locus with one resolved allele and an unreported second slot returns <code>NA</code>, not 0. Assuming homozygosity there reports the minimum of the whole scale, so an incompletely typed sample would read as the most conserved one in the cohort; the <code>status</code> column names those samples. <code>n_compared</code> reports how many positions went into each average, since partial IMGT entries cover fewer of them.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-dpb1-t-cell-epitope-permissiveness-0-99-0">New: DPB1 T-cell-epitope permissiveness<a class="anchor" aria-label="anchor" href="#new-dpb1-t-cell-epitope-permissiveness-0-99-0"></a></h3>
+<ul><li>
+<code><a href="../reference/dpb1TCE.html">dpb1TCE()</a></code> assigns DPB1 alleles to TCE immunogenicity groups and classifies a recipient/donor mismatch as permissive, non-permissive GvH or non-permissive HvG. A DPB1-identical pair is reported as <code>"matched"</code> rather than permissive, since there is no mismatch to be permissive about.</li>
+<li>Group assignments come from IPD-IMGT/HLA’s own reference file, <code>tce/dpb_tce.csv</code>, bundled as <code>deepMatchR_dpb1_tce</code> (release 3.66.0). They are not derivable from the allele name or from the sequence by any publicly specified rule, so nothing is inferred – an allele absent from the table comes back <code>NA</code> and says so. The table is stored at two-field grain because the assignment is constant within a protein, which the build script checks rather than assumes.</li>
+<li>Null alleles express no protein and have no group. The <code>N</code> suffix is read from the full allele name <em>before</em> truncation, because <code>DPB1*04:01:01:24N</code> truncates to <code>DPB1*04:01</code> – a perfectly good group 3 protein – and that collision is real in the current release.</li>
+<li>Version 2.0 of the algorithm is what is implemented; the IPD worked example for that version is in the test suite. Versions 2.1 and 3.0 keep the same group assignments but refine directionality using immunopeptidome divergence and the group 3 core / non-core split, which is not publicly specified in reproducible form. The core annotation is returned as data so it can be applied by hand.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-population-genetics-0-99-0">New: population genetics<a class="anchor" aria-label="anchor" href="#new-population-genetics-0-99-0"></a></h3>
+<ul><li>
+<code><a href="../reference/alleleFrequency.html">alleleFrequency()</a></code> tabulates allele frequencies with Wilson score intervals – not Wald, because a Wald interval on a frequency of 0.3% runs below zero. The denominator is chromosomes actually observed, reported as <code>n_chromosomes</code>, so a half-typed cohort gives smaller counts rather than frequencies biased toward whatever was reported.</li>
+<li>
+<code><a href="../reference/hweTest.html">hweTest()</a></code> tests Hardy-Weinberg proportions. The default is a Monte Carlo exact test on Levene’s conditional probability of the genotype array, which is the right choice for a locus with 50 alleles and 1,275 genotype classes; <code>method = "chisq"</code> is available and says so when its expected counts have collapsed.</li>
+<li>
+<code><a href="../reference/hlaHaplotypes.html">hlaHaplotypes()</a></code> estimates two-locus haplotype frequencies by EM, since phase is not observed and a double heterozygote is consistent with two haplotype pairs. <code><a href="../reference/hlaLD.html">hlaLD()</a></code> builds linkage disequilibrium on top: Cramer’s V (<code>wn</code>) and Hedrick’s multi-allelic D’, both defined for many alleles rather than two, with per-haplotype D, D’ and r-squared under <code>detail = TRUE</code>.</li>
+<li>The LD measures run over the complete grid of allele combinations, not only the haplotypes that were observed. A combination estimated at zero is a haplotype that should have occurred and did not, which is where negative disequilibrium lives.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-association-testing-0-99-0">New: association testing<a class="anchor" aria-label="anchor" href="#new-association-testing-0-99-0"></a></h3>
+<ul><li>
+<code><a href="../reference/hlaAssociation.html">hlaAssociation()</a></code> scans features against an outcome and returns a tidy table: <code>level = "allele"</code> for allele dosage (no sequence data needed), <code>level = "residue"</code> for fine mapping over the dosage matrix, and <code>level = "position"</code> for a multi-degree-of-freedom omnibus test per position. Continuous, binary and <code><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">survival::Surv</a></code> outcomes, with covariates from a data.frame or from <code><a href="../reference/hlaMeta.html">hlaMeta()</a></code>.</li>
+<li>Residue dosages at one position sum to the typed copy number, so the omnibus test holds out the most common residue as a reference rather than fitting a singular model.</li>
+<li>
+<code>min_count</code> requires a floor on both sides of a feature – carriers and non-carriers – and skipped features are counted on the result rather than dropped quietly. Every row reports the <code>n</code> it was fit on, which differs across features whenever typing is incomplete.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-the-antibody-layer-0-99-0">New: the antibody layer<a class="anchor" aria-label="anchor" href="#new-the-antibody-layer-0-99-0"></a></h3>
+<ul><li>
+<code><a href="../reference/virtualCrossmatch.html">virtualCrossmatch()</a></code> takes a recipient’s single-antigen bead result and a donor’s typing and reports each donor allele as <code>"unacceptable"</code>, <code>"acceptable"</code> or <code>"not on panel"</code>. The third status is the point: a panel carries about a hundred alleles and a donor can be typed for one that is not among them, so a donor with no unacceptable alleles but some untested ones is predicted <code>"indeterminate"</code>, never <code>"negative"</code>.</li>
+<li>
+<code><a href="../reference/calculateCPRA.html">calculateCPRA()</a></code> computes cPRA from a list of unacceptable antigens and a reference frequency table – <code><a href="../reference/alleleFrequency.html">alleleFrequency()</a></code> output works directly, which is how you get a cPRA against your own donor pool. It assumes linkage equilibrium between loci and documents that the OPTN calculator uses haplotype frequencies and will differ; unacceptable antigens the frequency table does not know are reported rather than dropped, since dropping them understates the figure.</li>
+<li>
+<code><a href="../reference/deconvoluteEplets.html">deconvoluteEplets()</a></code> asks the HLAMatchmaker question backwards: for every eplet on the panel, how well its presence separates positive beads from negative ones, with sensitivity, specificity and a one-sided Fisher exact p-value. On the bundled class I example the top hits are 82LR, 80I, 41T and 80TLR – the Bw4-associated eplets.</li>
+<li>
+<code><a href="../reference/sabQC.html">sabQC()</a></code> flags beads with too few events to trust and beads at the top of the assay’s range. Prozone cannot be detected from one run, because a suppressed bead simply looks negative, so the <code>prozone</code> flag is <code>NA</code> unless an EDTA-treated or diluted repeat of the same serum is supplied as <code>treated</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixed-sample-order-in-the-calls-table-0-99-0">Fixed: sample order in the calls table<a class="anchor" aria-label="anchor" href="#fixed-sample-order-in-the-calls-table-0-99-0"></a></h3>
+<ul><li>
+<code><a href="../reference/hlaSamples.html">hlaSamples()</a></code> and everything built on it returned samples sorted as strings, so <code>"sample10"</code> came before <code>"sample2"</code> and the order was not the input’s. Anything supplying a vector of per-sample values alongside the object – an outcome for <code><a href="../reference/hlaAssociation.html">hlaAssociation()</a></code>, for instance – would have been silently misaligned. Samples now keep the order they arrived in.</li>
+<li>
+<code>.truncateAllele()</code> parsed every row rather than every distinct allele, which made a pass over the 680,000-row eplet registry take 20 seconds instead of under one. The registry itself is now cached after its first load.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="new-residue-numbering-dosage-and-position-variability-0-99-0">New: residue numbering, dosage and position variability<a class="anchor" aria-label="anchor" href="#new-residue-numbering-dosage-and-position-variability-0-99-0"></a></h3>

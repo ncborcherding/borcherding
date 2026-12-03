@@ -538,6 +538,29 @@ se
 #> colData names(0):
 ```
 
+### Divergence Within One Person
+
+Everything above compares two people. The same residues answer a
+different question about one person: how far apart are the two alleles
+they carry? That is HLA evolutionary divergence, and
+[`hlaDivergence()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaDivergence.md)
+computes it as the Grantham distance between the two alleles averaged
+over the antigen-binding domain.
+
+``` r
+
+hlaDivergence(c("B*07:02", "B*44:02"), verbose = FALSE)   # distant pair
+#> [1] 14.21978
+hlaDivergence(c("B*07:02", "B*07:05"), verbose = FALSE)   # near-identical
+#> [1] 0.1263736
+hlaDivergence(c("B*07:02", "B*07:02"), verbose = FALSE)   # homozygous floor
+#> [1] 0
+```
+
+See the *Population Genetics & Association Testing* article for the
+cohort form, the class-wide summary, and why an incompletely typed locus
+comes back `NA` rather than zero.
+
 ## Function Reference
 
 ### `alleleResidues()`

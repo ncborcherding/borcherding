@@ -108,6 +108,142 @@ the behaviour changes that came with it.
   number state afterwards, so a seeded fixture inside a larger
   simulation does not shift that simulation’s stream.
 
+### New: evolutionary divergence
+
+- [`hlaDivergence()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaDivergence.md)
+  gives HLA evolutionary divergence – the Grantham distance between the
+  two alleles a person carries, averaged over the antigen-binding
+  domain. Per locus, by class, or as one number per sample.
+- The Grantham matrix is the published table rather than a recomputation
+  from Grantham’s formula. Recomputing from the amino-acid property
+  values reproduces the table to within one unit for most pairs but not
+  all, so a recomputed matrix would not be the one the HED literature
+  and other implementations use.
+- A locus with one resolved allele and an unreported second slot returns
+  `NA`, not 0. Assuming homozygosity there reports the minimum of the
+  whole scale, so an incompletely typed sample would read as the most
+  conserved one in the cohort; the `status` column names those samples.
+  `n_compared` reports how many positions went into each average, since
+  partial IMGT entries cover fewer of them.
+
+### New: DPB1 T-cell-epitope permissiveness
+
+- [`dpb1TCE()`](https://www.borch.dev/uploads/deepMatchR/reference/dpb1TCE.md)
+  assigns DPB1 alleles to TCE immunogenicity groups and classifies a
+  recipient/donor mismatch as permissive, non-permissive GvH or
+  non-permissive HvG. A DPB1-identical pair is reported as `"matched"`
+  rather than permissive, since there is no mismatch to be permissive
+  about.
+- Group assignments come from IPD-IMGT/HLA’s own reference file,
+  `tce/dpb_tce.csv`, bundled as `deepMatchR_dpb1_tce` (release 3.66.0).
+  They are not derivable from the allele name or from the sequence by
+  any publicly specified rule, so nothing is inferred – an allele absent
+  from the table comes back `NA` and says so. The table is stored at
+  two-field grain because the assignment is constant within a protein,
+  which the build script checks rather than assumes.
+- Null alleles express no protein and have no group. The `N` suffix is
+  read from the full allele name *before* truncation, because
+  `DPB1*04:01:01:24N` truncates to `DPB1*04:01` – a perfectly good group
+  3 protein – and that collision is real in the current release.
+- Version 2.0 of the algorithm is what is implemented; the IPD worked
+  example for that version is in the test suite. Versions 2.1 and 3.0
+  keep the same group assignments but refine directionality using
+  immunopeptidome divergence and the group 3 core / non-core split,
+  which is not publicly specified in reproducible form. The core
+  annotation is returned as data so it can be applied by hand.
+
+### New: population genetics
+
+- [`alleleFrequency()`](https://www.borch.dev/uploads/deepMatchR/reference/alleleFrequency.md)
+  tabulates allele frequencies with Wilson score intervals – not Wald,
+  because a Wald interval on a frequency of 0.3% runs below zero. The
+  denominator is chromosomes actually observed, reported as
+  `n_chromosomes`, so a half-typed cohort gives smaller counts rather
+  than frequencies biased toward whatever was reported.
+- [`hweTest()`](https://www.borch.dev/uploads/deepMatchR/reference/hweTest.md)
+  tests Hardy-Weinberg proportions. The default is a Monte Carlo exact
+  test on Levene’s conditional probability of the genotype array, which
+  is the right choice for a locus with 50 alleles and 1,275 genotype
+  classes; `method = "chisq"` is available and says so when its expected
+  counts have collapsed.
+- [`hlaHaplotypes()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaHaplotypes.md)
+  estimates two-locus haplotype frequencies by EM, since phase is not
+  observed and a double heterozygote is consistent with two haplotype
+  pairs.
+  [`hlaLD()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaLD.md)
+  builds linkage disequilibrium on top: Cramer’s V (`wn`) and Hedrick’s
+  multi-allelic D’, both defined for many alleles rather than two, with
+  per-haplotype D, D’ and r-squared under `detail = TRUE`.
+- The LD measures run over the complete grid of allele combinations, not
+  only the haplotypes that were observed. A combination estimated at
+  zero is a haplotype that should have occurred and did not, which is
+  where negative disequilibrium lives.
+
+### New: association testing
+
+- [`hlaAssociation()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaAssociation.md)
+  scans features against an outcome and returns a tidy table:
+  `level = "allele"` for allele dosage (no sequence data needed),
+  `level = "residue"` for fine mapping over the dosage matrix, and
+  `level = "position"` for a multi-degree-of-freedom omnibus test per
+  position. Continuous, binary and
+  [`survival::Surv`](https://rdrr.io/pkg/survival/man/Surv.html)
+  outcomes, with covariates from a data.frame or from
+  [`hlaMeta()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaMeta.md).
+- Residue dosages at one position sum to the typed copy number, so the
+  omnibus test holds out the most common residue as a reference rather
+  than fitting a singular model.
+- `min_count` requires a floor on both sides of a feature – carriers and
+  non-carriers – and skipped features are counted on the result rather
+  than dropped quietly. Every row reports the `n` it was fit on, which
+  differs across features whenever typing is incomplete.
+
+### New: the antibody layer
+
+- [`virtualCrossmatch()`](https://www.borch.dev/uploads/deepMatchR/reference/virtualCrossmatch.md)
+  takes a recipient’s single-antigen bead result and a donor’s typing
+  and reports each donor allele as `"unacceptable"`, `"acceptable"` or
+  `"not on panel"`. The third status is the point: a panel carries about
+  a hundred alleles and a donor can be typed for one that is not among
+  them, so a donor with no unacceptable alleles but some untested ones
+  is predicted `"indeterminate"`, never `"negative"`.
+- [`calculateCPRA()`](https://www.borch.dev/uploads/deepMatchR/reference/calculateCPRA.md)
+  computes cPRA from a list of unacceptable antigens and a reference
+  frequency table –
+  [`alleleFrequency()`](https://www.borch.dev/uploads/deepMatchR/reference/alleleFrequency.md)
+  output works directly, which is how you get a cPRA against your own
+  donor pool. It assumes linkage equilibrium between loci and documents
+  that the OPTN calculator uses haplotype frequencies and will differ;
+  unacceptable antigens the frequency table does not know are reported
+  rather than dropped, since dropping them understates the figure.
+- [`deconvoluteEplets()`](https://www.borch.dev/uploads/deepMatchR/reference/deconvoluteEplets.md)
+  asks the HLAMatchmaker question backwards: for every eplet on the
+  panel, how well its presence separates positive beads from negative
+  ones, with sensitivity, specificity and a one-sided Fisher exact
+  p-value. On the bundled class I example the top hits are 82LR, 80I,
+  41T and 80TLR – the Bw4-associated eplets.
+- [`sabQC()`](https://www.borch.dev/uploads/deepMatchR/reference/sabQC.md)
+  flags beads with too few events to trust and beads at the top of the
+  assay’s range. Prozone cannot be detected from one run, because a
+  suppressed bead simply looks negative, so the `prozone` flag is `NA`
+  unless an EDTA-treated or diluted repeat of the same serum is supplied
+  as `treated`.
+
+### Fixed: sample order in the calls table
+
+- [`hlaSamples()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaSamples.md)
+  and everything built on it returned samples sorted as strings, so
+  `"sample10"` came before `"sample2"` and the order was not the
+  input’s. Anything supplying a vector of per-sample values alongside
+  the object – an outcome for
+  [`hlaAssociation()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaAssociation.md),
+  for instance – would have been silently misaligned. Samples now keep
+  the order they arrived in.
+- `.truncateAllele()` parsed every row rather than every distinct
+  allele, which made a pass over the 680,000-row eplet registry take 20
+  seconds instead of under one. The registry itself is now cached after
+  its first load.
+
 ### New: residue numbering, dosage and position variability
 
 - [`alleleResidues()`](https://www.borch.dev/uploads/deepMatchR/reference/alleleResidues.md)

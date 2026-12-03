@@ -331,6 +331,44 @@ Put alleles into IMGT numbering, then encode or summarise positions
 - [`positionVariability()`](https://www.borch.dev/uploads/deepMatchR/reference/positionVariability.md)
   : Amino Acid Variability per IMGT Position
 
+## Divergence
+
+How different are the two alleles a person carries
+
+- [`hlaDivergence()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaDivergence.md)
+  : HLA evolutionary divergence
+
+## Clinical Matching
+
+Grades, DPB1 permissiveness and the virtual crossmatch
+
+- [`dpb1TCE()`](https://www.borch.dev/uploads/deepMatchR/reference/dpb1TCE.md)
+  : HLA-DPB1 T-cell-epitope groups and permissiveness
+- [`virtualCrossmatch()`](https://www.borch.dev/uploads/deepMatchR/reference/virtualCrossmatch.md)
+  : Virtual crossmatch of a recipient's antibody profile against a donor
+- [`calculateCPRA()`](https://www.borch.dev/uploads/deepMatchR/reference/calculateCPRA.md)
+  : Calculated panel-reactive antibody
+
+## Population Genetics
+
+Frequencies, Hardy-Weinberg, haplotypes and linkage disequilibrium
+
+- [`alleleFrequency()`](https://www.borch.dev/uploads/deepMatchR/reference/alleleFrequency.md)
+  : Allele frequencies with confidence intervals
+- [`hweTest()`](https://www.borch.dev/uploads/deepMatchR/reference/hweTest.md)
+  : Hardy-Weinberg equilibrium test
+- [`hlaHaplotypes()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaHaplotypes.md)
+  : Two-locus haplotype frequencies
+- [`hlaLD()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaLD.md)
+  : Two-locus linkage disequilibrium
+
+## Association Testing
+
+Allele, residue and position-level association with an outcome
+
+- [`hlaAssociation()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaAssociation.md)
+  : Association testing of HLA features against an outcome
+
 ## Eplet Analysis
 
 Functions for eplet-based immunogenicity analysis
@@ -339,6 +377,8 @@ Functions for eplet-based immunogenicity analysis
   : Quantify Eplet Mismatches Between Two Alleles
 - [`calculateEpletLoad()`](https://www.borch.dev/uploads/deepMatchR/reference/calculateEpletLoad.md)
   : Calculate Eplet Load Between Donor and Recipient Genotypes
+- [`deconvoluteEplets()`](https://www.borch.dev/uploads/deepMatchR/reference/deconvoluteEplets.md)
+  : Which eplets explain a reactivity pattern
 
 ## Peptide Binding Prediction
 
@@ -364,9 +404,9 @@ Convert between molecular and serological HLA nomenclature
 - [`clearWmdaCache()`](https://www.borch.dev/uploads/deepMatchR/reference/clearWmdaCache.md)
   : Clear WMDA Cache
 
-## Antibody Visualization
+## Antibody Assays
 
-Visualize SAB and PRA assay results
+Visualize and quality-control SAB and PRA assay results
 
 - [`plotAntibodies()`](https://www.borch.dev/uploads/deepMatchR/reference/plotAntibodies.md)
   [`plotSAB()`](https://www.borch.dev/uploads/deepMatchR/reference/plotAntibodies.md)
@@ -380,6 +420,8 @@ Visualize SAB and PRA assay results
   [`cregAUC()`](https://www.borch.dev/uploads/deepMatchR/reference/calculateAUC.md)
   [`serologyAUC()`](https://www.borch.dev/uploads/deepMatchR/reference/calculateAUC.md)
   : Calculate Antigen AUC Based on MFI
+- [`sabQC()`](https://www.borch.dev/uploads/deepMatchR/reference/sabQC.md)
+  : Quality control for a single-antigen bead run
 
 ## Data
 
@@ -389,6 +431,8 @@ Built-in datasets
   : Example SAB (Class I/II) and PRA Panels
 - [`deepMatchR_cregs`](https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_cregs.md)
   : CREG–Allele Mapping Data
+- [`deepMatchR_dpb1_tce`](https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_dpb1_tce.md)
+  : HLA-DPB1 T-Cell Epitope Group Assignments
 - [`deepMatchR_eplets`](https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_eplets.md)
   : HLA Eplet Assignments (Registry-derived)
 - [`deepMatchR_wmda_pgroups`](https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_wmda_pgroups.md)
@@ -424,6 +468,10 @@ Detailed guides for specific analysis tasks
   Analysis](https://www.borch.dev/uploads/deepMatchR/articles/eplet-analysis.md):
 - [Peptide Binding
   Prediction](https://www.borch.dev/uploads/deepMatchR/articles/peptide-binding.md):
+- [Clinical
+  Matching](https://www.borch.dev/uploads/deepMatchR/articles/clinical-matching.md):
+- [Population Genetics & Association
+  Testing](https://www.borch.dev/uploads/deepMatchR/articles/population-genetics.md):
 
 ### Visualization
 

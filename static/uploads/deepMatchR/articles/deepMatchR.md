@@ -306,6 +306,37 @@ matchGrade(drb_pair, return = "per_locus", verbose = FALSE)
 #> 2      0      1            0
 ```
 
+### DPB1 Permissiveness
+
+DPB1 is mismatched in most unrelated-donor transplants, so the grade is
+rarely the useful number there.
+[`dpb1TCE()`](https://www.borch.dev/uploads/deepMatchR/reference/dpb1TCE.md)
+sorts DPB1 alleles into T-cell-epitope immunogenicity groups – 1 the
+most immunogenic, 3 the least – and classifies a mismatch by comparing
+groups.
+
+``` r
+
+dp_geno <- hlaGeno(data.frame(
+  sample_id = c("recipient", "donor"),
+  DPB1_1 = c("DPB1*04:01", "DPB1*03:01"),
+  DPB1_2 = c("DPB1*04:02", "DPB1*04:01"),
+  stringsAsFactors = FALSE
+))
+dp_pair <- pairHLA(dp_geno, recipient = "recipient", donor = "donor",
+                   verbose = FALSE)
+
+dpb1TCE(dp_pair, verbose = FALSE)
+#>   pair_id recipient_id donor_id rec_group don_group mismatch     classification
+#> 1   pair1    recipient    donor         3         2     TRUE non-permissive HvG
+```
+
+The donor carries group 2 against a group 3 recipient, so the recipient
+can respond to material the graft carries: non-permissive in the
+host-versus-graft direction. See the *Clinical Matching* article for the
+full treatment, including why a DPB1-identical pair is reported as
+`"matched"` rather than permissive.
+
 ## Sequence-Level Analysis
 
 ### Retrieving Allele Sequences
@@ -998,6 +1029,126 @@ plotEplets(
 ```
 
 ![](deepMatchR_files/figure-html/plot-auc-bar-1.png)
+
+## The Virtual Crossmatch
+
+[`virtualCrossmatch()`](https://www.borch.dev/uploads/deepMatchR/reference/virtualCrossmatch.md)
+puts a recipient’s antibody profile against a donor’s typing and reports
+each donor allele as unacceptable, acceptable, or not on the panel.
+
+``` r
+
+candidate <- hlaGeno(data.frame(
+  A_1 = "A*01:01", A_2 = "A*24:02",
+  B_1 = "B*08:01", B_2 = "B*57:01"
+))
+virtualCrossmatch(deepMatchR_example[[1]], candidate, cutoff = 2000,
+                  verbose = FALSE)
+#>   sample_id locus donor_allele       status     mfi n_beads beads
+#> 1   sample1     A      A*01:01   acceptable    0.00       1     3
+#> 2   sample1     A      A*24:02 unacceptable 6420.88       1    11
+#> 3   sample1     B      B*08:01   acceptable    0.00       1    35
+#> 4   sample1     B      B*57:01 unacceptable 9422.34       1    72
+```
+
+The third status is why the function exists. A panel carries about a
+hundred alleles and a donor can be typed for one that is not among them,
+so a donor with no unacceptable alleles but some untested ones is
+predicted `"indeterminate"` rather than negative.
+
+``` r
+
+virtualCrossmatch(deepMatchR_example[[1]], candidate, level = "donor",
+                  verbose = FALSE)
+#>   sample_id n_alleles n_unacceptable n_not_on_panel max_mfi prediction
+#> 1   sample1         4              2              0 9422.34   positive
+```
+
+[`deconvoluteEplets()`](https://www.borch.dev/uploads/deepMatchR/reference/deconvoluteEplets.md)
+asks which eplets explain a reactivity pattern,
+[`calculateCPRA()`](https://www.borch.dev/uploads/deepMatchR/reference/calculateCPRA.md)
+turns unacceptable antigens into a cPRA against a reference frequency
+table, and
+[`sabQC()`](https://www.borch.dev/uploads/deepMatchR/reference/sabQC.md)
+flags the beads you should not read a cutoff off of. The *Clinical
+Matching* and *Eplet Analysis* articles cover all three.
+
+## Population Genetics and Association Testing
+
+The same object supports cohort-level work.
+[`alleleFrequency()`](https://www.borch.dev/uploads/deepMatchR/reference/alleleFrequency.md)
+tabulates frequencies with Wilson score intervals,
+[`hweTest()`](https://www.borch.dev/uploads/deepMatchR/reference/hweTest.md)
+checks Hardy-Weinberg with a Monte Carlo exact test, and
+[`hlaHaplotypes()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaHaplotypes.md)
+plus
+[`hlaLD()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaLD.md)
+give two-locus haplotype frequencies and linkage disequilibrium.
+
+``` r
+
+set.seed(42)
+pop <- simulateCohort(n = 150, loci = c("A", "B"), verbose = FALSE)
+
+head(alleleFrequency(pop, loci = "A", verbose = FALSE), 4)
+#>   locus  allele count n_chromosomes  frequency   conf_low conf_high
+#> 1     A A*25:31    90           300 0.30000000 0.25093966 0.3541175
+#> 2     A A*11:61    48           300 0.16000000 0.12285355 0.2057437
+#> 3     A A*33:07    26           300 0.08666667 0.05982890 0.1239560
+#> 4     A A*33:90    25           300 0.08333333 0.05708087 0.1201216
+hlaLD(pop, loci = c("A", "B"), verbose = FALSE)
+#>   locus_1 locus_2 n_samples n_haplotypes        wn    dprime    chisq  df
+#> 1       A       B       150          119 0.3154398 0.4667963 567.1628 361
+#>        p_value
+#> 1 2.245347e-11
+```
+
+The chi-square here is worth distrusting: 150 samples spread over a
+hundred-odd haplotypes leaves most cells near-empty, which inflates the
+statistic whether or not the loci are linked. `wn` and `dprime` are the
+numbers to read at this sample size.
+
+[`hlaAssociation()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaAssociation.md)
+scans features against an outcome – alleles, residues, or whole
+positions by an omnibus test – for continuous, binary and time-to-event
+outcomes.
+
+``` r
+
+set.seed(7)
+outcome <- rbinom(length(hlaSamples(pop)), 1, 0.35)
+head(hlaAssociation(pop, outcome, min_count = 10, verbose = FALSE), 4)
+#>   locus  allele   n n_carriers   estimate std_error statistic    p_value
+#> 1     B B*55:04 150         33 -1.1523715 0.4674572 -2.465192 0.01369400
+#> 2     A A*66:20 150         14 -1.3432108 0.7837406 -1.713846 0.08655698
+#> 3     A A*33:90 150         25 -0.7137665 0.5028558 -1.419426 0.15577492
+#> 4     A A*33:07 150         24  0.5639327 0.4024319  1.401312 0.16112072
+#>       p_adj
+#> 1 0.2191040
+#> 2 0.6444829
+#> 3 0.6444829
+#> 4 0.6444829
+```
+
+And
+[`hlaDivergence()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaDivergence.md)
+measures how far apart the two alleles one person carries are, which is
+a per-individual biomarker rather than a cohort summary.
+
+``` r
+
+hlaDivergence(pop[1:4, ], aggregate = "class", verbose = FALSE)
+#>   sample_id class n_loci divergence
+#> 1    sim001     I      2   3.422652
+#> 2    sim002     I      2   7.448091
+#> 3    sim003     I      2   8.033242
+#> 4    sim004     I      2   9.566298
+```
+
+The *Population Genetics & Association Testing* article covers all of
+these, including why the Hardy-Weinberg default is an exact test and
+what the association scan’s `n` and `min_count` columns are protecting
+you from.
 
 ## Session Information
 

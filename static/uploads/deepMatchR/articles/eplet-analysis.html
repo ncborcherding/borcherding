@@ -44,6 +44,8 @@
     <li><a class="dropdown-item" href="../articles/sequence-analysis.html">Sequence &amp; Mismatch Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/eplet-analysis.html">Eplet Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/peptide-binding.html">Peptide Binding Prediction</a></li>
+    <li><a class="dropdown-item" href="../articles/clinical-matching.html">Clinical Matching</a></li>
+    <li><a class="dropdown-item" href="../articles/population-genetics.html">Population Genetics</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Visualization</h6></li>
     <li><a class="dropdown-item" href="../articles/antibody-visualization.html">Antibody Visualization</a></li>
@@ -252,6 +254,86 @@ to compute total donor-specific eplets across all loci.</p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="working-backwards-from-a-serum">Working Backwards from a Serum<a class="anchor" aria-label="anchor" href="#working-backwards-from-a-serum"></a>
+</h2>
+<p>Everything above runs forwards: given two alleles, which eplets
+differ. <code><a href="../reference/deconvoluteEplets.html">deconvoluteEplets()</a></code> runs the question backwards.
+Given a single-antigen bead result, which eplets would account for the
+pattern of reactivity the serum actually produced?</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">deepMatchR_example</span><span class="op">)</span></span>
+<span><span class="va">sab</span> <span class="op">&lt;-</span> <span class="va">deepMatchR_example</span><span class="op">[[</span><span class="st">"ClassI_example"</span><span class="op">]</span><span class="op">]</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/deconvoluteEplets.html">deconvoluteEplets</a></span><span class="op">(</span><span class="va">sab</span>, cutoff <span class="op">=</span> <span class="fl">2000</span>, top <span class="op">=</span> <span class="fl">8</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     eplet   exposition n_alleles n_pos_with n_pos_total n_neg_with n_neg_total</span></span>
+<span><span class="co">#&gt; 1    82LR         High        24         23          38          1          59</span></span>
+<span><span class="co">#&gt; 2     80I         High        17         16          38          1          59</span></span>
+<span><span class="co">#&gt; 3     41T         High        12         12          38          0          59</span></span>
+<span><span class="co">#&gt; 4   69TNT Intermediate        34         24          38         10          59</span></span>
+<span><span class="co">#&gt; 5   80TLR         High         7          7          38          0          59</span></span>
+<span><span class="co">#&gt; 6   163EW Intermediate        15         11          38          4          59</span></span>
+<span><span class="co">#&gt; 7 163LS/G Intermediate         5          5          38          0          59</span></span>
+<span><span class="co">#&gt; 8   163LW         High        23         14          38          9          59</span></span>
+<span><span class="co">#&gt;   sensitivity specificity   odds_ratio      p_value        p_adj</span></span>
+<span><span class="co">#&gt; 1   0.6052632   0.9830508 8.893333e+01 2.659726e-11 1.090488e-09</span></span>
+<span><span class="co">#&gt; 2   0.4210526   0.9830508 4.218182e+01 3.548649e-07 7.274731e-06</span></span>
+<span><span class="co">#&gt; 3   0.3157895   1.0000000 1.226365e+17 3.798061e-06 4.253712e-05</span></span>
+<span><span class="co">#&gt; 4   0.6315789   0.8305085 8.400000e+00 4.149963e-06 4.253712e-05</span></span>
+<span><span class="co">#&gt; 5   0.1842105   1.0000000 5.999957e+16 9.824085e-04 8.055750e-03</span></span>
+<span><span class="co">#&gt; 6   0.2894737   0.9322034 5.601852e+00 4.171587e-03 2.850584e-02</span></span>
+<span><span class="co">#&gt; 7   0.1315789   1.0000000 4.025945e+16 7.788564e-03 4.561873e-02</span></span>
+<span><span class="co">#&gt; 8   0.3684211   0.8474576 3.240741e+00 1.465793e-02 7.512191e-02</span></span></code></pre></div>
+<p>Each eplet gets a two-by-two table of beads – positive or negative,
+carrying the eplet or not. <code>sensitivity</code> is the share of
+positive beads it covers and <code>specificity</code> the share of
+negative beads it correctly leaves out; the p-value is the one-sided
+Fisher exact test on that table.</p>
+<p>An eplet that explains a serum completely sits at sensitivity 1 and
+specificity 1. In practice the top of the table is a <em>set</em> of
+eplets that co-occur on the same alleles and that this panel cannot
+separate – which is information rather than a failure. It says what the
+assay can and cannot resolve, and nothing here establishes which eplet
+the antibody actually binds.</p>
+<p>The cut-off is the main lever. Raising it keeps only the strongest
+beads positive, which usually sharpens specificity and costs
+sensitivity:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">strict</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/deconvoluteEplets.html">deconvoluteEplets</a></span><span class="op">(</span><span class="va">sab</span>, cutoff <span class="op">=</span> <span class="fl">8000</span>, top <span class="op">=</span> <span class="fl">5</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">strict</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"eplet"</span>, <span class="st">"n_alleles"</span>, <span class="st">"sensitivity"</span>, <span class="st">"specificity"</span>, <span class="st">"p_value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;     eplet n_alleles sensitivity specificity      p_value</span></span>
+<span><span class="co">#&gt; 1     41T        12   0.5000000   1.0000000 3.793405e-09</span></span>
+<span><span class="co">#&gt; 2   80TLR         7   0.2916667   1.0000000 2.694205e-05</span></span>
+<span><span class="co">#&gt; 3   69TNT        34   0.6666667   0.7534247 2.880506e-04</span></span>
+<span><span class="co">#&gt; 4    82LR        24   0.5416667   0.8493151 2.952016e-04</span></span>
+<span><span class="co">#&gt; 5 163LS/G         5   0.2083333   1.0000000 6.595287e-04</span></span></code></pre></div>
+<p><code>min_alleles</code> is worth keeping above two. An eplet carried
+by one or two panel alleles cannot be told apart from the alleles
+themselves by this test, so it will rank on the strength of a single
+bead.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/deconvoluteEplets.html">deconvoluteEplets</a></span><span class="op">(</span><span class="va">sab</span>, min_alleles <span class="op">=</span> <span class="fl">15L</span>, top <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>                  verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"eplet"</span>, <span class="st">"n_alleles"</span>, <span class="st">"sensitivity"</span>,</span>
+<span>                                       <span class="st">"specificity"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   eplet n_alleles sensitivity specificity</span></span>
+<span><span class="co">#&gt; 1  82LR        24   0.6052632   0.9830508</span></span>
+<span><span class="co">#&gt; 2   80I        17   0.4210526   0.9830508</span></span>
+<span><span class="co">#&gt; 3 69TNT        34   0.6315789   0.8305085</span></span>
+<span><span class="co">#&gt; 4 163EW        15   0.2894737   0.9322034</span></span>
+<span><span class="co">#&gt; 5 163LW        23   0.3684211   0.8474576</span></span></code></pre></div>
+<p>Class II works the same way:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sab2</span> <span class="op">&lt;-</span> <span class="va">deepMatchR_example</span><span class="op">[[</span><span class="st">"ClassII_example"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="fu"><a href="../reference/deconvoluteEplets.html">deconvoluteEplets</a></span><span class="op">(</span><span class="va">sab2</span>, cutoff <span class="op">=</span> <span class="fl">2000</span>, top <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>                  verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"eplet"</span>, <span class="st">"exposition"</span>, <span class="st">"n_alleles"</span>,</span>
+<span>                                       <span class="st">"sensitivity"</span>, <span class="st">"specificity"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;    eplet exposition n_alleles sensitivity specificity</span></span>
+<span><span class="co">#&gt; 1    56E       High        18  0.78260870   1.0000000</span></span>
+<span><span class="co">#&gt; 2  85GPM       High        11  0.34782609   0.9583333</span></span>
+<span><span class="co">#&gt; 3 84DEAV       High        20  0.43478261   0.8611111</span></span>
+<span><span class="co">#&gt; 4   31FY       High        15  0.17391304   0.8472222</span></span>
+<span><span class="co">#&gt; 5    16Y        Low         3  0.04347826   0.9722222</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="clinical-interpretation">Clinical Interpretation<a class="anchor" aria-label="anchor" href="#clinical-interpretation"></a>
 </h2>
 <div class="section level3">
@@ -413,11 +495,49 @@ may instead be an <code>hla_pairs</code> object</td>
 </tbody>
 </table>
 </div>
+<div class="section level3">
+<h3 id="deconvoluteeplets">
+<code>deconvoluteEplets()</code><a class="anchor" aria-label="anchor" href="#deconvoluteeplets"></a>
+</h3>
+<table class="table">
+<thead><tr class="header">
+<th>Argument</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>sab</code></td>
+<td>A SAB result data.frame, or a path to one</td>
+</tr>
+<tr class="even">
+<td><code>cutoff</code></td>
+<td>MFI at or above which a bead is positive</td>
+</tr>
+<tr class="odd">
+<td><code>evidence_level</code></td>
+<td>Registry evidence levels to keep</td>
+</tr>
+<tr class="even">
+<td><code>min_alleles</code></td>
+<td>Drop eplets on fewer than this many panel alleles</td>
+</tr>
+<tr class="odd">
+<td><code>top</code></td>
+<td>Return at most this many eplets</td>
+</tr>
+<tr class="even">
+<td><code>correction</code></td>
+<td>Any <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">p.adjust()</a></code> method, or <code>"none"</code>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
 </div>
 <div class="section level2">
 <h2 id="session-information">Session Information<a class="anchor" aria-label="anchor" href="#session-information"></a>
 </h2>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>

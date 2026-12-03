@@ -15,6 +15,10 @@ Detailed guides for specific analysis tasks
   Analysis](https://www.borch.dev/uploads/deepMatchR/articles/eplet-analysis.md):
 - [Peptide Binding
   Prediction](https://www.borch.dev/uploads/deepMatchR/articles/peptide-binding.md):
+- [Clinical
+  Matching](https://www.borch.dev/uploads/deepMatchR/articles/clinical-matching.md):
+- [Population Genetics & Association
+  Testing](https://www.borch.dev/uploads/deepMatchR/articles/population-genetics.md):
 
 ### Visualization
 

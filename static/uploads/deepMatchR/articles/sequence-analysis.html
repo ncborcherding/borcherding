@@ -44,6 +44,8 @@
     <li><a class="dropdown-item" href="../articles/sequence-analysis.html">Sequence &amp; Mismatch Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/eplet-analysis.html">Eplet Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/peptide-binding.html">Peptide Binding Prediction</a></li>
+    <li><a class="dropdown-item" href="../articles/clinical-matching.html">Clinical Matching</a></li>
+    <li><a class="dropdown-item" href="../articles/population-genetics.html">Population Genetics</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Visualization</h6></li>
     <li><a class="dropdown-item" href="../articles/antibody-visualization.html">Antibody Visualization</a></li>
@@ -602,6 +604,26 @@ rows:</p>
 <span><span class="co">#&gt; colData names(0):</span></span></code></pre></div>
 </div>
 </div>
+<div class="section level3">
+<h3 id="divergence-within-one-person">Divergence Within One Person<a class="anchor" aria-label="anchor" href="#divergence-within-one-person"></a>
+</h3>
+<p>Everything above compares two people. The same residues answer a
+different question about one person: how far apart are the two alleles
+they carry? That is HLA evolutionary divergence, and
+<code><a href="../reference/hlaDivergence.html">hlaDivergence()</a></code> computes it as the Grantham distance
+between the two alleles averaged over the antigen-binding domain.</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/hlaDivergence.html">hlaDivergence</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"B*07:02"</span>, <span class="st">"B*44:02"</span><span class="op">)</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>   <span class="co"># distant pair</span></span>
+<span><span class="co">#&gt; [1] 14.21978</span></span>
+<span><span class="fu"><a href="../reference/hlaDivergence.html">hlaDivergence</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"B*07:02"</span>, <span class="st">"B*07:05"</span><span class="op">)</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>   <span class="co"># near-identical</span></span>
+<span><span class="co">#&gt; [1] 0.1263736</span></span>
+<span><span class="fu"><a href="../reference/hlaDivergence.html">hlaDivergence</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"B*07:02"</span>, <span class="st">"B*07:02"</span><span class="op">)</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>   <span class="co"># homozygous floor</span></span>
+<span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
+<p>See the <em>Population Genetics &amp; Association Testing</em>
+article for the cohort form, the class-wide summary, and why an
+incompletely typed locus comes back <code>NA</code> rather than
+zero.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="function-reference">Function Reference<a class="anchor" aria-label="anchor" href="#function-reference"></a>
@@ -875,7 +897,7 @@ may instead be an <code>hla_pairs</code> object</td>
 <div class="section level2">
 <h2 id="session-information">Session Information<a class="anchor" aria-label="anchor" href="#session-information"></a>
 </h2>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>

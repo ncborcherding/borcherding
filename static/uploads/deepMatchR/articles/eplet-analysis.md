@@ -164,6 +164,101 @@ calculateEpletLoad(rgeno, dgeno, evidence_level = NULL)
 #> [1] 77
 ```
 
+## Working Backwards from a Serum
+
+Everything above runs forwards: given two alleles, which eplets differ.
+[`deconvoluteEplets()`](https://www.borch.dev/uploads/deepMatchR/reference/deconvoluteEplets.md)
+runs the question backwards. Given a single-antigen bead result, which
+eplets would account for the pattern of reactivity the serum actually
+produced?
+
+``` r
+
+data(deepMatchR_example)
+sab <- deepMatchR_example[["ClassI_example"]]
+
+deconvoluteEplets(sab, cutoff = 2000, top = 8, verbose = FALSE)
+#>     eplet   exposition n_alleles n_pos_with n_pos_total n_neg_with n_neg_total
+#> 1    82LR         High        24         23          38          1          59
+#> 2     80I         High        17         16          38          1          59
+#> 3     41T         High        12         12          38          0          59
+#> 4   69TNT Intermediate        34         24          38         10          59
+#> 5   80TLR         High         7          7          38          0          59
+#> 6   163EW Intermediate        15         11          38          4          59
+#> 7 163LS/G Intermediate         5          5          38          0          59
+#> 8   163LW         High        23         14          38          9          59
+#>   sensitivity specificity   odds_ratio      p_value        p_adj
+#> 1   0.6052632   0.9830508 8.893333e+01 2.659726e-11 1.090488e-09
+#> 2   0.4210526   0.9830508 4.218182e+01 3.548649e-07 7.274731e-06
+#> 3   0.3157895   1.0000000 1.226365e+17 3.798061e-06 4.253712e-05
+#> 4   0.6315789   0.8305085 8.400000e+00 4.149963e-06 4.253712e-05
+#> 5   0.1842105   1.0000000 5.999957e+16 9.824085e-04 8.055750e-03
+#> 6   0.2894737   0.9322034 5.601852e+00 4.171587e-03 2.850584e-02
+#> 7   0.1315789   1.0000000 4.025945e+16 7.788564e-03 4.561873e-02
+#> 8   0.3684211   0.8474576 3.240741e+00 1.465793e-02 7.512191e-02
+```
+
+Each eplet gets a two-by-two table of beads – positive or negative,
+carrying the eplet or not. `sensitivity` is the share of positive beads
+it covers and `specificity` the share of negative beads it correctly
+leaves out; the p-value is the one-sided Fisher exact test on that
+table.
+
+An eplet that explains a serum completely sits at sensitivity 1 and
+specificity 1. In practice the top of the table is a *set* of eplets
+that co-occur on the same alleles and that this panel cannot separate –
+which is information rather than a failure. It says what the assay can
+and cannot resolve, and nothing here establishes which eplet the
+antibody actually binds.
+
+The cut-off is the main lever. Raising it keeps only the strongest beads
+positive, which usually sharpens specificity and costs sensitivity:
+
+``` r
+
+strict <- deconvoluteEplets(sab, cutoff = 8000, top = 5, verbose = FALSE)
+strict[, c("eplet", "n_alleles", "sensitivity", "specificity", "p_value")]
+#>     eplet n_alleles sensitivity specificity      p_value
+#> 1     41T        12   0.5000000   1.0000000 3.793405e-09
+#> 2   80TLR         7   0.2916667   1.0000000 2.694205e-05
+#> 3   69TNT        34   0.6666667   0.7534247 2.880506e-04
+#> 4    82LR        24   0.5416667   0.8493151 2.952016e-04
+#> 5 163LS/G         5   0.2083333   1.0000000 6.595287e-04
+```
+
+`min_alleles` is worth keeping above two. An eplet carried by one or two
+panel alleles cannot be told apart from the alleles themselves by this
+test, so it will rank on the strength of a single bead.
+
+``` r
+
+deconvoluteEplets(sab, min_alleles = 15L, top = 5,
+                  verbose = FALSE)[, c("eplet", "n_alleles", "sensitivity",
+                                       "specificity")]
+#>   eplet n_alleles sensitivity specificity
+#> 1  82LR        24   0.6052632   0.9830508
+#> 2   80I        17   0.4210526   0.9830508
+#> 3 69TNT        34   0.6315789   0.8305085
+#> 4 163EW        15   0.2894737   0.9322034
+#> 5 163LW        23   0.3684211   0.8474576
+```
+
+Class II works the same way:
+
+``` r
+
+sab2 <- deepMatchR_example[["ClassII_example"]]
+deconvoluteEplets(sab2, cutoff = 2000, top = 5,
+                  verbose = FALSE)[, c("eplet", "exposition", "n_alleles",
+                                       "sensitivity", "specificity")]
+#>    eplet exposition n_alleles sensitivity specificity
+#> 1    56E       High        18  0.78260870   1.0000000
+#> 2  85GPM       High        11  0.34782609   0.9583333
+#> 3 84DEAV       High        20  0.43478261   0.8611111
+#> 4   31FY       High        15  0.17391304   0.8472222
+#> 5    16Y        Low         3  0.04347826   0.9722222
+```
+
 ## Clinical Interpretation
 
 ### Eplet Load and DSA Risk
@@ -215,6 +310,17 @@ guidelines suggest:
 | `direction` | `"HvG"` | `"HvG"`, `"GvH"` or `"symmetric"` |
 | `return` | `"total"` | `"total"`, `"per_locus"`, or `"pairwise"` |
 | `pairwise_locus` | `NULL` | Locus for pairwise matrix |
+
+### `deconvoluteEplets()`
+
+| Argument | Description |
+|----|----|
+| `sab` | A SAB result data.frame, or a path to one |
+| `cutoff` | MFI at or above which a bead is positive |
+| `evidence_level` | Registry evidence levels to keep |
+| `min_alleles` | Drop eplets on fewer than this many panel alleles |
+| `top` | Return at most this many eplets |
+| `correction` | Any [`p.adjust()`](https://rdrr.io/r/stats/p.adjust.html) method, or `"none"` |
 
 ## Session Information
 
