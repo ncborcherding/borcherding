@@ -257,6 +257,75 @@ a:hover {
   text-decoration: none;
 }
 
+.hero-cv {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.75rem;
+}
+.btn-cv--solid {
+  background: var(--accent);
+  color: var(--bg);
+}
+.btn-cv--solid:hover {
+  background: var(--link);
+  border-color: var(--link);
+}
+
+/* -- scRepertoire quick links (most-visited destination) ------------------- */
+.screp-callout {
+  display: grid;
+  gap: 1rem 2rem;
+  margin: 2rem 0 0;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--bg-raised);
+}
+@media (min-width: 640px) {
+  .screp-callout {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+.screp-callout-eyebrow {
+  margin: 0 0 0.2rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.screp-callout-title {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+}
+.screp-callout-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.screp-callout-title a:hover {
+  color: var(--link);
+}
+.screp-callout-blurb {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.screp-callout-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  font-size: 0.92rem;
+}
+@media (min-width: 640px) {
+  .screp-callout-links {
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+}
+
 /* -- Numbered sections + hairline motif ------------------------------------ */
 .sec {
   padding: 2.75rem 0;

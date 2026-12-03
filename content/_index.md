@@ -7,6 +7,24 @@ description: "Physician-scientist working on computational immunology, clinical 
 # Only the one-line research statement lives here.
 research_statement: "Integrating systems immunology, single-cell sequencing, and computational frameworks to understand how the adaptive immune system encodes and recalls disease."
 
+# -- scRepertoire callout ----------------------------------------------------
+# scRepertoire docs are the most-visited part of the site, so the hero carries
+# a direct jump to them. Paths are lowercase: Netlify 301s /scRepertoire/ here.
+screpertoire:
+  url: "/uploads/screpertoire/"
+  blurb: "Documentation, vignettes, and function reference for single-cell immune receptor analysis."
+  links:
+    - name: "Get started"
+      url: "/uploads/screpertoire/articles/vignette.html"
+    - name: "Installation"
+      url: "/uploads/screpertoire/articles/installation"
+    - name: "Vignettes"
+      url: "/uploads/screpertoire/articles/"
+    - name: "Function reference"
+      url: "/uploads/screpertoire/reference/"
+    - name: "FAQ"
+      url: "/uploads/screpertoire/articles/faq"
+
 # -- 01 About ---------------------------------------------------------------
 about:
   lead: "I am a physician-scientist whose work bridges computational immunology, clinical pathology, and transplant immunogenetics."
@@ -53,8 +71,12 @@ software:
     url: "https://github.com/BorchLab/scRepertoire"
     desc: "Single-cell immune receptor profiling that pairs TCR and BCR data with scRNA-seq for clonal quantification, diversity, and repertoire overlap."
     role: "Author"
-    docs: "https://www.borch.dev/uploads/scRepertoire/"
+    docs: "/uploads/screpertoire/"
     pub: "https://doi.org/10.12688/f1000research.22139.2"
+  - name: "vdjHopper"
+    url: "https://github.com/BorchLab/vdjHopper"
+    desc: "Cleans single-cell V(D)J data by removing barcode-hopping contamination, re-annotating with IgBLAST, and pairing receptor chains by expectation-maximization."
+    role: "Author"
   - name: "immReferent"
     url: "https://github.com/BorchLab/immReferent"
     desc: "A clean R interface to IMGT and OGRDB germline references for TCR, BCR, and HLA immunogenomics workflows."
@@ -66,6 +88,14 @@ software:
   - name: "immGLIPH"
     url: "https://github.com/BorchLab/immGLIPH"
     desc: "An R implementation of GLIPH and GLIPH2 that groups TCRs by CDR3 similarity into specificity clusters likely to share peptide-HLA targets."
+    role: "Author"
+  - name: "immNephila"
+    url: "https://github.com/BorchLab/immNephila"
+    desc: "Builds TCR and BCR sequence-similarity networks, finds multi-resolution community structure, and compares whole repertoires with optimal transport."
+    role: "Author"
+  - name: "immSterna"
+    url: "https://github.com/BorchLab/immSterna"
+    desc: "Decomposes TCR and BCR clonal trajectories into a shared continuous-time basis to model clonal dynamics across irregular longitudinal sampling."
     role: "Author"
   - name: "immApex"
     url: "https://github.com/BorchLab/immApex"

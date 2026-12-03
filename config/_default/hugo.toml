@@ -190,6 +190,12 @@ ignoreFiles = ['\.bib$', '\.Rmd$', '\.Rmarkdown$', '\.ipynb$', '_cache$']
     name = "Software"
     url = "/#software"
     weight = 30
+  # scRepertoire docs are the site's most-visited destination: keep them one
+  # click away from every page.
+  [[menu.main]]
+    name = "scRepertoire"
+    url = "/uploads/screpertoire/"
+    weight = 35
   [[menu.main]]
     name = "Publications"
     url = "/#publications"

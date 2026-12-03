@@ -31,6 +31,9 @@
 
         <p class="hero-cv">
           <a class="btn-cv" href="{{ "files/Borcherding_CV.pdf" | relURL }}">Download CV</a>
+          {{ with .Params.screpertoire }}
+            <a class="btn-cv btn-cv--solid" href="{{ .url | relURL }}">scRepertoire docs</a>
+          {{ end }}
         </p>
       </div>
 
@@ -43,6 +46,24 @@
              alt="Nick Borcherding" loading="eager" decoding="async" />
       {{ end }}
     </header>
+
+    {{/* ------------------------------------------- scRepertoire quick links */}}
+    {{ with .Params.screpertoire }}
+      <aside class="screp-callout reveal" aria-labelledby="screp-callout-title">
+        <div class="screp-callout-text">
+          <p class="screp-callout-eyebrow">Looking for scRepertoire?</p>
+          <h2 class="screp-callout-title" id="screp-callout-title">
+            <a href="{{ .url | relURL }}">scRepertoire documentation &rarr;</a>
+          </h2>
+          {{ with .blurb }}<p class="screp-callout-blurb">{{ . }}</p>{{ end }}
+        </div>
+        <nav class="screp-callout-links" aria-label="scRepertoire documentation">
+          {{ range .links }}
+            <a href="{{ .url | relURL }}">{{ .name }}</a>
+          {{ end }}
+        </nav>
+      </aside>
+    {{ end }}
 
     {{/* --------------------------------------------------------- 01 · About */}}
     <section class="sec reveal" id="about">
