@@ -319,6 +319,10 @@ research_funding:
     title: Deep Paired TCR Sequencing for Early Detection and Prediction of Kidney Transplant Rejection
     sponsor: Longer Life Foundation
     role: Principal Investigator
+ - years: 2026-2027
+    title: Predicting Acute Rejection in Adult Kidney Transplant Recipients With a Non-Invasive Paired T Cell Receptor Blood Test
+    sponsor: Clinical and Translational Research Funding Program, Washington University
+    role: Principal Investigator
   national:
   - years: 2015-2016
     title: Paracrine non-canonical Wnt signaling in breast cancer
@@ -340,6 +344,7 @@ research_funding:
     title: Deep Paired TCRaβ Reveals Alloreactive Network Architecture in the Acute Kidney Transplant Window
     sponsor: American Society for Histocompatibility and Immunogenetics
     role: Principal Investigator
+
 
 presentations:
   invited:
