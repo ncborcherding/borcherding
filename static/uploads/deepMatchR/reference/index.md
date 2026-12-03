@@ -21,6 +21,13 @@ Read typing data into a genotype object, and write it back out
 - [`asGLString()`](https://www.borch.dev/uploads/deepMatchR/reference/asGLString.md)
   : Render HLA calls as GL Strings
 
+## Simulation
+
+Generate in silico cohorts for testing, teaching and examples
+
+- [`simulateCohort()`](https://www.borch.dev/uploads/deepMatchR/reference/simulateCohort.md)
+  : Simulate a cohort of in silico HLA genotypes
+
 ## HLA Genotypes
 
 Create and work with HLA genotype objects

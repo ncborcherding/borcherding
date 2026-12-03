@@ -65,6 +65,18 @@
 <code><a href="../reference/fromSerology.html">fromSerology()</a></code> reverses the serology mapping, turning legacy antigen archives into allele candidate sets. Two reference-data limits are reported rather than silently returning nothing: WMDA carries no serologic assignments for DPB1, and a broad-only assignment cannot be narrowed to its splits.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="new-simulated-cohorts-0-99-0">New: simulated cohorts<a class="anchor" aria-label="anchor" href="#new-simulated-cohorts-0-99-0"></a></h3>
+<ul><li>
+<code><a href="../reference/simulateCohort.html">simulateCohort()</a></code> generates in silico individuals from an allele frequency table, closing a feature the DESCRIPTION has promised since the first version without anything implementing it. Two alleles are drawn per locus independently, which is Hardy-Weinberg sampling, so homozygotes appear at the expected rate rather than being inserted by hand.</li>
+<li>The default allele universe is drawn from <code>deepMatchR_eplets</code>, which means a simulated cohort is scorable by <code><a href="../reference/calculateEpletLoad.html">calculateEpletLoad()</a></code> and <code><a href="../reference/matchLoad.html">matchLoad()</a></code> with no network access – the network-free, PHI-free fixture the rest of the package needed.</li>
+<li>Default frequencies are <strong>structurally</strong> realistic, not population realistic: the frequency spectrum is skewed, alleles are shared between individuals and homozygotes appear at the right rate, but which alleles come out common is an artifact of the draw and carries no epidemiological meaning. Pass real frequencies in <code>frequencies</code> for a population-realistic cohort. <code><a href="../reference/simulateCohort.html">?simulateCohort</a></code> says this at length, because it is the one thing about the function that could be misread into a wrong conclusion.</li>
+<li>DRB3, DRB4 and DRB5 are not drawn independently. Their copy number follows the DR haplotype groups – DR51 with DRB1<em>15 and </em>16, DR52 with DRB1<em>03, </em>11, <em>12, </em>13 and <em>14, DR53 with DRB1</em>04, <em>07 and </em>09, and nothing for DRB1<em>01, </em>08 and *10 – so a cohort exercises all three copy-number states (0, 1, 2) and the difference between “absent” and “not typed”.</li>
+<li>
+<code>missing_rate</code> and <code>ambiguity_rate</code> degrade a proportion of the slots into <code>untyped</code> and <code>ambiguity_list</code> calls, for testing how a verb copes with incomplete or ambiguous typing. Genes known to be absent are never degraded; an absence is a result, not an empty slot.</li>
+<li>
+<code>seed</code> makes a cohort reproducible and restores the caller’s random number state afterwards, so a seeded fixture inside a larger simulation does not shift that simulation’s stream.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="new-pairs-cohorts-and-bioconductor-containers-0-99-0">New: pairs, cohorts and Bioconductor containers<a class="anchor" aria-label="anchor" href="#new-pairs-cohorts-and-bioconductor-containers-0-99-0"></a></h3>
 <ul><li>
 <code><a href="../reference/pairHLA.html">pairHLA()</a></code> builds an <code>hla_pairs</code> object: one pooled genotype holding recipients and donors as samples, plus an edge list. One donor against 40 candidate recipients costs 41 sample rows, not 80.</li>

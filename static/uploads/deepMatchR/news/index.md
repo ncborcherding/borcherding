@@ -70,6 +70,44 @@ the behaviour changes that came with it.
   for DPB1, and a broad-only assignment cannot be narrowed to its
   splits.
 
+### New: simulated cohorts
+
+- [`simulateCohort()`](https://www.borch.dev/uploads/deepMatchR/reference/simulateCohort.md)
+  generates in silico individuals from an allele frequency table,
+  closing a feature the DESCRIPTION has promised since the first version
+  without anything implementing it. Two alleles are drawn per locus
+  independently, which is Hardy-Weinberg sampling, so homozygotes appear
+  at the expected rate rather than being inserted by hand.
+- The default allele universe is drawn from `deepMatchR_eplets`, which
+  means a simulated cohort is scorable by
+  [`calculateEpletLoad()`](https://www.borch.dev/uploads/deepMatchR/reference/calculateEpletLoad.md)
+  and
+  [`matchLoad()`](https://www.borch.dev/uploads/deepMatchR/reference/matchLoad.md)
+  with no network access – the network-free, PHI-free fixture the rest
+  of the package needed.
+- Default frequencies are **structurally** realistic, not population
+  realistic: the frequency spectrum is skewed, alleles are shared
+  between individuals and homozygotes appear at the right rate, but
+  which alleles come out common is an artifact of the draw and carries
+  no epidemiological meaning. Pass real frequencies in `frequencies` for
+  a population-realistic cohort.
+  [`?simulateCohort`](https://www.borch.dev/uploads/deepMatchR/reference/simulateCohort.md)
+  says this at length, because it is the one thing about the function
+  that could be misread into a wrong conclusion.
+- DRB3, DRB4 and DRB5 are not drawn independently. Their copy number
+  follows the DR haplotype groups – DR51 with DRB1*15 and* 16, DR52 with
+  DRB1*03,* 11, *12,* 13 and *14, DR53 with DRB1*04, *07 and* 09, and
+  nothing for DRB1*01,* 08 and \*10 – so a cohort exercises all three
+  copy-number states (0, 1, 2) and the difference between “absent” and
+  “not typed”.
+- `missing_rate` and `ambiguity_rate` degrade a proportion of the slots
+  into `untyped` and `ambiguity_list` calls, for testing how a verb
+  copes with incomplete or ambiguous typing. Genes known to be absent
+  are never degraded; an absence is a result, not an empty slot.
+- `seed` makes a cohort reproducible and restores the caller’s random
+  number state afterwards, so a seeded fixture inside a larger
+  simulation does not shift that simulation’s stream.
+
 ### New: pairs, cohorts and Bioconductor containers
 
 - [`pairHLA()`](https://www.borch.dev/uploads/deepMatchR/reference/pairHLA.md)

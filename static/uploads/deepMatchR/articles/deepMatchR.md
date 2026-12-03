@@ -129,6 +129,81 @@ rgeno <- hlaGeno(recipient)
 dgeno <- hlaGeno(donor)
 ```
 
+### Simulated Cohorts
+
+When you need example data rather than your own typing – for a test, a
+teaching example, or to try a verb before pointing it at real patients –
+[`simulateCohort()`](https://www.borch.dev/uploads/deepMatchR/reference/simulateCohort.md)
+draws in silico individuals. Two alleles are sampled per locus
+independently, which is Hardy-Weinberg sampling, so homozygotes turn up
+at the expected rate.
+
+``` r
+
+cohort <- simulateCohort(n = 6, loci = c("A", "B", "DRB1"), seed = 1,
+                         verbose = FALSE)
+cohort
+#> HLA Genotype Data
+#> -----------------
+#> Loci present: A, B, DRB1 
+#> Number of samples: 6 
+#> 
+#>   sample_id     A_1     A_2     B_1     B_2     DRB1_1     DRB1_2
+#> 1     sim01 A*02:49 A*11:36 B*18:97 B*58:85 DRB1*16:78 DRB1*01:22
+#> 2     sim02 A*32:18 A*31:74 B*46:85 B*58:85 DRB1*13:86 DRB1*15:33
+#> 3     sim03 A*32:18 A*02:49 B*58:85 B*53:63 DRB1*09:24 DRB1*09:24
+#> 4     sim04 A*11:05 A*02:49 B*58:85 B*46:50 DRB1*08:88 DRB1*01:22
+#> 5     sim05 A*32:18 A*32:18 B*56:57 B*56:57 DRB1*15:20 DRB1*15:33
+#> 6     sim06 A*02:49 A*34:28 B*46:85 B*46:85 DRB1*01:22 DRB1*01:22
+hlaAlleles(cohort)
+#>       A_1       A_2       B_1       B_2       DRB1_1       DRB1_2      
+#> sim01 "A*02:49" "A*11:36" "B*18:97" "B*58:85" "DRB1*16:78" "DRB1*01:22"
+#> sim02 "A*32:18" "A*31:74" "B*46:85" "B*58:85" "DRB1*13:86" "DRB1*15:33"
+#> sim03 "A*32:18" "A*02:49" "B*58:85" "B*53:63" "DRB1*09:24" "DRB1*09:24"
+#> sim04 "A*11:05" "A*02:49" "B*58:85" "B*46:50" "DRB1*08:88" "DRB1*01:22"
+#> sim05 "A*32:18" "A*32:18" "B*56:57" "B*56:57" "DRB1*15:20" "DRB1*15:33"
+#> sim06 "A*02:49" "A*34:28" "B*46:85" "B*46:85" "DRB1*01:22" "DRB1*01:22"
+```
+
+The default allele pool is drawn from the eplet registry bundled with
+the package, so a simulated cohort can be scored by the eplet functions
+with no network access at all:
+
+``` r
+
+pairs <- simulateCohort(n = 4, loci = c("A", "B"), seed = 2,
+                        return = "pairs", verbose = FALSE)
+matchLoad(pairs, metric = "eplet", verbose = FALSE)
+#>   pair_id recipient_id donor_id direction metric locus value
+#> 1  pair01        sim01    sim02       HvG  eplet     A     5
+#> 2  pair01        sim01    sim02       HvG  eplet     B     2
+#> 3  pair02        sim03    sim04       HvG  eplet     A     5
+#> 4  pair02        sim03    sim04       HvG  eplet     B     0
+```
+
+Two things are worth being clear about. First, the default frequencies
+are *structurally* realistic – skewed, with sharing between individuals
+– but they are **not** population-realistic, so no allele in a default
+cohort means anything epidemiologically. Pass your own table to
+`frequencies` for that. Second, DRB3, DRB4 and DRB5 are not drawn
+independently: their copy number follows the DR haplotype groups, which
+is why a simulated cohort exercises all three states of
+[`copyNumber()`](https://www.borch.dev/uploads/deepMatchR/reference/copyNumber.md).
+
+``` r
+
+dr <- simulateCohort(n = 6, loci = c("DRB1", "DRB3", "DRB4", "DRB5"),
+                     seed = 1, verbose = FALSE)
+copyNumber(dr)
+#>       DRB1 DRB3 DRB4 DRB5
+#> sim01    2    0    0    2
+#> sim02    2    0    0    0
+#> sim03    2    2    0    0
+#> sim04    2    1    0    1
+#> sim05    2    1    0    1
+#> sim06    2    1    1    0
+```
+
 ## Sequence-Level Analysis
 
 ### Retrieving Allele Sequences
