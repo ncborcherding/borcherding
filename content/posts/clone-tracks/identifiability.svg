@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 920 364" xmlns="http://www.w3.org/2000/svg" role="img" font-family="system-ui, -apple-system, sans-serif">
+  <title>What a clonal trajectory model can identify, and how a test should treat nested clones</title>
+  <desc>Two panels. Left: correlation with the simulated truth for three quantities. Mean trajectories recover at 0.93 to 0.98 and clone amplitudes at 0.96 to 0.97, while the worst-matched individual track recovers anywhere from minus 0.14 to 0.80. Right: false positive rate under a pure null with 54 subjects of 200 clones each. A clone-level Mann-Whitney test rejects at 0.805. A subject-level permutation test rejects at 0.068, near the nominal 0.05.</desc>
+
+  <!-- Title -->
+  <text x="460" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">What the model can tell you</text>
+  <text x="460" y="54" text-anchor="middle" font-size="13" fill="#64748b">Measured on simulated cohorts where the truth is known</text>
+
+  <!-- Panel headers -->
+  <text x="230" y="88" text-anchor="middle" font-size="11" font-weight="600" letter-spacing="1.5" fill="#0d9488">RECOVERY OF THE TRUTH</text>
+  <text x="690" y="88" text-anchor="middle" font-size="11" font-weight="600" letter-spacing="1.5" fill="#b45309">FALSE POSITIVES UNDER A NULL</text>
+  <line x1="460" y1="76" x2="460" y2="360" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 5"/>
+
+  <!-- LEFT: recovery ranges -->
+  <text x="30" y="132" font-size="13" font-weight="600" fill="#475569">Mean trajectory</text>
+  <text x="30" y="149" font-size="11" fill="#0f766e">0.93 to 0.98</text>
+  <rect x="200" y="122" width="230" height="20" rx="3" fill="#f8fafc" stroke="#cbd5e1"/>
+  <rect x="416.6" y="122" width="9.6" height="20" rx="3" fill="#0d9488" fill-opacity="0.85"/>
+  <text x="30" y="202" font-size="13" font-weight="600" fill="#475569">Clone amplitude</text>
+  <text x="30" y="219" font-size="11" fill="#0f766e">0.96 to 0.97</text>
+  <rect x="200" y="192" width="230" height="20" rx="3" fill="#f8fafc" stroke="#cbd5e1"/>
+  <rect x="422.3" y="192" width="5.0" height="20" rx="3" fill="#0d9488" fill-opacity="0.85"/>
+  <text x="30" y="272" font-size="13" font-weight="600" fill="#475569">Worst-matched track</text>
+  <text x="30" y="289" font-size="11" fill="#b45309">−0.14 to 0.80</text>
+  <rect x="200" y="262" width="230" height="20" rx="3" fill="#f8fafc" stroke="#cbd5e1"/>
+  <rect x="211.5" y="262" width="180.2" height="20" rx="3" fill="#f59e0b" fill-opacity="0.85"/>
+  <line x1="200" y1="312" x2="430" y2="312" stroke="#cbd5e1"/>
+  <line x1="238.3" y1="312" x2="238.3" y2="317" stroke="#cbd5e1"/>
+  <text x="238.3" y="330" text-anchor="middle" font-size="10" fill="#64748b">0</text>
+  <line x1="238.3" y1="110" x2="238.3" y2="312" stroke="#cbd5e1" stroke-width="0.6" stroke-dasharray="2 4"/>
+  <line x1="334.2" y1="312" x2="334.2" y2="317" stroke="#cbd5e1"/>
+  <text x="334.2" y="330" text-anchor="middle" font-size="10" fill="#64748b">0.5</text>
+  <line x1="334.2" y1="110" x2="334.2" y2="312" stroke="#cbd5e1" stroke-width="0.6" stroke-dasharray="2 4"/>
+  <line x1="430.0" y1="312" x2="430.0" y2="317" stroke="#cbd5e1"/>
+  <text x="430.0" y="330" text-anchor="middle" font-size="10" fill="#64748b">1</text>
+  <line x1="430.0" y1="110" x2="430.0" y2="312" stroke="#cbd5e1" stroke-width="0.6" stroke-dasharray="2 4"/>
+  <text x="315" y="346" text-anchor="middle" font-size="11" fill="#64748b">correlation with the simulated truth</text>
+
+  <!-- RIGHT: test level under a pure null -->
+  <text x="690" y="106" text-anchor="middle" font-size="11" fill="#64748b">54 subjects of 200 clones, labels assigned at random</text>
+  <text x="486" y="162" font-size="13" font-weight="600" fill="#475569">Clone-level test</text>
+  <text x="486" y="179" font-size="11" fill="#b45309">rejects at 0.805</text>
+  <rect x="650" y="150" width="185.1" height="26" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="486" y="242" font-size="13" font-weight="600" fill="#475569">Subject-level</text>
+  <text x="486" y="259" font-size="11" fill="#0f766e">rejects at 0.068</text>
+  <rect x="650" y="230" width="15.6" height="26" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+  <text x="486" y="274" font-size="11" fill="#64748b">permutation of the label</text>
+  <line x1="661.5" y1="134" x2="661.5" y2="296" stroke="#64748b" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="667.5" y="296" font-size="10" fill="#64748b">nominal 0.05</text>
+  <line x1="650" y1="312" x2="880" y2="312" stroke="#cbd5e1"/>
+  <line x1="650.0" y1="312" x2="650.0" y2="317" stroke="#cbd5e1"/>
+  <text x="650.0" y="330" text-anchor="middle" font-size="10" fill="#64748b">0</text>
+  <line x1="765.0" y1="312" x2="765.0" y2="317" stroke="#cbd5e1"/>
+  <text x="765.0" y="330" text-anchor="middle" font-size="10" fill="#64748b">0.5</text>
+  <line x1="880.0" y1="312" x2="880.0" y2="317" stroke="#cbd5e1"/>
+  <text x="880.0" y="330" text-anchor="middle" font-size="10" fill="#64748b">1</text>
+  <text x="765" y="346" text-anchor="middle" font-size="11" fill="#64748b">rejection rate</text>
+
+</svg>
