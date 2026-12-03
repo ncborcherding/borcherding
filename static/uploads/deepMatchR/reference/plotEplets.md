@@ -108,10 +108,20 @@ the specified parameters.
 ## Examples
 
 ``` r
-# Using a data frame:
-plotEplets(deepMatchR_example[[1]], 
-           cutoff = 2000, 
+# The bar and AUC plots need nothing beyond ggplot2
+plotEplets(deepMatchR_example[[1]],
+           cutoff = 2000,
            evidence_level = c("A1", "A2", "B"),
-           percPos_filter = 0.4, 
-           plot_type = "treemap")
+           percPos_filter = 0.4,
+           plot_type = "bar")
+
+
+# The treemap needs the optional treemapify package
+if (requireNamespace("treemapify", quietly = TRUE)) {
+  plotEplets(deepMatchR_example[[1]],
+             cutoff = 2000,
+             evidence_level = c("A1", "A2", "B"),
+             percPos_filter = 0.4,
+             plot_type = "treemap")
+}
 ```

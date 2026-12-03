@@ -5,6 +5,10 @@ current operating system. This environment is used internally by
 [`predictMHCnuggets`](https://www.borch.dev/uploads/deepMatchR/reference/predictMHCnuggets.md)
 for Python integration.
 
+Requires the optional basilisk and reticulate packages; see
+[`predictMHCnuggets`](https://www.borch.dev/uploads/deepMatchR/reference/predictMHCnuggets.md)
+for the backends that need no Python.
+
 ## Usage
 
 ``` r

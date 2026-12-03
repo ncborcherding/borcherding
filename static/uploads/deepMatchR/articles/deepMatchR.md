@@ -776,25 +776,25 @@ sessionInfo()
 #> [10] stats4_4.6.2           parallel_4.6.2         tibble_3.3.1          
 #> [13] pkgconfig_2.0.3        Matrix_1.7-6           data.table_1.18.6.1   
 #> [16] RColorBrewer_1.1-3     S7_1.0.0               desc_1.4.3            
-#> [19] S4Vectors_0.50.3       readxl_1.6.0           lifecycle_1.0.5       
-#> [22] compiler_4.6.2         farver_2.1.2           textshaping_1.1.0     
-#> [25] Biostrings_2.80.2      Seqinfo_1.2.0          htmltools_0.5.9       
-#> [28] sass_0.5.0             yaml_2.3.12            pillar_1.11.1         
-#> [31] pkgdown_2.2.1          crayon_1.5.3           jquerylib_0.1.4       
-#> [34] cachem_1.1.0           basilisk_1.24.0        tidyselect_1.2.1      
-#> [37] rvest_1.0.5            digest_0.6.39          stringi_1.8.9         
-#> [40] bookdown_0.48          labeling_0.4.3         fastmap_1.2.0         
-#> [43] grid_4.6.2             treemapify_2.6.1       cli_3.6.6             
-#> [46] magrittr_2.0.5         patchwork_1.3.2        withr_3.0.3           
-#> [49] filelock_1.0.3         scales_1.4.0           rmarkdown_2.32        
-#> [52] pwalign_1.8.0          XVector_0.52.0         httr_1.4.9            
-#> [55] otel_0.3.0             reticulate_1.47.0      cellranger_1.1.0      
-#> [58] ragg_1.5.2             png_0.1-9              memoise_2.0.1         
-#> [61] evaluate_1.0.5         knitr_1.52             IRanges_2.46.0        
-#> [64] immReferent_0.99.7     rlang_1.3.0            Rcpp_1.1.2            
-#> [67] glue_1.8.1             BiocManager_1.30.27    xml2_1.6.0            
-#> [70] directlabels_2026.8.27 BiocGenerics_0.58.1    jsonlite_2.0.0        
-#> [73] R6_2.6.1               systemfonts_1.3.4      fs_2.1.0
+#> [19] S4Vectors_0.50.3       lifecycle_1.0.5        compiler_4.6.2        
+#> [22] farver_2.1.2           textshaping_1.1.0      Biostrings_2.80.2     
+#> [25] Seqinfo_1.2.0          htmltools_0.5.9        sass_0.5.0            
+#> [28] yaml_2.3.12            pillar_1.11.1          pkgdown_2.2.1         
+#> [31] crayon_1.5.3           jquerylib_0.1.4        cachem_1.1.0          
+#> [34] basilisk_1.24.0        tidyselect_1.2.1       rvest_1.0.5           
+#> [37] digest_0.6.39          stringi_1.8.9          bookdown_0.48         
+#> [40] labeling_0.4.3         fastmap_1.2.0          grid_4.6.2            
+#> [43] treemapify_2.6.1       cli_3.6.6              magrittr_2.0.5        
+#> [46] patchwork_1.3.2        withr_3.0.3            filelock_1.0.3        
+#> [49] scales_1.4.0           rmarkdown_2.32         pwalign_1.8.0         
+#> [52] XVector_0.52.0         httr_1.4.9             otel_0.3.0            
+#> [55] reticulate_1.47.0      ragg_1.5.2             png_0.1-9             
+#> [58] memoise_2.0.1          evaluate_1.0.5         knitr_1.52            
+#> [61] IRanges_2.46.0         immReferent_0.99.7     rlang_1.3.0           
+#> [64] Rcpp_1.1.2             glue_1.8.1             BiocManager_1.30.27   
+#> [67] xml2_1.6.0             directlabels_2026.8.27 BiocGenerics_0.58.1   
+#> [70] jsonlite_2.0.0         R6_2.6.1               systemfonts_1.3.4     
+#> [73] fs_2.1.0
 ```
 
 ## Getting Help
