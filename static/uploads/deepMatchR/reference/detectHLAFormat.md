@@ -39,8 +39,8 @@ detectHLAFormat(df, verbose = FALSE)
 #> [1] "wide"
 #> 
 #> $scores
-#>     wide glstring     long serology 
-#>        1        0        0        0 
+#>     wide glstring      hml     long serology 
+#>        1        0        0        0        0 
 #> 
 
 detectHLAFormat("HLA-A*01:01+HLA-A*02:01", verbose = FALSE)
@@ -48,7 +48,7 @@ detectHLAFormat("HLA-A*01:01+HLA-A*02:01", verbose = FALSE)
 #> [1] "glstring"
 #> 
 #> $scores
-#> glstring     long serology     wide 
-#>        1        0        0        0 
+#> glstring      hml     long serology     wide 
+#>        1        0        0        0        0 
 #> 
 ```

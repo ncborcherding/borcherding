@@ -573,7 +573,7 @@ sessionInfo()
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] sass_0.5.0          generics_0.1.4      xml2_1.6.0         
-#>  [4] immReferent_0.99.7  digest_0.6.39       magrittr_2.0.5     
+#>  [4] immReferent_1.1.1   digest_0.6.39       magrittr_2.0.5     
 #>  [7] evaluate_1.0.5      grid_4.6.2          RColorBrewer_1.1-3 
 #> [10] bookdown_0.48       fastmap_1.2.0       jsonlite_2.0.0     
 #> [13] BiocManager_1.30.27 httr_1.4.9          rvest_1.0.5        

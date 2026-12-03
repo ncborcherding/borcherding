@@ -561,6 +561,181 @@ See the *Population Genetics & Association Testing* article for the
 cohort form, the class-wide summary, and why an incompletely typed locus
 comes back `NA` rather than zero.
 
+## Mismatch Inside the Peptide-Binding Groove
+
+A mismatch count over the whole molecule treats every position alike.
+Some of those positions line the groove that holds peptide, and a
+substitution there changes what the molecule can present rather than
+only how it looks to an antibody.
+
+[`hlaPockets()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaPockets.md)
+gives the positions forming each pocket, in the same IMGT mature-protein
+numbering
+[`alleleResidues()`](https://www.borch.dev/uploads/deepMatchR/reference/alleleResidues.md)
+uses.
+
+``` r
+
+hlaPockets("A", pocket = c("B", "F"))
+#>    locus class chain pocket position
+#> 1      A     I  <NA>      B        7
+#> 2      A     I  <NA>      B        9
+#> 3      A     I  <NA>      B       24
+#> 4      A     I  <NA>      B       34
+#> 5      A     I  <NA>      B       45
+#> 6      A     I  <NA>      B       63
+#> 7      A     I  <NA>      B       66
+#> 8      A     I  <NA>      B       67
+#> 9      A     I  <NA>      B       70
+#> 10     A     I  <NA>      B       99
+#> 11     A     I  <NA>      F       77
+#> 12     A     I  <NA>      F       80
+#> 13     A     I  <NA>      F       81
+#> 14     A     I  <NA>      F       84
+#> 15     A     I  <NA>      F       95
+#> 16     A     I  <NA>      F      116
+#> 17     A     I  <NA>      F      123
+#> 18     A     I  <NA>      F      143
+#> 19     A     I  <NA>      F      146
+#> 20     A     I  <NA>      F      147
+```
+
+Class I has six pockets, A through F; B and F hold the peptide’s primary
+anchors. Class II pockets are numbered by the peptide position they
+bind, and both chains contribute, so the table is split by chain.
+
+``` r
+
+hlaPockets("DRB1")
+#>    locus class chain pocket position
+#> 1   DRB1    II  beta     P1       85
+#> 2   DRB1    II  beta     P1       86
+#> 3   DRB1    II  beta     P1       89
+#> 4   DRB1    II  beta     P1       90
+#> 5   DRB1    II  beta     P4       13
+#> 6   DRB1    II  beta     P4       26
+#> 7   DRB1    II  beta     P4       28
+#> 8   DRB1    II  beta     P4       70
+#> 9   DRB1    II  beta     P4       74
+#> 10  DRB1    II  beta     P4       78
+#> 11  DRB1    II  beta     P6       11
+#> 12  DRB1    II  beta     P6       30
+#> 13  DRB1    II  beta     P7       28
+#> 14  DRB1    II  beta     P7       47
+#> 15  DRB1    II  beta     P7       61
+#> 16  DRB1    II  beta     P7       67
+#> 17  DRB1    II  beta     P7       71
+#> 18  DRB1    II  beta     P9        9
+#> 19  DRB1    II  beta     P9       37
+#> 20  DRB1    II  beta     P9       57
+#> 21  DRB1    II  beta    P10       56
+#> 22  DRB1    II  beta    P10       57
+#> 23  DRB1    II  beta    P10       60
+```
+
+Positions appear in more than one pocket, because the pockets are
+subcavities of one groove and share walls. Class I position 9 is in both
+B and C:
+
+``` r
+
+hlaPockets("A", positions = c(9, 97, 147))
+#>   locus class chain pocket position
+#> 1     A     I  <NA>      B        9
+#> 2     A     I  <NA>      C        9
+#> 3     A     I  <NA>      C       97
+#> 4     A     I  <NA>      E       97
+#> 5     A     I  <NA>      E      147
+#> 6     A     I  <NA>      F      147
+```
+
+[`pocketMismatch()`](https://www.borch.dev/uploads/deepMatchR/reference/pocketMismatch.md)
+then restricts the mismatch count to those positions, per pocket and per
+direction.
+
+``` r
+
+rec <- hlaGeno(data.frame(
+  sample_id = "R1",
+  A_1 = "A*01:01", A_2 = "A*02:01",
+  B_1 = "B*07:02", B_2 = "B*08:01",
+  stringsAsFactors = FALSE
+))
+don <- hlaGeno(data.frame(
+  sample_id = "D1",
+  A_1 = "A*01:01", A_2 = "A*03:01",
+  B_1 = "B*07:02", B_2 = "B*44:02",
+  stringsAsFactors = FALSE
+))
+
+pocketMismatch(rec, don, verbose = FALSE)
+#>    pair_id recipient_id donor_id locus class chain pocket n_positions
+#> 1    pair1           R1       D1     A     I  <NA>      A           9
+#> 2    pair1           R1       D1     A     I  <NA>      B          10
+#> 3    pair1           R1       D1     A     I  <NA>      C           5
+#> 4    pair1           R1       D1     A     I  <NA>      D           6
+#> 5    pair1           R1       D1     A     I  <NA>      E           5
+#> 6    pair1           R1       D1     A     I  <NA>      F          10
+#> 7    pair1           R1       D1     B     I  <NA>      A           9
+#> 8    pair1           R1       D1     B     I  <NA>      B          10
+#> 9    pair1           R1       D1     B     I  <NA>      C           5
+#> 10   pair1           R1       D1     B     I  <NA>      D           6
+#> 11   pair1           R1       D1     B     I  <NA>      E           5
+#> 12   pair1           R1       D1     B     I  <NA>      F          10
+#>    n_compared n_uncomparable n_mismatched  fraction
+#> 1           9              0            0 0.0000000
+#> 2          10              0            1 0.1000000
+#> 3           5              0            1 0.2000000
+#> 4           6              0            0 0.0000000
+#> 5           5              0            1 0.2000000
+#> 6          10              0            0 0.0000000
+#> 7           9              0            3 0.3333333
+#> 8          10              0            4 0.4000000
+#> 9           5              0            2 0.4000000
+#> 10          6              0            0 0.0000000
+#> 11          5              0            1 0.2000000
+#> 12         10              0            5 0.5000000
+```
+
+The counts are set-based, so a heterozygote carrying both of the other
+side’s residues is not mismatched, and the direction matters as much as
+it does for eplets:
+
+``` r
+
+pocketMismatch(rec, don, direction = "GvH", return = "summary",
+               verbose = FALSE)
+#>   pair_id recipient_id donor_id n_loci n_pockets pockets_affected n_compared
+#> 1   pair1           R1       D1      2        12               11         90
+#>   n_uncomparable n_mismatched  fraction
+#> 1              0           16 0.1777778
+```
+
+A position either side could not be read lands in `n_uncomparable`, not
+in the matches. `n_compared` is the denominator `fraction` is out of, so
+a pair with incomplete typing reports a fraction of what was actually
+comparable rather than a diluted one.
+
+### What Is Not Here
+
+The obvious next step is to weight each position by how solvent-exposed
+it is, and that table is deliberately absent. Solvent accessibility is a
+property of a structure, not of a position: it differs between alleles,
+and between the free molecule and the peptide-bound one. The published
+per-position values come from single crystal structures of single
+alleles, so a table of numbers pinned to positions would look
+authoritative and be a guess for every allele but the one it was
+measured on. Pocket membership is categorical, published per position,
+and is what is here instead.
+
+Two disagreements in the source tables are carried openly rather than
+silently resolved. Class I pocket F includes position 116, which the
+source’s text lists as a key determinant of C-terminal anchor
+specificity while its own table omits it;
+[`?hlaPockets`](https://www.borch.dev/uploads/deepMatchR/reference/hlaPockets.md)
+shows how to drop it. Class II alpha position 76 is recorded under P9,
+as the source’s list gives it, although the sentence after says P10.
+
 ## Function Reference
 
 ### `alleleResidues()`
@@ -591,6 +766,31 @@ comes back `NA` rather than zero.
 | `encoding` | `"dosage"` | Copies carrying the residue, or `"onehot"` presence |
 | `copies` | `"typed"` | Denominator: resolved copies, or `"two"` assuming homozygosity |
 | `drop_invariant` | `TRUE` | Drop features constant across samples |
+
+### `hlaPockets()`
+
+| Argument    | Meaning                                                    |
+|-------------|------------------------------------------------------------|
+| `locus`     | Loci to describe, or `NULL` for every locus with a table   |
+| `pocket`    | Pocket names to keep                                       |
+| `positions` | Only these positions, for annotating another verb’s output |
+
+Returns `locus`, `class`, `chain`, `pocket`, `position`. Class I
+positions are from Nguyen, Szeto & Gras (2021); class II from Sarri et
+al. (2018).
+
+### `pocketMismatch()`
+
+| Argument        | Meaning                                               |
+|-----------------|-------------------------------------------------------|
+| `x`, `donor`    | A pair object, or recipients plus donors              |
+| `loci`          | Loci to score; those with no pocket table are skipped |
+| `direction`     | `"HvG"`, `"GvH"` or `"symmetric"`                     |
+| `at_resolution` | Truncate alleles before comparing                     |
+| `return`        | `"per_pocket"` or `"summary"`                         |
+
+Returns per-pocket `n_positions`, `n_compared`, `n_uncomparable`,
+`n_mismatched` and `fraction`.
 
 ### `quantifyMismatch()`
 
@@ -646,7 +846,7 @@ sessionInfo()
 #> loaded via a namespace (and not attached):
 #>  [1] sass_0.5.0                  generics_0.1.4             
 #>  [3] SparseArray_1.12.3          xml2_1.6.0                 
-#>  [5] lattice_0.23-1              immReferent_0.99.7         
+#>  [5] lattice_0.23-1              immReferent_1.1.1          
 #>  [7] digest_0.6.39               magrittr_2.0.5             
 #>  [9] evaluate_1.0.5              grid_4.6.2                 
 #> [11] RColorBrewer_1.1-3          bookdown_0.48              

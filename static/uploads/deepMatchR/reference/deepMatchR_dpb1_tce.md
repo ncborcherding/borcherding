@@ -67,3 +67,18 @@ Oncology\* 13:366-374.
 ## See also
 
 [`dpb1TCE`](https://www.borch.dev/uploads/deepMatchR/reference/dpb1TCE.md)
+
+## Examples
+
+``` r
+data(deepMatchR_dpb1_tce)
+dim(deepMatchR_dpb1_tce)
+#> [1] 1816    3
+head(deepMatchR_dpb1_tce, 3)
+#> Key: <allele>
+#>        allele tce_group     core
+#>        <char>     <int>   <char>
+#> 1: DPB1*01:01         3 non-core
+#> 2: DPB1*02:01         3     core
+#> 3: DPB1*02:02         3     core
+```

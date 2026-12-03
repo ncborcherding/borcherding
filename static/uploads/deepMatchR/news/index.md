@@ -108,6 +108,149 @@ the behaviour changes that came with it.
   number state afterwards, so a seeded fixture inside a larger
   simulation does not shift that simulation’s stream.
 
+### New: nomenclature verbs
+
+- [`hlaResolution()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaResolution.md)
+  truncates allele names to 1-4 fields. The suffix goes with the fields
+  that carried it, so `A*01:01:01:02N` at two fields is `A*01:01`, not
+  `A*01:01N`. The `hla_genotype` method also rewrites `allele_raw`, so
+  the wide view cannot still be carrying the resolution you asked to
+  drop.
+
+- [`validateAllele()`](https://www.borch.dev/uploads/deepMatchR/reference/validateAllele.md)
+  checks names against IPD-IMGT/HLA and reports one of seven states:
+  `current`, `deleted` (with the replacement name and the committee’s
+  stated reason), `low_resolution` (well formed and a field-aligned
+  prefix of real alleles, which is how most laboratories report),
+  `group`, `code`, `unknown`, `malformed`. A name withdrawn without a
+  replacement was reserved and never assigned, and that is reported as
+  its own thing rather than as unknown.
+
+- [`toPGroup()`](https://www.borch.dev/uploads/deepMatchR/reference/toPGroup.md)
+  and
+  [`toGGroup()`](https://www.borch.dev/uploads/deepMatchR/reference/toPGroup.md)
+  map names onto the two IMGT equivalence classes. The resolution each
+  needs is a property of the nomenclature, and the package asserts it
+  against the shipped tables rather than assuming it: no two-field stem
+  spans two P-groups (0 of 8080), while a two-field stem can span up to
+  nine G-groups and no three-field stem spans two (0 of 10424). So
+  [`toGGroup()`](https://www.borch.dev/uploads/deepMatchR/reference/toPGroup.md)
+  on a name covering several G-groups returns `NA` with the count,
+  instead of picking one.
+
+- Three new datasets back these: `deepMatchR_wmda_groups` (P- and
+  G-group membership), `deepMatchR_wmda_alleles` (47,424 current names)
+  and `deepMatchR_wmda_deleted` (198 withdrawn names with replacements).
+  [`updateWmdaData()`](https://www.borch.dev/uploads/deepMatchR/reference/updateWmdaData.md)
+  now refreshes them too, into a cache file of their own so that a cache
+  written by an earlier version keeps serving serology.
+
+### New: MAC codes and HML
+
+- [`updateMACData()`](https://www.borch.dev/uploads/deepMatchR/reference/updateMACData.md)
+  downloads and caches the NMDP multiple-allele code registry, and
+  [`expandMAC()`](https://www.borch.dev/uploads/deepMatchR/reference/expandMAC.md)
+  resolves a code such as `A*01:AB` into the alleles it stands for. The
+  registry is a 50 MB download published under NMDP’s own terms, so it
+  is cached rather than bundled, and
+  [`expandMAC()`](https://www.borch.dev/uploads/deepMatchR/reference/expandMAC.md)
+  says so rather than failing obscurely when it is absent.
+
+- The two kinds of code expand differently and both are handled. A code
+  whose subtype list holds second fields fills the field it occupies, so
+  `A*01:AB` gives `A*01:01` and `A*01:02`. A code whose list holds
+  complete designations replaces both fields, so `DRB1*13:BM` gives
+  `DRB1*13:05`, `DRB1*13:06` and `DRB1*14:05` – those codes exist to
+  span antigen groups, and forcing the written first field back on would
+  drop members.
+
+- Expansions are filtered against the current allele list, because a
+  code’s membership is fixed when the code is issued while the set of
+  alleles that exist keeps changing. `n_dropped` counts the members that
+  no longer name an allele.
+
+- [`expandMAC()`](https://www.borch.dev/uploads/deepMatchR/reference/expandMAC.md)
+  on an `hla_genotype` fills the `candidates` of its `nmdp_code` calls
+  and retypes them `ambiguity_list`. A code the registry could not
+  resolve stays `nmdp_code`, which is the honest label.
+
+- [`loadHLA()`](https://www.borch.dev/uploads/deepMatchR/reference/loadHLA.md)
+  reads HML, the NMDP’s XML container, as format `"hml"`. Both
+  allele-assignment spellings are handled: an inline `<glstring>`, and
+  `<haploid>` elements, which is where MAC codes turn up in practice. A
+  `<glstring uri="...">` names a GL Service resource rather than
+  carrying the typing; it is reported and skipped, because reading a
+  file should not call out to a network service. Needs `xml2`, which is
+  in Suggests.
+
+### New: structure-aware mismatch
+
+- [`hlaPockets()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaPockets.md)
+  gives the positions forming each peptide-binding pocket in IMGT
+  mature-protein numbering – the same numbering
+  [`alleleResidues()`](https://www.borch.dev/uploads/deepMatchR/reference/alleleResidues.md)
+  produces. Class I pockets A-F come from Nguyen, Szeto & Gras (2021)
+  Table 1; class II P1/P4/P6/P7/P9/P10 come from Sarri et al. (2018),
+  split by chain, since a class II alpha position and a class II beta
+  position are different coordinate systems.
+
+- [`pocketMismatch()`](https://www.borch.dev/uploads/deepMatchR/reference/pocketMismatch.md)
+  counts, per pair and per pocket, the pocket positions carrying a
+  residue the other side does not. Directional, and set-based: a
+  heterozygote carrying both of the other side’s residues is not
+  mismatched, and a position either side could not be read is counted in
+  `n_uncomparable` rather than scored as a match. Pockets share walls,
+  so one substitution at class I position 9 counts in both B and C – it
+  really does reshape both.
+
+- Only loci the sources covered have a table. A locus without one is
+  named in the `uncovered_loci` attribute rather than being scored
+  against the classical class I table.
+
+- **No solvent-accessibility table ships, and none is computed.** The
+  roadmap asked for eplets weighted by solvent accessibility; ASA is a
+  property of a structure rather than of a position – it differs between
+  alleles, and between the free and peptide-bound molecule – so a table
+  of numbers pinned to positions would look authoritative and be a guess
+  for every allele but the one it was measured on. Pocket membership is
+  categorical, published per position, and is what is there instead.
+
+- Two discrepancies in the sources are carried openly rather than
+  quietly resolved. Class I pocket F includes position 116, which the
+  source’s text lists and its Table 1 omits;
+  [`hlaPockets()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaPockets.md)
+  documents how to drop it. Class II alpha position 76 is recorded under
+  P9, as the source’s list gives it, though the sentence after it says
+  P10.
+
+### Changed: toSerology() splits
+
+- `resolve_splits` is deprecated and ignored, and warns when passed. It
+  never had an effect: `rel_dna_ser.txt` already assigns the split
+  antigen wherever WMDA determines one, so the broad-to-split search had
+  nothing to find – the lookup it scanned is unique by allele and
+  already held the split.
+
+- About 10% of alleles genuinely come back with a broad-level antigen
+  (A9, A10, A19, A28, B5, B12, B14, B15, B16, B17, B21, B22, B40, B70,
+  Cw3, DQ1, DQ3, DR2, DR3, DR6). That is WMDA declining to commit to a
+  split for that allele, and it is reported as WMDA states it rather
+  than guessed at from the allele family number.
+
+- `level = c("as_assigned", "broad")` replaces it, going the direction
+  the data supports: every split has exactly one broad, so DR15 rolls up
+  to DR2 and B51 to B5. That is the level historical PRA records are
+  written at.
+
+### Fixed: a test that called out to the network
+
+- `test-updateWmdaData.R` made a live request for IPD release 3.55.0 on
+  every suite run, warned about the resulting 404, and asserted only
+  that the outcome was either success or failure – true of every
+  possible outcome. The download branch is now tested offline with a
+  mocked fetch, which actually checks that a new version re-reads every
+  file, rewrites the cache and records the version.
+
 ### New: evolutionary divergence
 
 - [`hlaDivergence()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaDivergence.md)
@@ -119,6 +262,22 @@ the behaviour changes that came with it.
   values reproduces the table to within one unit for most pairs but not
   all, so a recomputed matrix would not be the one the HED literature
   and other implementations use.
+- Cross-validated against `hlabud::hla_divergence()`. Over eleven pairs
+  spanning A, B, C, DRB1 and DQB1, the Grantham sums agree exactly: for
+  `A*01:01` against `A*02:01` both arrive at 1901 over the 182 class I
+  antigen-binding-domain positions. The reported numbers differ because
+  the denominators do. `hlabud` divides by the full width of the IMGT
+  alignment – 384 columns for A, which includes the leader peptide and
+  everything out to position 350 – and keeps that denominator even when
+  its `positions` argument restricts the sum, so its restricted answers
+  are not per-site means of the restricted domain.
+  [`hlaDivergence()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaDivergence.md)
+  divides by the number of positions it actually compared, which is the
+  published definition of HED as a per-site mean over the
+  peptide-binding domain. Rescaling `hlabud`’s restricted answer to the
+  compared positions reproduces
+  [`hlaDivergence()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaDivergence.md)
+  to every printed digit on all eleven pairs.
 - A locus with one resolved allele and an unreported second slot returns
   `NA`, not 0. Assuming homozygosity there reports the minimum of the
   whole scale, so an incompletely typed sample would read as the most
@@ -193,6 +352,15 @@ the behaviour changes that came with it.
 - Residue dosages at one position sum to the typed copy number, so the
   omnibus test holds out the most common residue as a reference rather
   than fitting a singular model.
+- A likelihood ratio statistic is clamped at zero. The null model is
+  nested in the full one, so `2 * (logLik_full - logLik_null)` cannot be
+  negative mathematically, but for a feature with no effect it is
+  floating-point noise around zero and lands on either side of it
+  depending on the BLAS – the same null control gave `1.4e-14` on one
+  platform and `0` on another. A statistic within tolerance of zero is
+  reported as zero, and one genuinely below it as `NA` with no p-value,
+  rather than passing a negative value to
+  [`pchisq()`](https://rdrr.io/r/stats/Chisquare.html).
 - `min_count` requires a floor on both sides of a feature – carriers and
   non-carriers – and skipped features are counted on the result rather
   than dropped quietly. Every row reports the `n` it was fit on, which
@@ -402,6 +570,12 @@ the behaviour changes that came with it.
 
 ### Fixes
 
+- An internal numbering check called
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) directly, so
+  sampling alleles for the check reset the caller’s RNG stream. It now
+  goes through the same save-and-restore helper
+  [`simulateCohort()`](https://www.borch.dev/uploads/deepMatchR/reference/simulateCohort.md)
+  uses, which puts `.Random.seed` back on exit.
 - The session sequence cache was a no-op. `memoise()` returns a new
   closure with its own empty cache, and the wrapper was being built
   inside the calling function, so the whole IMGT set was reloaded for
@@ -451,6 +625,14 @@ the behaviour changes that came with it.
 
 ### Dependencies and packaging
 
+- `immReferent` now carries a minimum version of 1.1.1, the release that
+  adds IPD-IMGT/HLA alignment retrieval (`getIMGTAlignment()`,
+  `loadIMGTAlignment()` and `refreshIMGTAlignment()`). Nothing here
+  calls that API yet – the position-level verbs still run on the
+  package’s own IMGT numbering – but the floor is what migrating them
+  onto IMGT-canonical alignment coordinates will require, and an older
+  `immReferent` cannot provide it.
+
 - `Imports` drops to 13 from 17. `dplyr` is gone – it was used by one
   function, and `data.table` was already a hard dependency, so carrying
   both made no sense (the five vignettes dropped it too); this removes
@@ -458,8 +640,100 @@ the behaviour changes that came with it.
   `patchwork` and `readxl` move to `Suggests` behind runtime checks, so
   a managed Python environment is no longer forced on users who never
   touch the mhcnuggets backend.
+
 - `rappdirs` is replaced by base
   [`tools::R_user_dir()`](https://rdrr.io/r/tools/userdir.html), which
   is what Bioconductor expects for a cache location. `pracma` and
   `mockery` are dropped; neither was used.
-- `biocViews` corrected: `Sequencing` does not apply to this package.
+
+- `biocViews` corrected: `Sequencing` does not apply to this package,
+  and `LinkageDisequilibrium` was added, since
+  [`hlaLD()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaLD.md)
+  computes D’, r-squared and multi-allelic Wn.
+
+- `LazyData` is off, as Bioconductor asks. The datasets in `data/` are
+  therefore not bound in the package namespace, so a bare
+  `deepMatchR_eplets` or a
+  [`deepMatchR::deepMatchR_eplets`](https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_eplets.md)
+  no longer resolves. A new internal helper looks in the namespace first
+  and falls back to
+  [`utils::data()`](https://rdrr.io/r/utils/data.html), and the seven
+  call sites that relied on lazy loading now go through it, caching the
+  result for the session –
+  [`utils::data()`](https://rdrr.io/r/utils/data.html) re-reads the
+  `.rda` on every call, and `deepMatchR_eplets` is 683,612 rows, so an
+  uncached helper would have turned a free namespace lookup into
+  repeated disk reads. User code reaches the datasets with
+  [`data()`](https://rdrr.io/r/utils/data.html), which is what their
+  help pages have always documented, and each dataset’s help page now
+  carries a runnable example showing it.
+
+- The declared R dependency moves from 4.1.0 to 4.6.0, which is what the
+  targeted Bioconductor release builds against.
+
+- [`system()`](https://rdrr.io/r/base/system.html) becomes
+  [`system2()`](https://rdrr.io/r/base/system2.html) in the netMHCpan
+  backend. The arguments go as a vector instead of one shell string, so
+  a backend path containing a space no longer needs hand-quoting, and
+  the output redirection that used to be part of the command line is now
+  `stdout`/`stderr`.
+
+- The MHCnuggets loop no longer assigns across frames with `<<-` from
+  inside a [`tryCatch()`](https://rdrr.io/r/base/conditions.html) error
+  handler, and no longer calls
+  [`rbind()`](https://rdrr.io/r/base/cbind.html) once per allele – each
+  allele yields a data.frame and they are bound once.
+
+- Tabs removed from `DESCRIPTION` and from the MAC registry
+  documentation, [`sapply()`](https://rdrr.io/r/base/lapply.html)
+  replaced with [`vapply()`](https://rdrr.io/r/base/lapply.html), and
+  the eight `1:n` sequences replaced with
+  [`seq_len()`](https://rdrr.io/r/base/seq.html)/[`seq_along()`](https://rdrr.io/r/base/seq.html).
+
+Three BiocCheck findings are deliberately left as they are:
+
+- The remaining [`set.seed()`](https://rdrr.io/r/base/Random.html) is
+  inside the helper that saves `.Random.seed` and restores it on exit.
+  Removing the call would remove reproducible simulation; the helper is
+  the fix for the thing the check warns about.
+- `\dontrun` is kept for
+  [`updateWmdaData()`](https://www.borch.dev/uploads/deepMatchR/reference/updateWmdaData.md),
+  [`clearWmdaCache()`](https://www.borch.dev/uploads/deepMatchR/reference/clearWmdaCache.md)
+  and
+  [`predictMHCnuggets()`](https://www.borch.dev/uploads/deepMatchR/reference/predictMHCnuggets.md).
+  `\donttest` examples are run by the Bioconductor build, and these
+  three download reference data into the user cache, delete that cache,
+  and provision a Python environment respectively.
+- [`paste0()`](https://rdrr.io/r/base/paste.html) inside a condition
+  signal is kept where it builds a conditional message fragment, as in
+  `if (skipped > 0L) paste0("; skipped ", skipped)`. The `...` of
+  [`message()`](https://rdrr.io/r/base/message.html) cannot express a
+  fragment that is sometimes absent.
+
+Packaging and documentation:
+
+- `Title` and `Description` rewritten. The title was “Deep Learning
+  Models for HLA Matching”, which described the package the mhcnuggets
+  backend was once the centre of; that backend is now one optional,
+  `Suggests`-gated peptide binding engine among several, and the package
+  is a histocompatibility toolkit. The description named only mismatch
+  quantification, in silico patients and “interaction with common tools
+  in HLA”, which has not covered what the package does for several
+  releases’ worth of work. `README.md` and `_pkgdown.yml` now carry the
+  same line, so the package states one name for itself in all three
+  places.
+- The two figure-bearing vignettes set `fig.retina = 1`. `rmarkdown`
+  defaults it to 2, which renders every raster at double resolution and
+  roughly quadruples the base64 bytes embedded in the self-contained
+  HTML. The antibody article alone was 3.4 MB of the source tarball’s
+  5.7 MB, over Bioconductor’s 5 MB guidance for the whole package; at 1
+  it is 1.9 MB.
+- The vignettes cover serologic conversion, the accessor interface and
+  GL String parsing, none of which had narrative documentation – 27 of
+  73 exports appeared in no vignette.
+  [`plotSAB()`](https://www.borch.dev/uploads/deepMatchR/reference/plotAntibodies.md),
+  [`plotPRA()`](https://www.borch.dev/uploads/deepMatchR/reference/plotAntibodies.md),
+  [`serologyAUC()`](https://www.borch.dev/uploads/deepMatchR/reference/calculateAUC.md)
+  and
+  [`cregAUC()`](https://www.borch.dev/uploads/deepMatchR/reference/calculateAUC.md)
+  are documented as the argument-pinning wrappers they are.

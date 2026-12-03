@@ -319,6 +319,95 @@ qc2[which(qc2$prozone), c("bead", "specificity", "mfi", "mfi_treated")]
 #> 3    3 A*01:01,-,-,-,-,-   0        9000
 ```
 
+## Serologic Equivalents
+
+Clinical archives predate molecular typing. A registry record from the
+1990s carries `A2, B7, DR15`, not allele names, and a modern analysis
+that wants to include those records has to move between the two
+vocabularies.
+[`toSerology()`](https://www.borch.dev/uploads/deepMatchR/reference/toSerology.md)
+goes one way and
+[`fromSerology()`](https://www.borch.dev/uploads/deepMatchR/reference/fromSerology.md)
+the other, both driven by the WMDA `rel_dna_ser.txt` assignments.
+
+### Alleles to antigens
+
+``` r
+
+geno <- hlaGeno(data.frame(
+  A_1 = "A*01:01",    A_2 = "A*02:01",
+  B_1 = "B*07:02",    B_2 = "B*44:02",
+  DRB1_1 = "DRB1*15:01", DRB1_2 = "DRB1*04:01",
+  stringsAsFactors = FALSE
+))
+
+toSerology(geno, return = "data.frame")
+#>       allele locus allele_2f serology serology_full
+#> 1    A*01:01     A     01:01        1            A1
+#> 2    A*02:01     A     02:01        2            A2
+#> 3    B*07:02     B     07:02        7            B7
+#> 4    B*44:02     B     44:02       44           B44
+#> 5 DRB1*15:01  DRB1     15:01       15          DR15
+#> 6 DRB1*04:01  DRB1     04:01        4           DR4
+```
+
+The `serology` column is the numeric antigen and `serology_full` the
+conventional label. Note that WMDA assigns the **split** wherever it is
+willing to commit to one: `B*44:02` comes back as B44, not as the B12
+broad it sits under.
+
+### Broads and splits
+
+Whether you want the split or the broad depends on the question. A
+crossmatch-history comparison usually wants the split, because that is
+what the antibody was defined against; a comparison against a legacy
+record that only ever recorded broads has to roll up to match it.
+`level = "broad"` does that:
+
+``` r
+
+toSerology(geno, return = "data.frame", level = "broad")
+#>       allele locus allele_2f serology serology_full
+#> 1    A*01:01     A     01:01        1            A1
+#> 2    A*02:01     A     02:01        2            A2
+#> 3    B*07:02     B     07:02        7            B7
+#> 4    B*44:02     B     44:02       12           B12
+#> 5 DRB1*15:01  DRB1     15:01        2           DR2
+#> 6 DRB1*04:01  DRB1     04:01        4           DR4
+```
+
+`B44` becomes `B12` and `DR15` becomes `DR2`. `A1` and `A2` are
+unchanged, because they are broads already – not every antigen has a
+split, and the roll-up is a no-op where none exists.
+
+About a tenth of alleles carry a broad assignment in the first place,
+because WMDA declines to split them. For those, `"as_assigned"` and
+`"broad"` return the same thing, and the broad is the honest answer
+rather than a loss of information.
+
+### Antigens back to alleles
+
+Going the other way is one-to-many, and the fan-out is large. An antigen
+names every allele that carries it:
+
+``` r
+
+lengths(fromSerology(c("A2", "A9", "B7"), expand = "splits", verbose = FALSE))
+#>   A2   A9   B7 
+#> 1137  735  504
+```
+
+A2 covers over a thousand alleles. A9 covers more than seven hundred,
+and none of them are named `A*09:...` – A9 is a broad whose splits are
+A23 and A24, so `expand = "splits"` resolves it to the A\*23 and A\*24
+alleles. That is the behaviour you want when reading a legacy record:
+the record said A9, and the alleles it could have meant are the A23 and
+A24 ones.
+
+This is a candidate set, not a typing. Use it to ask whether a legacy
+record is *compatible* with a molecular one, not to assign an allele to
+an old record.
+
 ## Function Reference
 
 ### matchGrade()
@@ -368,6 +457,25 @@ qc2[which(qc2$prozone), c("bead", "specificity", "mfi", "mfi_treated")]
 | `saturation`    | MFI at the top of the assay’s range                 |
 | `prozone_ratio` | Fold rise on treatment that flags prozone           |
 
+### toSerology()
+
+| Argument    | Description                                              |
+|-------------|----------------------------------------------------------|
+| `x`         | An `hla_genotype`, or a character vector of allele names |
+| `locus`     | Restrict the conversion to these loci                    |
+| `return`    | `"serology"`, `"data.frame"` or `"genotype"`             |
+| `na_action` | What to do with an allele that has no assignment         |
+| `level`     | `"as_assigned"` keeps WMDA’s split; `"broad"` rolls up   |
+
+### fromSerology()
+
+| Argument | Description |
+|----|----|
+| `x` | Serologic antigens, e.g. `"A2"` or `"DR15"` |
+| `expand` | `"splits"` resolves a broad to its splits; `"exact"` and `"broad"` do not |
+| `return` | `"alleles"`, `"data.frame"` or `"genotype"` |
+| `na_action` | What to do with an antigen that matches nothing |
+
 ## Session Info
 
 ``` r
@@ -398,7 +506,7 @@ sessionInfo()
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] sass_0.5.0          generics_0.1.4      xml2_1.6.0         
-#>  [4] immReferent_0.99.7  digest_0.6.39       magrittr_2.0.5     
+#>  [4] immReferent_1.1.1   digest_0.6.39       magrittr_2.0.5     
 #>  [7] evaluate_1.0.5      grid_4.6.2          RColorBrewer_1.1-3 
 #> [10] bookdown_0.48       fastmap_1.2.0       jsonlite_2.0.0     
 #> [13] BiocManager_1.30.27 httr_1.4.9          rvest_1.0.5        

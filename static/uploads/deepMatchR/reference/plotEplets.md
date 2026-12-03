@@ -108,6 +108,9 @@ the specified parameters.
 ## Examples
 
 ``` r
+# LazyData is off, so the bundled datasets are loaded with data().
+data(deepMatchR_example)
+
 # The bar and AUC plots need nothing beyond ggplot2
 plotEplets(deepMatchR_example[[1]],
            cutoff = 2000,

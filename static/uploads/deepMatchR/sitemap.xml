@@ -33,6 +33,9 @@
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_dpb1_tce.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_eplets.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_example.html</loc></url>
+<url><loc>https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_wmda_alleles.html</loc></url>
+<url><loc>https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_wmda_deleted.html</loc></url>
+<url><loc>https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_wmda_groups.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_wmda_pgroups.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_wmda_serology.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_wmda_splits.html</loc></url>
@@ -48,6 +51,7 @@
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/dot-predictBindingNetMHCpan.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/dot-predictBindingPWM.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/dpb1TCE.html</loc></url>
+<url><loc>https://www.borch.dev/uploads/deepMatchR/reference/expandMAC.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/fromSerology.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/fromSummarizedExperiment.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/getAlleleSequence.html</loc></url>
@@ -64,6 +68,8 @@
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/hlaLoci.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/hlaMeta.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/hlaPairs.html</loc></url>
+<url><loc>https://www.borch.dev/uploads/deepMatchR/reference/hlaPockets.html</loc></url>
+<url><loc>https://www.borch.dev/uploads/deepMatchR/reference/hlaResolution.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/hlaSamples.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/hla_genotype-coercion.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/hweTest.html</loc></url>
@@ -79,6 +85,7 @@
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/parseGLString.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/plotAntibodies.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/plotEplets.html</loc></url>
+<url><loc>https://www.borch.dev/uploads/deepMatchR/reference/pocketMismatch.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/positionVariability.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/predictMHCnuggets.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/print.hla_calls_list.html</loc></url>
@@ -92,9 +99,12 @@
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/sub-.hla_genotype.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/sub-.hla_pairs.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/summary.hla_genotype.html</loc></url>
+<url><loc>https://www.borch.dev/uploads/deepMatchR/reference/toPGroup.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/toSerology.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/typingResolution.html</loc></url>
+<url><loc>https://www.borch.dev/uploads/deepMatchR/reference/updateMACData.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/updateWmdaData.html</loc></url>
+<url><loc>https://www.borch.dev/uploads/deepMatchR/reference/validateAllele.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/validateHlaGeno.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/virtualCrossmatch.html</loc></url>
 <url><loc>https://www.borch.dev/uploads/deepMatchR/reference/visualizePeptideBinding.html</loc></url>

@@ -2,6 +2,8 @@
 
 ### Getting Started
 
+The object model, the I/O layer and a tour of every verb
+
 - [Getting Started with
   deepMatchR](https://www.borch.dev/uploads/deepMatchR/articles/deepMatchR.md):
 

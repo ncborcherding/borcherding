@@ -70,3 +70,18 @@ validation and cutoffs.
 ## See also
 
 [`deepMatchR_cregs`](https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_cregs.md)
+
+## Examples
+
+``` r
+data(deepMatchR_eplets)
+dim(deepMatchR_eplets)
+#> [1] 683612      5
+head(deepMatchR_eplets, 3)
+#> # A tibble: 3 × 5
+#>   eplet exposition reactivity evidence allele  
+#>   <chr> <chr>      <chr>      <chr>    <chr>   
+#> 1 1C    High       NA         NA       B*13:114
+#> 2 1C    High       NA         NA       B*15:681
+#> 3 1C    High       NA         NA       B*51:335
+```

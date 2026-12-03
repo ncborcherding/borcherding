@@ -52,3 +52,18 @@ summary tables/plots by serology or CREG.
 
 [`deepMatchR_eplets`](https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_eplets.md),
 [`deepMatchR_example`](https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_example.md)
+
+## Examples
+
+``` r
+data(deepMatchR_cregs)
+dim(deepMatchR_cregs)
+#> [1] 328   3
+head(deepMatchR_cregs, 3)
+#> # A tibble: 3 × 3
+#>   allele  serology CREG 
+#>   <chr>   <chr>    <chr>
+#> 1 A*01:01 A1       1C   
+#> 2 A*02:01 A2       2C   
+#> 3 A*02:02 A2       2C   
+```

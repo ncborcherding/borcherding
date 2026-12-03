@@ -139,10 +139,11 @@ in, so a minimal parser need only return `sample_id`, `locus`, `copy` and
 <span class="r-in"><span><span class="fu"><a href="hlaFormats.html">hlaFormats</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          format                                                description</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1      glstring           GL String, the ASHI/IHIWS genotype list standard</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2          long            One row per call, with locus and allele columns</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3      serology    Legacy serologic archive with A1/A2/B1/B2 style columns</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 single_column       One allele per row, locus taken from the allele name</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5          wide One row per sample, &lt;locus&gt;_&lt;copy&gt; columns of allele names</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2           hml       HML, the NMDP XML container (needs the xml2 package)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3          long            One row per call, with locus and allele columns</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      serology    Legacy serologic archive with A1/A2/B1/B2 style columns</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 single_column       One allele per row, locus taken from the allele name</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6          wide One row per sample, &lt;locus&gt;_&lt;copy&gt; columns of allele names</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="loadHLA.html">loadHLA</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>hla_call <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A*01:01"</span>, <span class="st">"B*07:02"</span><span class="op">)</span><span class="op">)</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> HLA calls, as loaded</span>

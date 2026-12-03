@@ -91,10 +91,11 @@ registerHLAFormat(
 hlaFormats()
 #>          format                                                description
 #> 1      glstring           GL String, the ASHI/IHIWS genotype list standard
-#> 2          long            One row per call, with locus and allele columns
-#> 3      serology    Legacy serologic archive with A1/A2/B1/B2 style columns
-#> 4 single_column       One allele per row, locus taken from the allele name
-#> 5          wide One row per sample, <locus>_<copy> columns of allele names
+#> 2           hml       HML, the NMDP XML container (needs the xml2 package)
+#> 3          long            One row per call, with locus and allele columns
+#> 4      serology    Legacy serologic archive with A1/A2/B1/B2 style columns
+#> 5 single_column       One allele per row, locus taken from the allele name
+#> 6          wide One row per sample, <locus>_<copy> columns of allele names
 
 loadHLA(data.frame(hla_call = c("A*01:01", "B*07:02")), verbose = FALSE)
 #> HLA calls, as loaded

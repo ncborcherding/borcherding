@@ -315,6 +315,49 @@ plotAntibodies(
 
 ![](antibody-visualization_files/figure-html/table-options-1.png)
 
+## Convenience Wrappers
+
+Four exported functions are thin wrappers that pin one argument of a
+more general function, so a call reads as the thing you meant rather
+than as a configuration of something else.
+
+[`plotSAB()`](https://www.borch.dev/uploads/deepMatchR/reference/plotAntibodies.md)
+and
+[`plotPRA()`](https://www.borch.dev/uploads/deepMatchR/reference/plotAntibodies.md)
+are
+[`plotAntibodies()`](https://www.borch.dev/uploads/deepMatchR/reference/plotAntibodies.md)
+with `type` fixed:
+
+``` r
+
+# These two pairs are equivalent.
+plotSAB(sab_data)
+plotAntibodies(sab_data, type = "SAB")
+
+plotPRA(pra_data)
+plotAntibodies(pra_data, type = "PRA")
+```
+
+[`serologyAUC()`](https://www.borch.dev/uploads/deepMatchR/reference/calculateAUC.md)
+and
+[`cregAUC()`](https://www.borch.dev/uploads/deepMatchR/reference/calculateAUC.md)
+stand in the same relation to
+[`calculateAUC()`](https://www.borch.dev/uploads/deepMatchR/reference/calculateAUC.md),
+grouping the reactivity curve by serologic antigen or by CREG rather
+than by eplet. Both take the grouping threshold as their second
+argument:
+
+``` r
+
+serologyAUC(result_file, serology_filter = 3)
+cregAUC(result_file, creg_filter = 3)
+```
+
+The filter is a minimum group size: a serologic antigen or CREG
+represented by fewer beads than this is dropped, because an area under a
+curve drawn through one or two points is not a measurement worth
+reporting.
+
 ## Function Reference
 
 ### `plotAntibodies()`
@@ -387,7 +430,7 @@ sessionInfo()
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] sass_0.5.0             generics_0.1.4         xml2_1.6.0            
-#>  [4] stringi_1.8.9          immReferent_0.99.7     digest_0.6.39         
+#>  [4] stringi_1.8.9          immReferent_1.1.1      digest_0.6.39         
 #>  [7] magrittr_2.0.5         evaluate_1.0.5         grid_4.6.2            
 #> [10] RColorBrewer_1.1-3     bookdown_0.48          fastmap_1.2.0         
 #> [13] jsonlite_2.0.0         BiocManager_1.30.27    httr_1.4.9            

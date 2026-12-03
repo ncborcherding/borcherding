@@ -1,6 +1,6 @@
 # deepMatchR
 
-Tools for HLA Testing and Matching
+Toolkit for HLA Typing, Matching and Immunogenicity Analysis
 
 ## Introduction
 

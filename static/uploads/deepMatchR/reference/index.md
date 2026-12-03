@@ -140,6 +140,15 @@ How different are the two alleles a person carries
 - [`hlaDivergence()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaDivergence.md)
   : HLA evolutionary divergence
 
+## Structure
+
+Peptide-binding pockets, and mismatch restricted to them
+
+- [`hlaPockets()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaPockets.md)
+  : Peptide-binding pocket positions
+- [`pocketMismatch()`](https://www.borch.dev/uploads/deepMatchR/reference/pocketMismatch.md)
+  : Mismatched residues by peptide-binding pocket
+
 ## Clinical Matching
 
 Grades, DPB1 permissiveness and the virtual crossmatch
@@ -206,6 +215,22 @@ Convert between molecular and serological HLA nomenclature
 - [`clearWmdaCache()`](https://www.borch.dev/uploads/deepMatchR/reference/clearWmdaCache.md)
   : Clear WMDA Cache
 
+## Nomenclature
+
+Change an allele name’s resolution, check it, map it to a group
+
+- [`hlaResolution()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaResolution.md)
+  : Change the field resolution of allele names
+- [`validateAllele()`](https://www.borch.dev/uploads/deepMatchR/reference/validateAllele.md)
+  : Check allele names against IPD-IMGT/HLA nomenclature
+- [`toPGroup()`](https://www.borch.dev/uploads/deepMatchR/reference/toPGroup.md)
+  [`toGGroup()`](https://www.borch.dev/uploads/deepMatchR/reference/toPGroup.md)
+  : Map allele names onto P-groups or G-groups
+- [`expandMAC()`](https://www.borch.dev/uploads/deepMatchR/reference/expandMAC.md)
+  : Expand NMDP multiple-allele codes into allele lists
+- [`updateMACData()`](https://www.borch.dev/uploads/deepMatchR/reference/updateMACData.md)
+  : Download and cache the NMDP multiple-allele code registry
+
 ## Antibody Assays
 
 Visualize and quality-control SAB and PRA assay results
@@ -237,6 +262,12 @@ Built-in datasets
   : HLA-DPB1 T-Cell Epitope Group Assignments
 - [`deepMatchR_eplets`](https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_eplets.md)
   : HLA Eplet Assignments (Registry-derived)
+- [`deepMatchR_wmda_alleles`](https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_wmda_alleles.md)
+  : Current IPD-IMGT/HLA Allele Names
+- [`deepMatchR_wmda_deleted`](https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_wmda_deleted.md)
+  : Withdrawn IPD-IMGT/HLA Allele Names
+- [`deepMatchR_wmda_groups`](https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_wmda_groups.md)
+  : WMDA P-Group and G-Group Membership
 - [`deepMatchR_wmda_pgroups`](https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_wmda_pgroups.md)
   : WMDA P-Group Definitions
 - [`deepMatchR_wmda_serology`](https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_wmda_serology.md)

@@ -128,6 +128,222 @@ rgeno <- hlaGeno(recipient)
 dgeno <- hlaGeno(donor)
 ```
 
+### Inspecting a Genotype
+
+Reach for the accessors rather than the object’s internals. They are the
+supported interface, and they answer questions the wide layout cannot
+express on its own.
+
+``` r
+
+geno <- hlaGeno(data.frame(
+  A_1 = "A*01:01",             A_2 = "A*02:01",
+  B_1 = "B*07:02",             B_2 = "B*07:02",
+  DRB1_1 = "DRB1*15:01/DRB1*15:03", DRB1_2 = "DRB1*04:01",
+  stringsAsFactors = FALSE
+))
+
+hlaLoci(geno)
+#> [1] "A"    "B"    "DRB1"
+hlaSamples(geno)
+#> [1] "sample1"
+```
+
+[`isHomozygous()`](https://www.borch.dev/uploads/deepMatchR/reference/isHomozygous.md)
+reports per locus, and distinguishes “the two copies agree” from “we
+cannot tell”:
+
+``` r
+
+isHomozygous(geno)
+#>             A    B DRB1
+#> sample1 FALSE TRUE   NA
+```
+
+B is homozygous. DRB1 is `NA` rather than `FALSE`, because one of its
+copies is an ambiguity list – the answer is genuinely unknown, and
+reporting `FALSE` would be a guess.
+[`isAmbiguous()`](https://www.borch.dev/uploads/deepMatchR/reference/isAmbiguous.md)
+says which copy is the unresolved one:
+
+``` r
+
+isAmbiguous(geno)
+#>           A_1   A_2   B_1   B_2 DRB1_1 DRB1_2
+#> sample1 FALSE FALSE FALSE FALSE   TRUE  FALSE
+typingResolution(geno)
+#>         A_1 A_2 B_1 B_2 DRB1_1 DRB1_2
+#> sample1   2   2   2   2      2      2
+```
+
+[`typingResolution()`](https://www.borch.dev/uploads/deepMatchR/reference/typingResolution.md)
+is per copy too, so a cohort with serologic DQ alongside NGS-typed A, B
+and C reports honestly instead of collapsing to one number for the
+sample.
+
+### Reading Other Formats
+
+[`loadHLA()`](https://www.borch.dev/uploads/deepMatchR/reference/loadHLA.md)
+reads typing files and scores the format rather than guessing at it.
+Five formats ship:
+
+``` r
+
+hlaFormats()
+#>     format                                                description
+#> 1 glstring           GL String, the ASHI/IHIWS genotype list standard
+#> 2      hml       HML, the NMDP XML container (needs the xml2 package)
+#> 3     long            One row per call, with locus and allele columns
+#> 4 serology    Legacy serologic archive with A1/A2/B1/B2 style columns
+#> 5     wide One row per sample, <locus>_<copy> columns of allele names
+```
+
+`"glstring"` is the ASHI/IHIWS standard and `"hml"` is the NMDP’s XML
+container, which carries GL Strings inside it.
+[`registerHLAFormat()`](https://www.borch.dev/uploads/deepMatchR/reference/registerHLAFormat.md)
+adds a site’s own export without waiting for a package release, which is
+worth more than a drawer of half-tested vendor readers for formats that
+have no published specification.
+
+### GL Strings
+
+A GL String is the ASHI/IHIWS way of writing a genotype as text, and it
+is what HML carries internally. The operators are read in precedence
+order: `/` is ambiguity within a copy, `+` joins the copies at a locus,
+`^` joins loci, `~` marks phase and `|` separates whole alternative
+genotypes.
+
+``` r
+
+gl <- paste0("HLA-A*01:01+HLA-A*02:01^",
+             "HLA-B*07:02+HLA-B*44:02^",
+             "HLA-DRB1*15:01+HLA-DRB1*04:01")
+head(as.data.frame(parseGLString(gl)), 4)
+#>   sample_id locus copy  allele allele_raw call_type resolution candidates
+#> 1   sample1     A    1 A*01:01    A*01:01    allele          2    A*01:01
+#> 2   sample1     A    2 A*02:01    A*02:01    allele          2    A*02:01
+#> 3   sample1     B    1 B*07:02    B*07:02    allele          2    B*07:02
+#> 4   sample1     B    2 B*44:02    B*44:02    allele          2    B*44:02
+#>   locus_src
+#> 1  glstring
+#> 2  glstring
+#> 3  glstring
+#> 4  glstring
+```
+
+[`asGLString()`](https://www.borch.dev/uploads/deepMatchR/reference/asGLString.md)
+goes back the other way, and keeps an ambiguity list intact:
+
+``` r
+
+asGLString(geno)
+#>                                                                                        sample1 
+#> "HLA-A*01:01+HLA-A*02:01^HLA-B*07:02+HLA-B*07:02^HLA-DRB1*15:01/HLA-DRB1*15:03+HLA-DRB1*04:01"
+```
+
+Two of the five operators have no column to live in, because a table
+with one row per copy cannot hold them. They are carried as attributes
+instead, so nothing is lost silently.
+
+`|` lists alternative whole genotypes. The parse keeps the **first** one
+and records how many were offered:
+
+``` r
+
+amb <- parseGLString("HLA-A*01:01+HLA-A*02:01|HLA-A*01:02+HLA-A*02:05")
+attr(amb, "n_genotypes")
+#> sample1 
+#>       2
+```
+
+Two genotypes were given and the rows describe the first. Check this
+attribute before treating a parsed GL String as a single typing; if you
+need the other alternatives, split the string on `|` yourself and parse
+each piece.
+
+`~` marks phase, which is kept as haplotype labels in the `phase`
+attribute:
+
+``` r
+
+ph <- parseGLString("HLA-A*01:01~HLA-B*07:02+HLA-A*02:01~HLA-B*44:02")
+attr(ph, "phase")
+#> [1] "h1" "h2" "h1" "h2"
+```
+
+The four rows are A and B at two copies each, and `h1`/`h2` say which
+haplotype each one came from – so A\*01:01 travels with B\*07:02. The
+`copy` column alone could not tell you that, since copy number is a slot
+and not a chromosome.
+
+### Allele Names
+
+Names arrive at mixed depths, under retired designations, and as codes.
+
+[`hlaResolution()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaResolution.md)
+changes a name’s depth. The expression suffix goes with the fields that
+carried it, since the suffix qualifies the full name:
+
+``` r
+
+hlaResolution(c("A*01:01:01:01", "A*01:01:01:02N", "B*07:02"), fields = 2)
+#> [1] "A*01:01" "A*01:01" "B*07:02"
+```
+
+[`validateAllele()`](https://www.borch.dev/uploads/deepMatchR/reference/validateAllele.md)
+says whether IMGT still recognises a name, and what replaced it when it
+does not:
+
+``` r
+
+validateAllele(c("A*01:01:01:01", "A*01:01", "A*01:34N", "A*01:AB"),
+               verbose = FALSE)
+#>          allele locus         status replaced_by
+#> 1 A*01:01:01:01     A        current        <NA>
+#> 2       A*01:01     A low_resolution        <NA>
+#> 3      A*01:34N     A        deleted   01:01:38L
+#> 4       A*01:AB     A           code        <NA>
+#>                                reason n_alleles
+#> 1                                <NA>         1
+#> 2                                <NA>       306
+#> 3 Shown to be expressed at low levels        NA
+#> 4                                <NA>        NA
+```
+
+`low_resolution` is not a complaint – it is how most laboratories
+report, and `n_alleles` counts how many current alleles the name covers.
+A `deleted` name carries the committee’s own account of what happened.
+
+[`toPGroup()`](https://www.borch.dev/uploads/deepMatchR/reference/toPGroup.md)
+and
+[`toGGroup()`](https://www.borch.dev/uploads/deepMatchR/reference/toPGroup.md)
+map a name onto IMGT’s two equivalence classes. They need different
+resolutions, and that is a fact about the nomenclature rather than a
+limitation here: a two-field name fixes the protein, so it fixes the
+P-group, but synonymous variation splits one protein across several
+G-groups.
+
+``` r
+
+toPGroup(c("A*01:01", "B*07:02"), verbose = FALSE)
+#>    allele locus    group n_candidates
+#> 1 A*01:01     A A*01:01P            1
+#> 2 B*07:02     B B*07:02P            1
+toGGroup(c("A*01:01:01:01", "C*07:01"), verbose = FALSE)
+#>          allele locus       group n_candidates
+#> 1 A*01:01:01:01     A A*01:01:01G            1
+#> 2       C*07:01     C        <NA>            8
+```
+
+`C*07:01` covers eight G-groups, so
+[`toGGroup()`](https://www.borch.dev/uploads/deepMatchR/reference/toPGroup.md)
+reports the count and returns no group rather than picking one.
+[`expandMAC()`](https://www.borch.dev/uploads/deepMatchR/reference/expandMAC.md)
+resolves NMDP multiple-allele codes once
+[`updateMACData()`](https://www.borch.dev/uploads/deepMatchR/reference/updateMACData.md)
+has cached the registry; the registry is a 50 MB download published
+under NMDP’s own terms, so it is not bundled.
+
 ### Simulated Cohorts
 
 When you need example data rather than your own typing – for a test, a
@@ -1200,7 +1416,7 @@ sessionInfo()
 #> [55] httr_1.4.9             otel_0.3.0             reticulate_1.47.0     
 #> [58] ragg_1.5.2             png_0.1-9              memoise_2.0.1         
 #> [61] evaluate_1.0.5         knitr_1.52             IRanges_2.46.0        
-#> [64] immReferent_0.99.7     rlang_1.3.0            Rcpp_1.1.2            
+#> [64] immReferent_1.1.1      rlang_1.3.0            Rcpp_1.1.2            
 #> [67] glue_1.8.1             BiocManager_1.30.27    xml2_1.6.0            
 #> [70] directlabels_2026.8.27 BiocGenerics_0.58.1    jsonlite_2.0.0        
 #> [73] R6_2.6.1               systemfonts_1.3.4      fs_2.1.0

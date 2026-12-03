@@ -107,7 +107,8 @@ serologyAUC(result_file, serology_filter = 3, ...)
 
 - serology_filter:
 
-  For serology analysis, a filter to be applied.
+  For serology analysis, the minimum number of times a serologic antigen
+  must appear.
 
 - ...:
 
@@ -122,6 +123,9 @@ data.frame will contain columns for the feature (\`eplet\`, \`creg\`,
 ## Examples
 
 ``` r
+# LazyData is off, so the bundled datasets are loaded with data().
+data(deepMatchR_example)
+
 # Calculate eplet AUC
 epletAUC(deepMatchR_example[[1]])
 

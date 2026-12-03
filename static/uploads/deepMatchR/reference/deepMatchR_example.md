@@ -46,3 +46,17 @@ instrument export or when illustrative only.
 
 [`deepMatchR_eplets`](https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_eplets.md),
 [`deepMatchR_cregs`](https://www.borch.dev/uploads/deepMatchR/reference/deepMatchR_cregs.md)
+
+## Examples
+
+``` r
+data(deepMatchR_example)
+# A list of example assay result tables.
+length(deepMatchR_example)
+#> [1] 3
+head(deepMatchR_example[[1]], 3)
+#>   BeadID         SpecAbbr       Specificity NormalValue  RawData CountValue
+#> 1      1  -,-,-,-,-,-,-,-       -,-,-,-,-,-          NA    48.04         77
+#> 2      2  -,-,-,-,-,-,-,-       -,-,-,-,-,-          NA 14068.42         78
+#> 3      3 A1,-,-,-,-,-,-,- A*01:01,-,-,-,-,-           0    37.41         73
+```
