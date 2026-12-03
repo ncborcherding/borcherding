@@ -55,9 +55,11 @@ concentration):
 provides an R interface to MHCnuggets, a deep learning model for
 peptide-MHC binding prediction.
 
-> **Note:** MHCnuggets requires Python dependencies via basilisk. This
-> functionality is not available on Windows due to path length
-> limitations.
+> **Note:** MHCnuggets needs a managed Python environment via the
+> optional `basilisk` and `reticulate` packages, so this section is
+> skipped where those are not installed, and it is unavailable on
+> Windows because of path length limitations. The `pwm` backend shown
+> below needs no Python.
 
 ### Basic Usage
 
@@ -67,11 +69,19 @@ peptide-MHC binding prediction.
 peptides <- c("SIINFEKL", "LLFGYPVYV", "GILGFVFTL")
 allele <- "A*02:01"
 
-# Predict binding affinity
-binding_results <- predictMHCnuggets(
-  peptides = peptides,
-  allele = allele,
-  mhc_class = "I"
+# Predict binding affinity. The environment is built on first use, so this is
+# wrapped: a machine that cannot provision it should not fail the whole
+# article.
+binding_results <- tryCatch(
+  predictMHCnuggets(
+    peptides = peptides,
+    allele = allele,
+    mhc_class = "I"
+  ),
+  error = function(e) {
+    message("MHCnuggets unavailable: ", conditionMessage(e))
+    NULL
+  }
 )
 #> Predicting for 3 peptides
 #> Number of peptides skipped/total due to length 0 / 0
@@ -80,7 +90,7 @@ binding_results <- predictMHCnuggets(
 #> BA_to_HLAp model found, predicting with BA_to_HLAp model...
 #> Writing output files...
 
-print(binding_results)
+if (!is.null(binding_results)) print(binding_results)
 #>     peptide    ic50
 #> 1  SIINFEKL 5600.06
 #> 2 LLFGYPVYV  535.92
@@ -305,21 +315,21 @@ sessionInfo()
 #>  [4] lattice_0.23-1      immReferent_0.99.7  digest_0.6.39      
 #>  [7] magrittr_2.0.5      evaluate_1.0.5      grid_4.6.2         
 #> [10] RColorBrewer_1.1-3  bookdown_0.48       fastmap_1.2.0      
-#> [13] Matrix_1.7-6        jsonlite_2.0.0      BiocManager_1.30.27
-#> [16] httr_1.4.9          rvest_1.0.5         scales_1.4.0       
+#> [13] jsonlite_2.0.0      Matrix_1.7-6        BiocManager_1.30.27
+#> [16] rvest_1.0.5         httr_1.4.9          scales_1.4.0       
 #> [19] Biostrings_2.80.2   textshaping_1.1.0   jquerylib_0.1.4    
 #> [22] cli_3.6.6           rlang_1.3.0         crayon_1.5.3       
 #> [25] XVector_0.52.0      cachem_1.1.0        yaml_2.3.12        
-#> [28] otel_0.3.0          dir.expiry_1.20.0   parallel_4.6.2     
-#> [31] tools_4.6.2         memoise_2.0.1       ggplot2_4.0.4      
+#> [28] otel_0.3.0          tools_4.6.2         dir.expiry_1.20.0  
+#> [31] parallel_4.6.2      memoise_2.0.1       ggplot2_4.0.4      
 #> [34] filelock_1.0.3      basilisk_1.24.0     BiocGenerics_0.58.1
-#> [37] reticulate_1.47.0   png_0.1-9           vctrs_0.7.3        
-#> [40] R6_2.6.1            stats4_4.6.2        lifecycle_1.0.5    
-#> [43] pwalign_1.8.0       Seqinfo_1.2.0       S4Vectors_0.50.3   
-#> [46] fs_2.1.0            IRanges_2.46.0      ragg_1.5.2         
+#> [37] reticulate_1.47.0   vctrs_0.7.3         R6_2.6.1           
+#> [40] png_0.1-9           stats4_4.6.2        lifecycle_1.0.5    
+#> [43] pwalign_1.8.0       Seqinfo_1.2.0       IRanges_2.46.0     
+#> [46] S4Vectors_0.50.3    fs_2.1.0            ragg_1.5.2         
 #> [49] pkgconfig_2.0.3     desc_1.4.3          pkgdown_2.2.1      
-#> [52] pillar_1.11.1       bslib_0.12.0        gtable_0.3.6       
-#> [55] Rcpp_1.1.2          data.table_1.18.6.1 glue_1.8.1         
+#> [52] bslib_0.12.0        pillar_1.11.1       gtable_0.3.6       
+#> [55] data.table_1.18.6.1 glue_1.8.1          Rcpp_1.1.2         
 #> [58] systemfonts_1.3.4   xfun_0.63           tibble_3.3.1       
 #> [61] tidyselect_1.2.1    knitr_1.52          farver_2.1.2       
 #> [64] htmltools_0.5.9     rmarkdown_2.32      compiler_4.6.2     

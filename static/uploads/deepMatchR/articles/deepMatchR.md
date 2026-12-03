@@ -520,9 +520,13 @@ The
 function provides an R interface to the MHCnuggets deep learning model
 for peptide-MHC binding prediction.
 
-> **Note:** This section requires Python dependencies and is skipped on
-> Windows due to path length limitations with the TensorFlow/MHCnuggets
-> installation.
+> **Note:** This section needs the optional `basilisk` and `reticulate`
+> packages and a managed Python environment, so it is skipped where
+> those are not installed. It does not run on Windows at all, because of
+> TensorFlow/HDF5 path length limits. The `pwm` and `netmhcpan` backends
+> of
+> [`calculatePeptideBindingLoad()`](https://www.borch.dev/uploads/deepMatchR/reference/calculatePeptideBindingLoad.md)
+> need no Python.
 
 ``` r
 
@@ -530,12 +534,20 @@ for peptide-MHC binding prediction.
 peptides <- c("SIINFEKL", "LLFGYPVYV")
 allele <- "A*02:01"
 
-# Predict binding affinity (IC50)
-binding_results <- predictMHCnuggets(
-  peptides = peptides,
-  allele = allele,
-  mhc_class = "I",
-  rank_output = TRUE
+# Predict binding affinity (IC50). The environment is built on first use, so
+# this is wrapped: a machine that cannot provision it should not fail the
+# whole article.
+binding_results <- tryCatch(
+  predictMHCnuggets(
+    peptides = peptides,
+    allele = allele,
+    mhc_class = "I",
+    rank_output = TRUE
+  ),
+  error = function(e) {
+    message("MHCnuggets unavailable: ", conditionMessage(e))
+    NULL
+  }
 )
 #> Predicting for 2 peptides
 #> Number of peptides skipped/total due to length 0 / 0
@@ -545,7 +557,7 @@ binding_results <- predictMHCnuggets(
 #> Rank output selected, computing peptide IC50 ranks against human proteome peptides...
 #> Writing output files...
 
-print(binding_results)
+if (!is.null(binding_results)) print(binding_results)
 #>     peptide    ic50
 #> 1  SIINFEKL 5600.06
 #> 2 LLFGYPVYV  535.92

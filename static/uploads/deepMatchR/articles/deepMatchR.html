@@ -702,21 +702,32 @@ donor-specific eplets across all loci.</p>
 to the MHCnuggets deep learning model for peptide-MHC binding
 prediction.</p>
 <blockquote>
-<p><strong>Note:</strong> This section requires Python dependencies and
-is skipped on Windows due to path length limitations with the
-TensorFlow/MHCnuggets installation.</p>
+<p><strong>Note:</strong> This section needs the optional
+<code>basilisk</code> and <code>reticulate</code> packages and a managed
+Python environment, so it is skipped where those are not installed. It
+does not run on Windows at all, because of TensorFlow/HDF5 path length
+limits. The <code>pwm</code> and <code>netmhcpan</code> backends of
+<code><a href="../reference/calculatePeptideBindingLoad.html">calculatePeptideBindingLoad()</a></code> need no Python.</p>
 </blockquote>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Define peptides and allele</span></span>
 <span><span class="va">peptides</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SIINFEKL"</span>, <span class="st">"LLFGYPVYV"</span><span class="op">)</span></span>
 <span><span class="va">allele</span> <span class="op">&lt;-</span> <span class="st">"A*02:01"</span></span>
 <span></span>
-<span><span class="co"># Predict binding affinity (IC50)</span></span>
-<span><span class="va">binding_results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/predictMHCnuggets.html">predictMHCnuggets</a></span><span class="op">(</span></span>
-<span>  peptides <span class="op">=</span> <span class="va">peptides</span>,</span>
-<span>  allele <span class="op">=</span> <span class="va">allele</span>,</span>
-<span>  mhc_class <span class="op">=</span> <span class="st">"I"</span>,</span>
-<span>  rank_output <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="co"># Predict binding affinity (IC50). The environment is built on first use, so</span></span>
+<span><span class="co"># this is wrapped: a machine that cannot provision it should not fail the</span></span>
+<span><span class="co"># whole article.</span></span>
+<span><span class="va">binding_results</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/predictMHCnuggets.html">predictMHCnuggets</a></span><span class="op">(</span></span>
+<span>    peptides <span class="op">=</span> <span class="va">peptides</span>,</span>
+<span>    allele <span class="op">=</span> <span class="va">allele</span>,</span>
+<span>    mhc_class <span class="op">=</span> <span class="st">"I"</span>,</span>
+<span>    rank_output <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  error <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"MHCnuggets unavailable: "</span>, <span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionMessage</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="cn">NULL</span></span>
+<span>  <span class="op">}</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Predicting for 2 peptides</span></span>
 <span><span class="co">#&gt; Number of peptides skipped/total due to length 0 / 0</span></span>
@@ -726,7 +737,7 @@ TensorFlow/MHCnuggets installation.</p>
 <span><span class="co">#&gt; Rank output selected, computing peptide IC50 ranks against human proteome peptides...</span></span>
 <span><span class="co">#&gt; Writing output files...</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">binding_results</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">binding_results</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">binding_results</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     peptide    ic50</span></span>
 <span><span class="co">#&gt; 1  SIINFEKL 5600.06</span></span>
 <span><span class="co">#&gt; 2 LLFGYPVYV  535.92</span></span></code></pre></div>
