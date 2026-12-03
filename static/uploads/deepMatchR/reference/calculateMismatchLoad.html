@@ -59,17 +59,29 @@ Can return (1) a single total, (2) a per-locus summary table, or
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">calculateMismatchLoad</span><span class="op">(</span></span>
-<span>  <span class="va">recipient_geno</span>,</span>
-<span>  <span class="va">donor_geno</span>,</span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">calculateMismatchLoad</span><span class="op">(</span><span class="va">recipient</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Default S3 method</span></span>
+<span><span class="fu">calculateMismatchLoad</span><span class="op">(</span><span class="va">recipient</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'hla_pairs'</span></span>
+<span><span class="fu">calculateMismatchLoad</span><span class="op">(</span><span class="va">recipient</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'hla_genotype'</span></span>
+<span><span class="fu">calculateMismatchLoad</span><span class="op">(</span></span>
+<span>  <span class="va">recipient</span>,</span>
+<span>  <span class="va">donor</span>,</span>
 <span>  loci <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  filter_charge <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  filter_polarity <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  na_action <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"exclude"</span>, <span class="st">"error"</span>, <span class="st">"count"</span><span class="op">)</span>,</span>
+<span>  direction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"symmetric"</span>, <span class="st">"HvG"</span>, <span class="st">"GvH"</span><span class="op">)</span>,</span>
+<span>  scoring <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"legacy"</span>, <span class="st">"all_pairs"</span>, <span class="st">"min_recipient"</span><span class="op">)</span>,</span>
 <span>  return <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"total"</span>, <span class="st">"per_locus"</span>, <span class="st">"pairwise"</span><span class="op">)</span>,</span>
 <span>  pairwise_locus <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  parallel <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  n_cores <span class="op">=</span> <span class="fl">2</span></span>
+<span>  n_cores <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -77,12 +89,19 @@ Can return (1) a single total, (2) a per-locus summary table, or
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-recipient-geno">recipient_geno<a class="anchor" aria-label="anchor" href="#arg-recipient-geno"></a></dt>
-<dd><p>An `hla_genotype` object for the recipient.</p></dd>
+<dl><dt id="arg-recipient">recipient<a class="anchor" aria-label="anchor" href="#arg-recipient"></a></dt>
+<dd><p>An `hla_genotype` object for the recipient, or an
+`hla_pairs` object to score a whole cohort through [matchLoad()].</p></dd>
 
 
-<dt id="arg-donor-geno">donor_geno<a class="anchor" aria-label="anchor" href="#arg-donor-geno"></a></dt>
-<dd><p>An `hla_genotype` object for the donor.</p></dd>
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Passed to the method, or to [matchLoad()] for an `hla_pairs`
+object.</p></dd>
+
+
+<dt id="arg-donor">donor<a class="anchor" aria-label="anchor" href="#arg-donor"></a></dt>
+<dd><p>An `hla_genotype` object for the donor. Not used when
+`recipient` is an `hla_pairs` object.</p></dd>
 
 
 <dt id="arg-loci">loci<a class="anchor" aria-label="anchor" href="#arg-loci"></a></dt>
@@ -100,6 +119,17 @@ to use all shared loci.</p></dd>
 
 <dt id="arg-na-action">na_action<a class="anchor" aria-label="anchor" href="#arg-na-action"></a></dt>
 <dd><p>One of "exclude" (default), "error", "count". Passed through.</p></dd>
+
+
+<dt id="arg-direction">direction<a class="anchor" aria-label="anchor" href="#arg-direction"></a></dt>
+<dd><p>Which side's alleles are treated as foreign:
+`"symmetric"` (default) applies no restriction, `"HvG"` keeps the donor
+alleles the recipient does not carry, `"GvH"` the mirror image.</p></dd>
+
+
+<dt id="arg-scoring">scoring<a class="anchor" aria-label="anchor" href="#arg-scoring"></a></dt>
+<dd><p>How the foreign alleles are scored against the other side:
+`"legacy"` (default), `"all_pairs"` or `"min_recipient"`. See Details.</p></dd>
 
 
 <dt id="arg-return">return<a class="anchor" aria-label="anchor" href="#arg-return"></a></dt>
@@ -125,6 +155,44 @@ to use all shared loci.</p></dd>
 - If `return = "per_locus"`: data.frame with columns `locus`, `mismatch_load`.
 - If `return = "pairwise"`: numeric matrix of pairwise counts (rows = recipient alleles,
   columns = donor alleles) for `pairwise_locus`.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>**The defaults reproduce every earlier result.** `direction = "symmetric"`
+with `scoring = "legacy"` is exactly what this function computed before
+either argument existed, so nothing already published moves.</p>
+<p>`direction` chooses the source set; `scoring` chooses how each source allele
+is scored against the target side. The two are independent.</p>
+<dl><dt>`"legacy"`</dt>
+<dd><p>Every source-by-target allele pair at the locus, summed,
+    with pairs of identical alleles dropped. Note what this means at a
+    heterozygous locus: each donor allele is compared against *both*
+    recipient alleles and both comparisons are added, so two of the four
+    comparisons are between alleles that were never going to meet.</p></dd>
+
+  <dt>`"all_pairs"`</dt>
+<dd><p>The same, without dropping identical pairs. The
+    count is the same, because [quantifyMismatch()] counts only positions
+    where the two residues differ and a sequence compared with itself has
+    none. The one visible difference is `na_action = "error"`: the
+    self-comparison is still inspected, so an unknown residue in a shared
+    allele raises an error that `"legacy"` never reaches. Choose it when you
+    want every allele the two sides carry to be checked.</p></dd>
+
+  <dt>`"min_recipient"`</dt>
+<dd><p>Each source allele scored against the *most
+    similar* target allele only, and those minima summed. With
+    `direction = "HvG"` this is the published definition of amino-acid
+    mismatch load: donor alleles absent from the recipient, each measured
+    against the closest thing the recipient already has.</p></dd>
+
+
+</dl><p>`"legacy"` is the default and the name says why: it exists so the default
+can change in a later release without silently changing anyone's numbers.
+`scoring` has no effect when `return = "pairwise"`, which is per-pair by
+definition; `direction` there restricts which alleles appear, and the values
+are unchanged because an amino-acid difference between two sequences is
+symmetric.</p>
     </div>
 
     <div class="section level2">
@@ -183,6 +251,21 @@ to use all shared loci.</p></dd>
 <span class="r-in"><span>                      filter_charge <span class="op">=</span> <span class="cn">TRUE</span>, </span></span>
 <span class="r-in"><span>                      filter_polarity <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> </span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 26</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># 5) Host-versus-graft only: the donor alleles the recipient does not carry,</span></span></span>
+<span class="r-in"><span><span class="co">#    each scored against the closest allele the recipient already has</span></span></span>
+<span class="r-in"><span><span class="fu">calculateMismatchLoad</span><span class="op">(</span><span class="va">rgeno</span>,</span></span>
+<span class="r-in"><span>                      <span class="va">dgeno</span>,</span></span>
+<span class="r-in"><span>                      direction <span class="op">=</span> <span class="st">"HvG"</span>,</span></span>
+<span class="r-in"><span>                      scoring <span class="op">=</span> <span class="st">"min_recipient"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 73</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># 6) The same, graft-versus-host</span></span></span>
+<span class="r-in"><span><span class="fu">calculateMismatchLoad</span><span class="op">(</span><span class="va">rgeno</span>,</span></span>
+<span class="r-in"><span>                      <span class="va">dgeno</span>,</span></span>
+<span class="r-in"><span>                      direction <span class="op">=</span> <span class="st">"GvH"</span>,</span></span>
+<span class="r-in"><span>                      scoring <span class="op">=</span> <span class="st">"min_recipient"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 83</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

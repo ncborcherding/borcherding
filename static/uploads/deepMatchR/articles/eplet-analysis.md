@@ -208,11 +208,12 @@ guidelines suggest:
 
 | Argument | Default | Description |
 |----|----|----|
-| `recipient_geno`, `donor_geno` | – | HLA genotypes from [`hlaGeno()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaGeno.md) |
+| `recipient`, `donor` | – | HLA genotypes from [`hlaGeno()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaGeno.md); `recipient` may instead be an `hla_pairs` object |
 | `loci` | `NULL` | Restrict to specific loci |
 | `evidence_level` | `c("A1","A2")` | Filter by evidence level |
 | `exposition_filter` | `NULL` | Filter by surface exposition |
 | `reactivity_filter` | `NULL` | Filter by reactivity confirmation |
+| `direction` | `"HvG"` | `"HvG"`, `"GvH"` or `"symmetric"` |
 | `return` | `"total"` | `"total"`, `"per_locus"`, or `"pairwise"` |
 | `pairwise_locus` | `NULL` | Locus for pairwise matrix |
 

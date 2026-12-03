@@ -325,9 +325,11 @@ calculateMismatchLoad(rgeno,
 
 | Argument | Default | Description |
 |----|----|----|
-| `recipient_geno`, `donor_geno` | – | HLA genotypes from [`hlaGeno()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaGeno.md) |
+| `recipient`, `donor` | – | HLA genotypes from [`hlaGeno()`](https://www.borch.dev/uploads/deepMatchR/reference/hlaGeno.md); `recipient` may instead be an `hla_pairs` object |
 | `loci` | `NULL` | Restrict to specific loci (e.g., `c("A","B")`) |
 | `filter_charge`, `filter_polarity` | `NULL` | Biophysical filters |
+| `direction` | `"symmetric"` | Which side’s alleles are foreign: `"symmetric"`, `"HvG"`, `"GvH"` |
+| `scoring` | `"legacy"` | How they are aggregated: `"legacy"`, `"all_pairs"`, `"min_recipient"` |
 | `return` | `"total"` | `"total"`, `"per_locus"`, or `"pairwise"` |
 | `pairwise_locus` | `NULL` | Locus for pairwise matrix |
 | `parallel` | `TRUE` | Use parallel processing |

@@ -72,7 +72,7 @@
 Borcherding</h4>
             <address class="author_afil">
       Washington University in St. Louis, School of Medicine, St. Louis,
-MO, USA<br><h4 data-toc-skip class="date">Compiled: December 02,
+MO, USA<br><h4 data-toc-skip class="date">Compiled: December 03,
 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/BorchLab/deepMatchR/blob/main/vignettes/deepMatchR.Rmd" class="external-link"><code>vignettes/deepMatchR.Rmd</code></a></small>
@@ -463,6 +463,11 @@ specific locus:</p>
 <h4 id="function-reference-1">Function Reference<a class="anchor" aria-label="anchor" href="#function-reference-1"></a>
 </h4>
 <table class="table">
+<colgroup>
+<col width="31%">
+<col width="28%">
+<col width="40%">
+</colgroup>
 <thead><tr class="header">
 <th>Argument</th>
 <th>Default</th>
@@ -471,11 +476,11 @@ specific locus:</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>recipient_geno</code>, <code>donor_geno</code>
+<code>recipient</code>, <code>donor</code>
 </td>
 <td>–</td>
-<td>HLA genotypes from <code><a href="../reference/hlaGeno.html">hlaGeno()</a></code>
-</td>
+<td>HLA genotypes from <code><a href="../reference/hlaGeno.html">hlaGeno()</a></code>; <code>recipient</code>
+may instead be an <code>hla_pairs</code> object</td>
 </tr>
 <tr class="even">
 <td><code>loci</code></td>
@@ -488,6 +493,20 @@ specific locus:</p>
 </td>
 <td><code>NULL</code></td>
 <td>Biophysical filters</td>
+</tr>
+<tr class="even">
+<td><code>direction</code></td>
+<td><code>"symmetric"</code></td>
+<td>Which side’s alleles are foreign: <code>"symmetric"</code>,
+<code>"HvG"</code>, <code>"GvH"</code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>scoring</code></td>
+<td><code>"legacy"</code></td>
+<td>How they are aggregated: <code>"legacy"</code>,
+<code>"all_pairs"</code>, <code>"min_recipient"</code>
+</td>
 </tr>
 <tr class="even">
 <td><code>return</code></td>

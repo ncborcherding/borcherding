@@ -72,7 +72,7 @@
 Borcherding</h4>
             <address class="author_afil">
       Washington University in St. Louis, School of Medicine, St. Louis,
-MO, USA<br><h4 data-toc-skip class="date">Compiled: December 02,
+MO, USA<br><h4 data-toc-skip class="date">Compiled: December 03,
 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/BorchLab/deepMatchR/blob/main/vignettes/eplet-analysis.Rmd" class="external-link"><code>vignettes/eplet-analysis.Rmd</code></a></small>
@@ -350,6 +350,11 @@ your institution’s protocols.</p>
 <code>calculateEpletLoad()</code><a class="anchor" aria-label="anchor" href="#calculateepletload"></a>
 </h3>
 <table class="table">
+<colgroup>
+<col width="31%">
+<col width="28%">
+<col width="40%">
+</colgroup>
 <thead><tr class="header">
 <th>Argument</th>
 <th>Default</th>
@@ -358,11 +363,11 @@ your institution’s protocols.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>recipient_geno</code>, <code>donor_geno</code>
+<code>recipient</code>, <code>donor</code>
 </td>
 <td>–</td>
-<td>HLA genotypes from <code><a href="../reference/hlaGeno.html">hlaGeno()</a></code>
-</td>
+<td>HLA genotypes from <code><a href="../reference/hlaGeno.html">hlaGeno()</a></code>; <code>recipient</code>
+may instead be an <code>hla_pairs</code> object</td>
 </tr>
 <tr class="even">
 <td><code>loci</code></td>
@@ -385,6 +390,14 @@ your institution’s protocols.</p>
 <td>Filter by reactivity confirmation</td>
 </tr>
 <tr class="even">
+<td><code>direction</code></td>
+<td><code>"HvG"</code></td>
+<td>
+<code>"HvG"</code>, <code>"GvH"</code> or
+<code>"symmetric"</code>
+</td>
+</tr>
+<tr class="odd">
 <td><code>return</code></td>
 <td><code>"total"</code></td>
 <td>
@@ -392,7 +405,7 @@ your institution’s protocols.</p>
 <code>"pairwise"</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>pairwise_locus</code></td>
 <td><code>NULL</code></td>
 <td>Locus for pairwise matrix</td>
