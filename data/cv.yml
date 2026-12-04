@@ -293,6 +293,26 @@ software:
   description: Single-cell immune repertoire trajectory analysis in R
   link: https://github.com/tuonglab/dandelionR
   year: '2025'
+- name: immNephila
+  role: Author
+  description: Immune receptor graph abstraction
+  link: https://github.com/BorchLab/immNephila
+  year: '2026'
+- name: immSterna
+  role: Author
+  description: Shared time basis decomposition of clonal trajectories
+  link: https://github.com/BorchLab/immSterna
+  year: '2026'
+- name: vdjHopper
+  role: Author
+  description: Preprocessing single-cell V(D)J sequencing data
+  link: https://github.com/BorchLab/vdjHopper
+  year: '2026'
+- name: deepMatchR
+  role: Author
+  description: Toolkit for HLA
+  link: https://github.com/BorchLab/deepMatchR
+  year: '2026'
 clinical_trials:
 - title: SPIRIT
   sponsor: Sebia
