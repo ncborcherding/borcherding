@@ -89,10 +89,10 @@ head(sub_combined[[1]][, c("barcode", "TCR1", "TRA.Cluster")])
     ##                   barcode                     TCR1 TRA.Cluster
     ## 1 P17B_AAACCTGAGTACGACG-1       TRAV25.TRAJ20.TRAC        <NA>
     ## 2 P17B_AAACCTGCAACACGCC-1 TRAV38-2/DV8.TRAJ52.TRAC        <NA>
-    ## 3 P17B_AAACCTGCAGGCGATA-1      TRAV12-1.TRAJ9.TRAC  cluster.31
-    ## 4 P17B_AAACCTGCATGAGCGA-1      TRAV12-1.TRAJ9.TRAC  cluster.31
-    ## 5 P17B_AAACGGGAGAGCCCAA-1        TRAV20.TRAJ8.TRAC cluster.111
-    ## 6 P17B_AAACGGGAGCGTTTAC-1      TRAV12-1.TRAJ9.TRAC  cluster.31
+    ## 3 P17B_AAACCTGCAGGCGATA-1      TRAV12-1.TRAJ9.TRAC cluster.208
+    ## 4 P17B_AAACCTGCATGAGCGA-1      TRAV12-1.TRAJ9.TRAC cluster.208
+    ## 5 P17B_AAACGGGAGAGCCCAA-1        TRAV20.TRAJ8.TRAC cluster.218
+    ## 6 P17B_AAACGGGAGCGTTTAC-1      TRAV12-1.TRAJ9.TRAC cluster.208
 
 ### Demonstrating Clustering with a Single-Cell Object
 
@@ -251,10 +251,10 @@ head(clustered_both[[1]][, c("barcode", "TCR1", "TCR2", "Multi.Cluster")])
     ##   Multi.Cluster
     ## 1          <NA>
     ## 2          <NA>
-    ## 3   cluster.235
-    ## 4   cluster.235
-    ## 5   cluster.238
-    ## 6   cluster.235
+    ## 3    cluster.47
+    ## 4    cluster.47
+    ## 5   cluster.127
+    ## 6    cluster.47
 
 ### Using Different Clustering Algorithms
 

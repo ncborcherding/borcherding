@@ -285,13 +285,13 @@ print(mixcr_files)
 ```
 
     ## $v_genes
-    ## [1] "/tmp/RtmpIIY3Mw/v-genes.IGH.fasta"
+    ## [1] "/tmp/RtmpSNpsDe/v-genes.IGH.fasta"
     ## 
     ## $d_genes
-    ## [1] "/tmp/RtmpIIY3Mw/d-genes.IGH.fasta"
+    ## [1] "/tmp/RtmpSNpsDe/d-genes.IGH.fasta"
     ## 
     ## $j_genes
-    ## [1] "/tmp/RtmpIIY3Mw/j-genes.IGH.fasta"
+    ## [1] "/tmp/RtmpSNpsDe/j-genes.IGH.fasta"
 
 ### TRUST4
 
@@ -333,13 +333,13 @@ print(igblast_files)
 ```
 
     ## $v_genes
-    ## [1] "/tmp/RtmpIIY3Mw/human_ig_v.fasta"
+    ## [1] "/tmp/RtmpSNpsDe/human_ig_v.fasta"
     ## 
     ## $d_genes
-    ## [1] "/tmp/RtmpIIY3Mw/human_ig_d.fasta"
+    ## [1] "/tmp/RtmpSNpsDe/human_ig_d.fasta"
     ## 
     ## $j_genes
-    ## [1] "/tmp/RtmpIIY3Mw/human_ig_j.fasta"
+    ## [1] "/tmp/RtmpSNpsDe/human_ig_j.fasta"
 
 ## Caching and Offline Usage
 

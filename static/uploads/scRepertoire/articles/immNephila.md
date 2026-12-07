@@ -75,17 +75,17 @@ g_binary <- build_network(combined.TCR["P17L"],
 g_binary
 ```
 
-    ## IGRAPH f1fa5af UNW- 1654 396 -- 
+    ## IGRAPH 151d1a9 UNW- 1654 396 -- 
     ## + attr: weight_mode (g/c), threshold (g/n), method (g/c),
     ## | n_input_sequences (g/n), filter_v (g/l), filter_j (g/l), chain_mode
     ## | (g/c), build_date (g/c), immNephila_version (g/c), name (v/c),
     ## | cdr3_aa (v/c), count (v/n), seq_length (v/n), distance (e/n), weight
     ## | (e/n)
-    ## + edges from f1fa5af (vertex names):
-    ##  [1] 102--630  102--915  104--154  104--159  104--613  104--918  104--1191
-    ##  [8] 115--130  117--1492 119--182  119--567  119--787  119--1347 119--1429
-    ## [15] 121--1031 122--258  122--567  122--787  122--911  125--179  125--201 
-    ## [22] 125--1138 125--1197 125--1321 125--1620 127--524  167--389  175--348 
+    ## + edges from 151d1a9 (vertex names):
+    ##  [1] 33 --355  33 --913  35 --427  35 --949  41 --871  43 --1145 54 --191 
+    ##  [8] 54 --457  54 --943  63 --943  63 --1251 63 --1509 193--473  196--372 
+    ## [15] 201--1138 201--1197 201--1321 205--1427 207--599  207--960  207--1506
+    ## [22] 213--1207 290--1254 293--1216 297--726  298--622  299--844  302--596 
     ## + ... omitted several edges
 
 With `weight_mode = "weighted"`, each edge carries a weight of 1 minus
@@ -102,17 +102,17 @@ g_weighted <- build_network(combined.TCR["P17L"],
 g_weighted
 ```
 
-    ## IGRAPH 3c39874 UNW- 1654 396 -- 
+    ## IGRAPH 1165fdb UNW- 1654 396 -- 
     ## + attr: weight_mode (g/c), threshold (g/n), method (g/c),
     ## | n_input_sequences (g/n), filter_v (g/l), filter_j (g/l), chain_mode
     ## | (g/c), build_date (g/c), immNephila_version (g/c), name (v/c),
     ## | cdr3_aa (v/c), count (v/n), seq_length (v/n), distance (e/n), weight
     ## | (e/n)
-    ## + edges from 3c39874 (vertex names):
-    ##  [1] 3  --478  8  --10   8  --559  10 --556  12 --1360 13 --536  13 --1550
-    ##  [8] 14 --24   15 --743  19 --839  22 --54   22 --457  22 --1082 22 --1448
-    ## [15] 24 --832  24 --1263 28 --1496 226--1011 230--979  232--621  232--1285
-    ## [22] 238--567  238--911  238--999  238--1406 241--766  241--904  241--1563
+    ## + edges from 1165fdb (vertex names):
+    ##  [1] 33 --355  33 --913  35 --427  35 --949  41 --871  43 --1145 54 --191 
+    ##  [8] 54 --457  54 --943  63 --943  63 --1251 63 --1509 193--473  196--372 
+    ## [15] 201--1138 201--1197 201--1321 205--1427 207--599  207--960  207--1506
+    ## [22] 213--1207 290--1254 293--1216 297--726  298--622  299--844  302--596 
     ## + ... omitted several edges
 
 Key parameters:
@@ -251,11 +251,11 @@ pg <- build_paga_graph(g_weighted,
 pg
 ```
 
-    ## IGRAPH 4a131cb UN-- 1334 5 -- 
+    ## IGRAPH f5b0370 UN-- 1334 5 -- 
     ## + attr: threshold (g/n), n_fine_nodes (g/n), n_fine_edges (g/n), name
     ## | (v/c), community_id (v/n), size (v/n), mean_count (v/n),
     ## | degree_entropy (v/n), connectivity (e/n)
-    ## + edges from 4a131cb (vertex names):
+    ## + edges from f5b0370 (vertex names):
     ## [1] 12--288 21--288 67--90  67--99  99--279
 
 `multires_paga_features()` repeats this across resolutions and returns
@@ -315,17 +315,17 @@ rg <- build_reference_graph(combined.TCR[c("P17B", "P17L")],
 rg
 ```
 
-    ## IGRAPH 290b24d UNW- 2163 716 -- 
+    ## IGRAPH 69d330b UNW- 2163 716 -- 
     ## + attr: weight_mode (g/c), threshold (g/n), method (g/c),
     ## | n_input_sequences (g/n), filter_v (g/l), filter_j (g/l), chain_mode
     ## | (g/c), build_date (g/c), immNephila_version (g/c), name (v/c),
     ## | cdr3_aa (v/c), count (v/n), seq_length (v/n), samples (v/x), distance
     ## | (e/n), weight (e/n)
-    ## + edges from 290b24d (vertex names):
-    ##  [1] 65 --182  65 --295  65 --924  65 --1461 65 --1599 65 --2017 70 --1306
-    ##  [8] 72 --701  85 --688  88 --504  88 --557  88 --783  88 --1988 91 --1783
-    ## [15] 91 --1994 92 --1805 92 --2068 95 --938  131--1030 131--1310 131--1692
-    ## [22] 132--440  134--985  135--217  140--645  140--1231 143--172  143--186 
+    ## + edges from 69d330b (vertex names):
+    ##  [1] 1  --168  12 --140  12 --1306 12 --2065 18 --264  19 --1340 19 --1678
+    ##  [8] 23 --51   23 --759  23 --1697 28 --358  28 --391  29 --61   29 --78  
+    ## [15] 30 --1272 30 --1306 30 --2065 32 --1305 32 --1347 226--451  234--645 
+    ## [22] 234--1281 234--1474 234--1495 239--1629 239--1917 240--1043 243--296 
     ## + ... omitted several edges
 
 ### Mapping Repertoires and Computing Distances
