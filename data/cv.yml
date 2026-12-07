@@ -271,7 +271,7 @@ software:
 - name: ClamBake
   role: Author
   description: Metabolic estimation for CLAM cages, licensced to Columbus Instruments
-  link: "NA"
+  link: https://www.colinst.com/
   year: '2023'
 - name: immApex
   role: Author
@@ -310,7 +310,7 @@ software:
   year: '2026'
 - name: deepMatchR
   role: Author
-  description: Toolkit for HLA
+  description: Toolkit for HLA data
   link: https://github.com/BorchLab/deepMatchR
   year: '2026'
 clinical_trials:
@@ -339,7 +339,7 @@ research_funding:
     title: Deep Paired TCR Sequencing for Early Detection and Prediction of Kidney Transplant Rejection
     sponsor: Longer Life Foundation
     role: Principal Investigator
- - years: 2026-2027
+  - years: 2026-2027
     title: Predicting Acute Rejection in Adult Kidney Transplant Recipients With a Non-Invasive Paired T Cell Receptor Blood Test
     sponsor: Clinical and Translational Research Funding Program, Washington University
     role: Principal Investigator
