@@ -36,6 +36,7 @@ Let’s first check the top 10 variable features in the scRep_example
 Seurat object before any removal:
 
 ``` r
+
 # Check the first 10 variable features before removal
 VariableFeatures(scRep_example)[1:10]
 ```
@@ -46,6 +47,7 @@ VariableFeatures(scRep_example)[1:10]
 Now, we’ll remove TCR VDJ genes from the scRep_example object:
 
 ``` r
+
 # Remove TCR VDJ genes
 scRep_example <- quietTCRgenes(scRep_example)
 
@@ -81,6 +83,7 @@ Here’s how to load the full single-cell object and convert it to a
 Single-Cell Experiment object:
 
 ``` r
+
 scRep_example <- readRDS("scRep_example_full.rds")
 
 #Making a Single-Cell Experiment object
@@ -145,6 +148,7 @@ Experiment object we just created, with group.by set to the sample
 variable used in combineTCR():
 
 ``` r
+
 sce <- combineExpression(combined.TCR, 
                          sce, 
                          cloneCall="gene", 
@@ -169,6 +173,7 @@ will automatically adjust the upper limit to fit the distribution of the
 frequencies.
 
 ``` r
+
 scRep_example <- combineExpression(combined.TCR, 
                                    scRep_example, 
                                    cloneCall="gene", 
@@ -205,6 +210,7 @@ data](https://support.10xgenomics.com/single-cell-vdj/datasets/6.0.1/SC5v2_Melan
 used to improve this function showed 5-6% barcode overlap.
 
 ``` r
+
 #This is an example of the process, which will not be evaluated during knit
 TCR <- combineTCR(...)
 BCR <- combineBCR(...)

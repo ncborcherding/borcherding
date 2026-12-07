@@ -127,6 +127,32 @@ clusters, respectively.
 
 - For transition (`index = "tran"`), set `pairwise` to `"cluster"`.
 
+The function loops over every **unordered** pair of clusters (or types),
+subsets the cells to that pair, and recomputes the index inside the
+resulting 2-category subspace. The exported table has one row per pair
+per anchor category:
+
+- **group:** the `group.by` level the row was computed in.
+
+- **cluster:** the category the score is anchored to, i.e. the one
+  supplying the cell weights.
+
+- **partner:** for `index = "tran"`, the other member of the pair.
+
+- **comparison:** the pair itself, always written in sorted order so the
+  same pair carries the same label in every group.
+
+- **value:** the cell-weighted mean clonal entropy over the pair. With
+  two categories it is bounded 0-1, where 0 means the clones making up
+  the anchor are exclusive to it and 1 means every clone is split evenly
+  with the partner.
+
+The pair label carries **no direction**: `"1 vs 3"` is not "from 1 to
+3". Two rows of the same pair can differ because each is weighted by a
+different anchor, not because a transition was measured one way or the
+other. STARTRAC indices are a static description of clonal sharing and
+cannot, on their own, order that sharing in time.
+
 ## Author
 
 Liangtao Zheng

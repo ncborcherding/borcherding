@@ -18,6 +18,7 @@ To visualize the relative percent of unique clones across all chains
 (`"both"`) using the `strict` clone definition:
 
 ``` r
+
 clonalQuant(combined.TCR, 
             cloneCall="strict", 
             chain = "both", 
@@ -31,6 +32,7 @@ Another option is to define the visualization by data classes using the
 previously added to the combined.TCR list.
 
 ``` r
+
 clonalQuant(combined.TCR, 
             cloneCall="gene", 
             group.by = "Type", 
@@ -55,6 +57,7 @@ Key Parameter(s) for
 To visualize the raw clonal abundance using the `gene` clone definition:
 
 ``` r
+
 clonalAbundance(combined.TCR, 
                 cloneCall = "gene", 
                 scale = FALSE)
@@ -68,6 +71,7 @@ better comparisons between different repertoire sizes, by setting
 `scale = TRUE`.
 
 ``` r
+
 clonalAbundance(combined.TCR, 
                 cloneCall = "gene", 
                 scale = TRUE)
@@ -89,6 +93,7 @@ To visualize the amino acid length distribution for both chains
 (“both”):
 
 ``` r
+
 clonalLength(combined.TCR, 
              cloneCall="aa", 
              chain = "both") 
@@ -100,6 +105,7 @@ To visualize the amino acid length distribution for the `TRA` chain,
 scaled as a density plot:
 
 ``` r
+
 clonalLength(combined.TCR, 
              cloneCall="aa", 
              chain = "TRA", 
@@ -136,6 +142,7 @@ To compare the top 10 clones between samples “P17B” and “P17L” using
 amino acid sequences as an alluvial plot:
 
 ``` r
+
 clonalCompare(combined.TCR, 
                   top.clones = 10, 
                   samples = c("P17B", "P17L"), 
@@ -152,6 +159,7 @@ to label the clones as “Clone: 1”, “Clone: 2”, etc., by setting
 `relabel.clones = TRUE`.
 
 ``` r
+
 clonalCompare(combined.TCR, 
               top.clones = 10,
               highlight.clones = c("CVVSDNTGGFKTIF_CASSVRRERANTGELFF", "NA_CASSVRRERANTGELFF"),
@@ -167,6 +175,7 @@ Alternatively, if we only want to show specific clones, we can use the
 `clones` parameter.
 
 ``` r
+
 clonalCompare(combined.TCR, 
               clones = c("CVVSDNTGGFKTIF_CASSVRRERANTGELFF", "NA_CASSVRRERANTGELFF"),
               relabel.clones = TRUE,
@@ -201,6 +210,7 @@ dot size representing the total number of clones, and plotting clone
 proportions:
 
 ``` r
+
 clonalScatter(combined.TCR, 
               cloneCall ="gene", 
               x.axis = "P18B", 

@@ -19,6 +19,8 @@ information.
   : Subset The Product of combineTCR() or combineBCR()
 - [`exportClones()`](https://www.borch.dev/uploads/scRepertoire/reference/exportClones.md)
   : Export Clonal Data in Various Formats
+- [`exportDowser()`](https://www.borch.dev/uploads/scRepertoire/reference/exportDowser.md)
+  : Export scRepertoire Clones for dowser / Immcantation
 - [`createHTOContigList()`](https://www.borch.dev/uploads/scRepertoire/reference/createHTOContigList.md)
   : Deconvolute Contig Information from Multiplexed Experiments
 - [`getContigDoublets()`](https://www.borch.dev/uploads/scRepertoire/reference/getContigDoublets.md)

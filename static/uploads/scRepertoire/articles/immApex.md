@@ -19,6 +19,7 @@ Repo](https://github.com/BorchLab/immApex).
 ### Loading Libraries
 
 ``` r
+
 suppressMessages(library(immApex))
 suppressMessages(library(ggplot2))
 suppressMessages(library(viridis))
@@ -49,7 +50,6 @@ Parameters for
   supporting: “human”, “mouse”, “rat”, “rabbit”, “rhesus monkey”,
   “sheep”, “pig”, “platypus”, “alpaca”, “dog”, “chicken”, and “ferret”
 - **chain** Sequence chain to access
-- **frame** Designation for “all”, “inframe” or “inframe+gap”
 - **region** Sequence gene loci to access
 - **sequence.type** Type of sequence - “aa” for amino acid or “nt” for
   nucleotide
@@ -60,9 +60,9 @@ get the amino acid sequences for the TRBV region to get all the
 sequences by V gene allele.
 
 ``` r
+
 TRBV_aa <- getIMGT(species = "human",
                    chain = "TRB",
-                   frame = "inframe",
                    region = "v",
                    sequence.type = "aa") 
 
@@ -70,7 +70,7 @@ TRBV_aa[[1]][1]
 ```
 
     ## $`TRBV1*01`
-    ## [1] "TRBVHPVREGIONAADTGITQTPKYLVTAMGSKRTMKREHLGHDSMYWYRQKAKKSLEFMFYYNCKEFIENKTVPNHFTPECPDSSRLYLHVVALQQEDSAAYLCTSSQ"
+    ## [1] "DTGITQTPKYLVTAMGSKRTMKREHLGH........DSMYWYRQKAKKSLEFMFYYNC....KEFIENKTVP.NHFTPECP.DSSRLYLHVVALQQEDSAAYLCTSSQ"
 
 ### formatGenes
 
@@ -102,6 +102,7 @@ binary for if the formatted region appears in the IMGT database. In the
 example below, “TRBV2-1” is not recognized as a designation within IMGT.
 
 ``` r
+
 data("immapex_example.data")
 Adaptive_example <- formatGenes(immapex_example.data[["Adaptive"]],
                                 region = "v",
@@ -146,6 +147,7 @@ Parameters for `inferCDR`
   data.
 
 ``` r
+
 Adaptive_example <- inferCDR(Adaptive_example,
                              chain = "TRB", 
                              reference = TRBV_aa,
@@ -160,14 +162,14 @@ Adaptive_example[200:210,c("CDR1_IMGT", "CDR2_IMGT")]
     ## 27450         <NA>       <NA>
     ## 14624         <NA>       <NA>
     ## 10452         <NA>       <NA>
-    ## 31207 IIEKRQSVAFWC QGPKLLIQFQ
-    ## 23216 IKTRGQQVTLSC QGLQFLFEYF
-    ## 3356  VMGMTNKKSLKC KPPELMFVYS
+    ## 31207 SGH.......AT FQN....NGV
+    ## 23216 SGH.......RS YFS....ETQ
+    ## 3356  MGH.......RA YSY....EKL
     ## 25030         <NA>       <NA>
-    ## 1889  VMGMTNKKSLKC KPLELMFVYN
-    ## 31150 VTEKGKDVELRC QGLEFLIYFQ
+    ## 1889  LGH.......NA YNF....KEQ
+    ## 31150 SGH.......TA FQG....NSA
     ## 20759         <NA>       <NA>
-    ## 13865 VMGMTNKKSLKC KPPELMFVYS
+    ## 13865 MGH.......RA YSY....EKL
 
 ## Generating and Augmenting Sequence Sets
 
@@ -193,6 +195,7 @@ Parameters for
   (default are all amino acids)
 
 ``` r
+
 sequences <- generateSequences(prefix.motif = "CAS",
                                suffix.motif = "YF",
                                number.of.sequences = 1000,
@@ -209,6 +212,7 @@ If we want to generate nucleotide sequences instead of amino acids, we
 must to change the **sequence.dictionary**.
 
 ``` r
+
 nucleotide.sequences <- generateSequences(number.of.sequences = 1000,
                                           min.length = 8,
                                           max.length = 16, 
@@ -243,6 +247,7 @@ Parameters for
   (default are all amino acids)
 
 ``` r
+
 mutated.sequences <- mutateSequences(sequences, 
                                      number.of.sequences = 1,
                                      position.start = 3,                                  
@@ -254,6 +259,7 @@ head(sequences)
     ## [5] "CASIQLAINYF"      "CASMCISYF"
 
 ``` r
+
 head(mutated.sequences)
 ```
 
@@ -282,6 +288,7 @@ Parameters for
   ggplot2.
 
 ``` r
+
 freq.matrix <- calculateFrequency(sequences, 
                                   max.length = 20)
 head(freq.matrix[, 1:10])
@@ -315,6 +322,7 @@ Parameters for
   “hill1”, “hill2”).
 
 ``` r
+
 shannon.entropy <- calculateEntropy(sequences, 
                                     method = "shannon")
 head(shannon.entropy)
@@ -339,6 +347,7 @@ Parameters for
   “sum” etc.).
 
 ``` r
+
 # Calculate the mean of Atchley factors at each position
 atchley.profile <- calculateProperty(sequences, 
                                      property.set = "atchleyFactors", 
@@ -366,6 +375,7 @@ to the gene loci. \* **summary**: The output format: “proportion”
 (default), “count”, or “percent”.
 
 ``` r
+
 # Using the built-in AIRR data
 data_airr <- immapex_example.data[["AIRR"]]
 
@@ -399,6 +409,7 @@ Parameters for
   “C.S”).
 
 ``` r
+
 motif.counts <- calculateMotif(sequences, 
                                motif.lengths = 3, 
                                min.depth = 5)
@@ -406,12 +417,12 @@ head(motif.counts)
 ```
 
     ##   motif frequency
-    ## 1   SYF        52
-    ## 2   LQY         5
-    ## 3   SAT         6
-    ## 4   STH         5
-    ## 5   SQI         5
-    ## 6   HNY         6
+    ## 1   SAT         6
+    ## 2   SQI         5
+    ## 3   DIY         5
+    ## 4   DYY         6
+    ## 5   SER         6
+    ## 6   MYF        44
 
 ### probabilityMatrix
 
@@ -420,6 +431,7 @@ group of sequences. This can be used to represent the sequence profile
 of an antigen-specific repertoire or to generate a sequence logo.
 
 ``` r
+
 ppm.matrix <- probabilityMatrix(sequences)
 head(ppm.matrix)
 ```
@@ -450,6 +462,7 @@ The PPM can also be converted to a positional weight matrix (PWM) using
 a log-likelihood ratio.
 
 ``` r
+
 set.seed(42)
 # Generate a sample background frequency
 back.freq <- sample(1:1000, 20)
@@ -495,6 +508,7 @@ summarizes transitions between adjacent residues, creating a matrix of
 co-occurrence counts.
 
 ``` r
+
 adj.matrix <- adjacencyMatrix(sequences, 
                               normalize = FALSE)
 adj.matrix[1:10, 1:10]
@@ -517,6 +531,7 @@ constructs a similarity network where nodes are sequences and edges
 connect sequences with an edit distance below a given threshold.
 
 ``` r
+
 # Building an edge list
 g1 <- buildNetwork(data.frame(sequences = sequences),
                    seq_col = "sequences",
@@ -586,6 +601,7 @@ alias.
   all amino acids)
 
 ``` r
+
 # Generate one-hot encoding using the main function
 enc_onehot <- sequenceEncoder(sequences, mode = "onehot", verbose = FALSE)
 
@@ -638,6 +654,7 @@ Available **property.set** options include:
 - zScales - [citation](https://pubmed.ncbi.nlm.nih.gov/9651153/)
 
 ``` r
+
 # Generate property-based encoding using FASGAI factors
 enc_prop <- sequenceEncoder(sequences,
                             mode = "property",
@@ -680,6 +697,7 @@ Parameters for
 - **theta**: The angle in which to create the rotation matrix
 
 ``` r
+
 # Generate a geometric embedding for each sequence
 enc_geo <- sequenceEncoder(sequences,
                            mode = "geometric",
@@ -739,6 +757,7 @@ Parameters for
   (**FALSE**)
 
 ``` r
+
 token.matrix <- tokenizeSequences(input.sequences =  c(sequences, mutated.sequences), 
                                   add.startstop = TRUE,
                                   start.token = "!",
@@ -784,6 +803,7 @@ Parameters for
   higher values being more stringent
 
 ``` r
+
 property.matrix <- propertyEncoder(input.sequences =  c(sequences, mutated.sequences), 
                                    property.set = "FASGAI")
 
@@ -798,6 +818,7 @@ head(sequences)
     ## [5] "CASIQLAINYF"      "CASMCISYF"
 
 ``` r
+
 head(property.sequences)
 ```
 
@@ -810,6 +831,7 @@ A similar approach can be applied when using matrices or arrays derived
 from one-hot encoding:
 
 ``` r
+
 sequence.matrix <- onehotEncoder(input.sequences =  c(sequences, mutated.sequences))
 
 OHE.sequences <- sequenceDecoder(sequence.matrix,
@@ -843,6 +865,7 @@ variable-length sequences into a fixed-size feature matrix suitable for
 machine learning.
 
 ``` r
+
 # Step 1a: Generate two distinct classes of sequences
 class1.sequences <- generateSequences(prefix.motif = "CAS",
                                       min.length = 3,
@@ -873,6 +896,7 @@ requires minimal tuning, and can provide insights into which features
 distinguishing between the classes.
 
 ``` r
+
 suppressMessages(library(randomForest))
 
 # Train the Random Forest model
@@ -904,6 +928,7 @@ feature importance. We can create a plot to see which positional Atchley
 factors were most influential in the model’s predictions.
 
 ``` r
+
 # Extract feature importance data from the model
 importance.data <- as.data.frame(importance(rf.model))
 importance.data$Feature <- rownames(importance.data)
@@ -948,6 +973,7 @@ We’ll generate three distinct families of sequences. Then, we will use
 to transform them into a 20-dimensional numerical matrix.
 
 ``` r
+
 # Generate three distinct groups of sequences
 groupA <- generateSequences(prefix.motif = "CA", 
                             number.of.sequences = 100, 
@@ -977,6 +1003,7 @@ differences in our sequence families, we should see distinct clusters in
 the plot of the first two principal components.
 
 ``` r
+
 # Perform PCA on the embedding matrix
 pca.result <- prcomp(geometric.embeddings$summary, center = TRUE, scale. = TRUE)
 
@@ -1019,6 +1046,7 @@ of sequences. Our goal is to see if the network analysis can blindly
 recover these groups without being given the labels.
 
 ``` r
+
 set.seed(42)
 # Generate three distinct groups of sequences to simulate clonal families
 family1 <- unique(generateSequences(prefix.motif = "CASS", 
@@ -1050,6 +1078,7 @@ then convert this list into a formal graph object using the igraph
 package, which is the standard for network analysis in R.
 
 ``` r
+
 # Build the edge list: connect sequences with an edit distance of 3 or less
 edge_list <- buildNetwork(all_sequences_df,
                           seq_col = "sequence",
@@ -1079,6 +1108,7 @@ The idea is that walks are more likely to get “trapped” within densely
 connected parts of the network (i.e., communities).
 
 ``` r
+
 # Perform community detection using the Walktrap algorithm
 communities <- cluster_walktrap(sequence_graph)
 
@@ -1094,6 +1124,7 @@ successful, the colors should align with the original sequence families
 we simulated.
 
 ``` r
+
 # Convert to tidygraph for use with ggraph
 g_tidy <- as_tbl_graph(sequence_graph)
 

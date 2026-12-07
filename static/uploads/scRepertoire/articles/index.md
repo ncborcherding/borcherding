@@ -47,6 +47,12 @@
   immGLIPH](https://www.borch.dev/uploads/scRepertoire/articles/immGLIPH.md):
 - [Immune Reference Data with
   immReferent](https://www.borch.dev/uploads/scRepertoire/articles/immReferent.md):
+- [Removing Barcode Hopping with
+  vdjHopper](https://www.borch.dev/uploads/scRepertoire/articles/vdjHopper.md):
+- [Modeling Clonal Trajectories with
+  immSterna](https://www.borch.dev/uploads/scRepertoire/articles/immSterna.md):
+- [Repertoire Similarity Networks with
+  immNephila](https://www.borch.dev/uploads/scRepertoire/articles/immNephila.md):
 - [Single-cell Gene Set Enrichment
   Analysis](https://www.borch.dev/uploads/scRepertoire/articles/Running_Escape.md):
 

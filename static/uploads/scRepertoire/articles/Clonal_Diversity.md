@@ -52,6 +52,7 @@ Key Parameters for
 To calculate Shannon diversity, grouped by sample:
 
 ``` r
+
 clonalDiversity(combined.TCR, 
                 cloneCall = "gene")
 ```
@@ -70,6 +71,7 @@ There are two options for grouping in
 First, add a “Patient” variable to combined.TCR
 
 ``` r
+
 combined.TCR <- addVariable(combined.TCR, 
                             variable.name = "Patient", 
                              variables = c("P17", "P17", "P18", "P18", 
@@ -79,6 +81,7 @@ combined.TCR <- addVariable(combined.TCR,
 Now, calculate Inverse Simpson diversity, grouped by “Patient”:
 
 ``` r
+
 clonalDiversity(combined.TCR, 
                 cloneCall = "gene", 
                 group.by = "Patient", 
@@ -91,6 +94,7 @@ Calculate Inverse Simpson diversity with “Patient” on the x-axis,
 keeping the original grouping:
 
 ``` r
+
 clonalDiversity(combined.TCR, 
                 cloneCall = "gene", 
                 x.axis = "Patient", 
@@ -147,6 +151,7 @@ data.
 ### Rarefaction using Species Richness (q = 0)
 
 ``` r
+
 clonalRarefaction(combined.TCR,
                   plot.type = 1,
                   hill.numbers = 0,
@@ -156,6 +161,7 @@ clonalRarefaction(combined.TCR,
 ![](Clonal_Diversity_files/figure-html/unnamed-chunk-5-1.png)
 
 ``` r
+
 clonalRarefaction(combined.TCR,
                   plot.type = 2,
                   hill.numbers = 0,
@@ -165,6 +171,7 @@ clonalRarefaction(combined.TCR,
 ![](Clonal_Diversity_files/figure-html/unnamed-chunk-5-2.png)
 
 ``` r
+
 clonalRarefaction(combined.TCR,
                   plot.type = 3,
                   hill.numbers = 0,
@@ -176,6 +183,7 @@ clonalRarefaction(combined.TCR,
 ### Rarefaction using Shannon Diversity (q = 1)
 
 ``` r
+
 clonalRarefaction(combined.TCR,
                   plot.type = 1,
                   hill.numbers = 1,
@@ -185,6 +193,7 @@ clonalRarefaction(combined.TCR,
 ![](Clonal_Diversity_files/figure-html/unnamed-chunk-6-1.png)
 
 ``` r
+
 clonalRarefaction(combined.TCR,
                   plot.type = 2,
                   hill.numbers = 1,
@@ -194,6 +203,7 @@ clonalRarefaction(combined.TCR,
 ![](Clonal_Diversity_files/figure-html/unnamed-chunk-6-2.png)
 
 ``` r
+
 clonalRarefaction(combined.TCR,
                   plot.type = 3,
                   hill.numbers = 1,
@@ -234,6 +244,7 @@ To model the clonal size distribution using amino acid clone calls and
 hierarchical clustering with the “ward.D2” method:
 
 ``` r
+
 clonalSizeDistribution(combined.TCR, 
                        cloneCall = "aa", 
                        method= "ward.D2")
@@ -270,6 +281,7 @@ To calculate and visualize the Morisita overlap index using strict clone
 calls:
 
 ``` r
+
 clonalOverlap(combined.TCR, 
               cloneCall = "strict", 
               method = "morisita")
@@ -281,6 +293,7 @@ To calculate and visualize the raw number of overlapping clones using
 strict clone calls:
 
 ``` r
+
 clonalOverlap(combined.TCR, 
               cloneCall = "strict", 
               method = "raw")

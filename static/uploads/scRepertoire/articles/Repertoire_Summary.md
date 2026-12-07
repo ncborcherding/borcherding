@@ -18,6 +18,7 @@ To visualize the relative percentage of amino acids at each position of
 the CDR3 sequences for the TRB chain, up to a length of 20 amino acids:
 
 ``` r
+
 percentAA(combined.TCR, 
           chain = "TRB", 
           aa.length = 20)
@@ -56,6 +57,7 @@ To visualize the normalized entropy across amino acid residues for the
 TRB chain, up to a length of 20 amino acids:
 
 ``` r
+
 positionalEntropy(combined.TCR, 
                   chain = "TRB", 
                   aa.length = 20)
@@ -107,6 +109,7 @@ To examine the Atchley factors of amino acids across the CDR3 sequence
 for the first two samples:
 
 ``` r
+
 positionalProperty(combined.TCR[c(1,2)], 
                   chain = "TRB", 
                   aa.length = 20, 
@@ -165,6 +168,7 @@ selection between bar charts and heatmaps.
   This implicitly handles the scaling of values.
 
 ``` r
+
 vizGenes(combined.TCR,
          x.axis = "TRBV",
          y.axis = NULL, # No specific y-axis variable, will group all samples
@@ -184,6 +188,7 @@ differences in *TRBV* and *TRBJ* usage between peripheral blood and lung
 samples from your dataset. We’ll subset combined.TCR for this analysis.
 
 ``` r
+
 # Peripheral Blood Samples
 vizGenes(combined.TCR[c("P17B", "P18B", "P19B", "P20B")],
          x.axis = "TRBV",
@@ -195,6 +200,7 @@ vizGenes(combined.TCR[c("P17B", "P18B", "P19B", "P20B")],
 ![](Repertoire_Summary_files/figure-html/unnamed-chunk-5-1.png)
 
 ``` r
+
 # Lung Samples
 vizGenes(combined.TCR[c("P17L", "P18L", "P19L", "P20L")],
          x.axis = "TRBV",
@@ -217,6 +223,7 @@ can also visualize gene usage across different chains. For instance, to
 examine *TRBV* and *TRAV* pairings for patient P17’s samples:
 
 ``` r
+
 vizGenes(combined.TCR[c("P17B", "P17L")],
          x.axis = "TRBV",
          y.axis = "TRAV",
@@ -251,6 +258,7 @@ To quantify and visualize the percentage of TRBV gene usage across your
 samples:
 
 ``` r
+
 percentGenes(combined.TCR,
              chain = "TRB",
              gene = "Vgene",
@@ -272,6 +280,7 @@ gene usage patterns and identify samples with similar or distinct
 repertoires.
 
 ``` r
+
 df.genes <- percentGenes(combined.TCR,
                          chain = "TRB",
                          gene = "Vgene",
@@ -319,6 +328,7 @@ Key Parameters for `percenVJ()`:
   “TRB”)
 
 ``` r
+
 percentVJ(combined.TCR[1:2],
           chain = "TRB",
           summary.fun = "percent")
@@ -338,6 +348,7 @@ can be used for dimensionality reduction to summarize V-J pairing
 patterns across samples.
 
 ``` r
+
 df.vj <- percentVJ(combined.TCR,
                    chain = "TRB",
                    exportTable = TRUE,
@@ -382,6 +393,7 @@ To visualize the percentage of the top 25 most variable 3-mer amino acid
 motifs for the TRB chain:
 
 ``` r
+
 percentKmer(combined.TCR, 
             cloneCall = "aa",
             chain = "TRB", 
@@ -394,6 +406,7 @@ percentKmer(combined.TCR,
 To perform the same analysis but for nucleotide motifs:
 
 ``` r
+
 percentKmer(combined.TCR, 
             cloneCall = "nt",
             chain = "TRB", 

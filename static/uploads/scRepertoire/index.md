@@ -15,6 +15,7 @@ popular R-based single-cell data pipelines.
 ## Quick Start
 
 ``` r
+
 library(scRepertoire)
 
 # Load and combine contigs into clones
@@ -44,6 +45,7 @@ Contigs](https://www.borch.dev/uploads/scRepertoire/articles/Combining_Contigs.m
 If not using Bioconductor, install both:
 
 ``` r
+
 remotes::install_github(c("BorchLab/immApex", "BorchLab/scRepertoire@devel"))
 ```
 
@@ -53,6 +55,7 @@ The current stable version is available on
 [Bioconductor](https://www.bioconductor.org/packages/release/bioc/html/scRepertoire.html):
 
 ``` r
+
 if (!require("BiocManager", quietly = TRUE))
     install.packages("BiocManager")
 
@@ -62,6 +65,7 @@ BiocManager::install("scRepertoire")
 #### Legacy Version 1
 
 ``` r
+
 devtools::install_github("BorchLab/scRepertoire@v1")
 ```
 

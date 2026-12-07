@@ -18,6 +18,7 @@ Repo](https://github.com/BorchLab/Trex).
 ### Installation
 
 ``` r
+
 devtools::install_github("BorchLab/Trex")
 ```
 
@@ -39,6 +40,7 @@ As we are going to combine multimodal data, both the GEX and CITE probes
 may cause bias in the weighted output.
 
 ``` r
+
 ##################################
 #scRNA/ADT loading and processing
 #################################
@@ -100,6 +102,7 @@ example built into the package (**trex_example**) is derived from
 randomly sampling T cells from patient 17 (see above workflow).
 
 ``` r
+
 SeuratObj <- readRDS(url("https://www.borch.dev/uploads/data/Trex_FullExample.rds"))
 ```
 
@@ -143,24 +146,51 @@ while `runTrex()` must be performed on a single-cell object.
 If choosing the geometric transformation, what value of theta to use
 (default is pi)
 
+The autoencoder models (`method = "encoder"`) are loaded through Keras
+and require a Python environment providing TensorFlow with Keras 2 – the
+bundled models were saved under Keras 2 and cannot be deserialized by
+Keras 3. The encoder calls are shown for reference but are not executed
+when this article is built:
+
 ``` r
+
 Trex_vectors <- maTrex(SeuratObj, 
                        chains = "TRA",
                        encoder.model = "VAE", 
                        encoder.input = "AF")
+
+SeuratObj <- runTrex(SeuratObj, 
+                     chains = "TRB",
+                     encoder.model = "VAE", 
+                     encoder.input = "KF",
+                     reduction.name = "Trex.KF")
 ```
 
-    ## [1] "Calculating the encoding values..."
+The geometric transformation requires no Python and is what the
+remainder of this article uses. It returns 20 dimensions per cell, where
+the encoder returns 30.
 
 ``` r
+
+Trex_vectors <- maTrex(SeuratObj, 
+                       chains = "TRA",
+                       method = "geometric",
+                       theta = pi)
+```
+
+    ## [1] "Performing geometric transformation..."
+
+``` r
+
 ggplot(data = as.data.frame(Trex_vectors), aes(Trex_1, Trex_2)) + 
   geom_point() + 
   theme_classic()
 ```
 
-![](Trex_files/figure-html/unnamed-chunk-4-1.png)
+![](Trex_files/figure-html/unnamed-chunk-5-1.png)
 
 ``` r
+
 Trex_vectors2 <- maTrex(SeuratObj, 
                        chains = "TRB",
                        method = "geometric",
@@ -170,12 +200,13 @@ Trex_vectors2 <- maTrex(SeuratObj,
     ## [1] "Performing geometric transformation..."
 
 ``` r
+
 ggplot(as.data.frame(Trex_vectors2), aes(x = Trex_1, y = Trex_2)) + 
   geom_point() + 
   theme_classic()
 ```
 
-![](Trex_files/figure-html/unnamed-chunk-4-2.png)
+![](Trex_files/figure-html/unnamed-chunk-5-2.png)
 
 ### runTrex
 
@@ -185,14 +216,15 @@ further analysis. Importantly, `runTrex()` will remove single cells that
 do not have recovered TCR data in the metadata of the object.
 
 ``` r
+
 SeuratObj <- runTrex(SeuratObj, 
                     chains = "TRB",
-                    encoder.model = "VAE", 
-                    encoder.input = "KF",
-                    reduction.name = "Trex.KF")
+                    method = "geometric", 
+                    theta = pi,
+                    reduction.name = "Trex.geo")
 ```
 
-    ## [1] "Calculating the encoding values..."
+    ## [1] "Performing geometric transformation..."
 
 ## Using Trex Vectors
 
@@ -201,10 +233,11 @@ Using the Trex reduction stored in Seurat, we can calculate the nearest
 neighbor and shared nearest neighbor indexes and generate a UMAP.
 
 ``` r
+
 #Generating UMAP from Trex Neighbors
 SeuratObj <- RunUMAP(SeuratObj, 
-                     reduction = "Trex.KF",
-                     dims = 1:30,
+                     reduction = "Trex.geo",
+                     dims = 1:20,
                      reduction.name = 'Trex.umap', 
                      reduction.key = 'trexUMAP_')
 
@@ -222,7 +255,7 @@ plot2 <- DimPlot(SeuratObj,
 plot1 + plot2
 ```
 
-![](Trex_files/figure-html/unnamed-chunk-6-1.png)
+![](Trex_files/figure-html/unnamed-chunk-7-1.png)
 
 We now can use this in a similar way as other single-cell modalities and
 calculate weighted nearest neighbor (WNN). To check out more on WNN,
@@ -231,10 +264,11 @@ please read the Satija’s group
 ADT protein levels, and Trex vectors for the WNN calculations.
 
 ``` r
+
 SeuratObj <- FindMultiModalNeighbors(
                     SeuratObj, 
-                    reduction.list = list("pca", "apca", "Trex.KF"), 
-                    dims.list = list(1:30, 1:20, 1:30), 
+                    reduction.list = list("pca", "apca", "Trex.geo"), 
+                    dims.list = list(1:30, 1:20, 1:20), 
                     modality.weight.name = "RNA.weight")
 
 SeuratObj <- RunUMAP(SeuratObj, 
@@ -260,7 +294,7 @@ plot4 <- DimPlot(SeuratObj,
 plot3 + plot4
 ```
 
-![](Trex_files/figure-html/unnamed-chunk-7-1.png)
+![](Trex_files/figure-html/unnamed-chunk-8-1.png)
 
 ### Comparing the outcome to just one modality
 
@@ -270,6 +304,7 @@ displaying in UMAP are based on clusters defined by the weighted nearest
 neighbors calculated above.
 
 ``` r
+
 SeuratObj <- RunUMAP(SeuratObj, 
                      reduction = 'pca', 
                      dims = 1:30, 
@@ -291,7 +326,7 @@ plot7 <- DimPlot(SeuratObj, reduction = "Trex.umap") + NoLegend()
 plot5 + plot6 + plot7
 ```
 
-![](Trex_files/figure-html/unnamed-chunk-8-1.png)
+![](Trex_files/figure-html/unnamed-chunk-9-1.png)
 
 ## CoNGA Reduction
 
@@ -310,6 +345,7 @@ performing [`CoNGAfy()`](https://rdrr.io/pkg/Ibex/man/CoNGAfy.html), the
 user can use any of the above reduction strategies.
 
 ``` r
+
 library(dplyr, include.only = c("%>%"))
 
 CoNGA.seurat <- CoNGAfy(SeuratObj, 
@@ -317,32 +353,34 @@ CoNGA.seurat <- CoNGAfy(SeuratObj,
 
 CoNGA.seurat <- runTrex(CoNGA.seurat, 
                         chains = "TRB",
-                        encoder.model = "VAE", 
-                        encoder.input = "KF",
-                        reduction.name = "Trex.KF")
+                        method = "geometric", 
+                        theta = pi,
+                        reduction.name = "Trex.geo")
 ```
 
-    ## [1] "Calculating the encoding values..."
+    ## [1] "Performing geometric transformation..."
 
 ``` r
+
 CoNGA.seurat <- CoNGA.seurat %>%
-                  FindNeighbors(reduction = "Trex.KF") %>%
+                  FindNeighbors(reduction = "Trex.geo") %>%
                   FindClusters(algorithm = 3)
 ```
 
     ## Modularity Optimizer version 1.3.0 by Ludo Waltman and Nees Jan van Eck
     ## 
     ## Number of nodes: 805
-    ## Number of edges: 28740
+    ## Number of edges: 25556
     ## 
     ## Running smart local moving algorithm...
-    ## Maximum modularity in 10 random starts: 0.6483
-    ## Number of communities: 6
+    ## Maximum modularity in 10 random starts: 0.6936
+    ## Number of communities: 7
     ## Elapsed time: 0 seconds
 
 ``` r
+
 CoNGA.seurat <- RunUMAP(CoNGA.seurat, 
-                     reduction = "Trex.KF", 
+                     reduction = "Trex.geo", 
                      dims = 1:20, 
                      reduction.name = 'Trex.umap', 
                      reduction.key = 'trexUMAP_')
@@ -350,7 +388,7 @@ CoNGA.seurat <- RunUMAP(CoNGA.seurat,
 DimPlot(CoNGA.seurat, reduction = "Trex.umap") + NoLegend()
 ```
 
-![](Trex_files/figure-html/unnamed-chunk-9-1.png)
+![](Trex_files/figure-html/unnamed-chunk-10-1.png)
 
 ## Annotating possible epitopes
 
@@ -373,6 +411,7 @@ deal of effort from these sources:
     [citation](https://pubmed.ncbi.nlm.nih.gov/31373607/)
 
 ``` r
+
 CoNGA.seurat <- annotateDB(CoNGA.seurat, 
                            chains = "TRB")
 
@@ -382,16 +421,17 @@ DimPlot(CoNGA.seurat,
   theme(plot.title = element_blank())
 ```
 
-![](Trex_files/figure-html/unnamed-chunk-10-1.png)
+![](Trex_files/figure-html/unnamed-chunk-11-1.png)
 
 ``` r
+
 DimPlot(CoNGA.seurat, 
         reduction = "Trex.umap", 
         group.by = "TRB_Epitope.sequence") + 
   theme(plot.title = element_blank())
 ```
 
-![](Trex_files/figure-html/unnamed-chunk-10-2.png)
+![](Trex_files/figure-html/unnamed-chunk-11-2.png)
 
 Or `annotateDB()` can be used on the full single-cell object and examine
 the sequence information along the RNA-based UMAP. An added feature to
@@ -400,6 +440,7 @@ that are within defined edit distances from the reference using
 **edit.distance**.
 
 ``` r
+
 SeuratObj <- annotateDB(SeuratObj,
                         chains = "TRB", 
                         edit.distance = 2)
@@ -410,4 +451,4 @@ DimPlot(SeuratObj,
   theme(plot.title = element_blank())
 ```
 
-![](Trex_files/figure-html/unnamed-chunk-11-1.png)
+![](Trex_files/figure-html/unnamed-chunk-12-1.png)

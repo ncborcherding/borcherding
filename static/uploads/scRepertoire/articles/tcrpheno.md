@@ -43,6 +43,7 @@ memory formation. Cell Reports. 2025 Jan 28;44(1)
 ## Installation
 
 ``` r
+
 # Ensure 'remotes' is installed: install.packages("remotes")
 remotes::install_github("kalaga27/tcrpheno")
 ```
@@ -57,6 +58,7 @@ For the sake of comparison, we will also filter out any cell without
 clonal information.
 
 ``` r
+
 # Load and normalize RNA
 scRep_example <- readRDS("scRep_example_full.rds") %>%
                     NormalizeData(verbose = F)
@@ -83,34 +85,55 @@ TRA J gene, TRA CDR3 sequence, TRB V gene, TRB J gene, and TRB CDR3
 sequence, along with a cell identifier.
 
 ``` r
+
 exported_clones <- exportClones(scRep_example,
                                 write.file = FALSE,
                                 format = "tcrpheno") 
 exported_clones <- na.omit(exported_clones)
+
+# score_tcrs() takes its cell identifiers from the row names, not from the
+# `cell` column, so copy the barcodes across before scoring. Without this the
+# scores come back indexed 1..n and cannot be matched to cells.
+rownames(exported_clones) <- exported_clones$cell
+
 head(exported_clones)
 ```
 
-    ##                      cell     TCRA_cdr3aa TCRA_vgene TCRA_jgene
-    ## 1 P17B_AAAGCAACAGACAAAT-1  CALFTSGNTGKLIF     TRAV16     TRAJ37
-    ## 2 P17B_AACCATGAGGCATGTG-1   CAVEDPRDYKLSF      TRAV2     TRAJ20
-    ## 4 P17B_AAGCCGCCAATCTACG-1 CALSEARETGNQFYF     TRAV19     TRAJ49
-    ## 5 P17B_AAGCCGCCATCCCACT-1   CAASINNNARLMF   TRAV13-1     TRAJ31
-    ## 6 P17B_AAGCCGCGTCACCTAA-1  CAVQAGDSWGKLQF     TRAV20     TRAJ24
-    ## 7 P17B_AAGGAGCGTTCTCATT-1  CATAPRDSWGKLQF     TRAV17     TRAJ24
-    ##                                     TCRA_cdr3nt      TCRB_cdr3aa TCRB_vgene
-    ## 1    TGTGCTCTCTTTACCTCTGGCAACACAGGCAAACTAATCTTT    CAIKGTGNGEQYF   TRBV10-3
-    ## 2       TGTGCTGTGGAGGATCCTCGGGACTACAAGCTCAGCTTT CASSLGGAGGGYEQYF   TRBV11-2
-    ## 4 TGTGCTCTGAGTGAGGCGAGGGAAACCGGTAACCAGTTCTATTTT  CASSQDADSFYEQYF    TRBV4-1
-    ## 5       TGTGCAGCAAGTATAAATAACAATGCCAGACTCATGTTT    CASSPVRTDTQYF    TRBV5-4
-    ## 6    TGTGCTGTGCAGGCCGGTGACAGCTGGGGGAAATTGCAGTTT   CASSLDGGSDTQYF   TRBV11-3
-    ## 7    TGTGCTACGGCCCCCAGGGACAGCTGGGGGAAATTGCAGTTT  CASSLYDTNTGELFF    TRBV5-1
-    ##   TCRB_jgene                                      TCRB_cdr3nt
-    ## 1    TRBJ2-7          TGTGCCATCAAGGGGACAGGGAATGGTGAGCAGTACTTC
-    ## 2    TRBJ2-7 TGTGCCAGCAGCTTGGGGGGCGCGGGTGGGGGCTACGAGCAGTACTTC
-    ## 4    TRBJ2-7    TGCGCCAGCAGCCAAGATGCGGACAGCTTCTACGAGCAGTACTTC
-    ## 5    TRBJ2-3          TGTGCCAGCAGCCCCGTTCGAACAGATACGCAGTATTTT
-    ## 6    TRBJ2-3       TGTGCCAGCAGCTTAGACGGGGGCTCAGATACGCAGTATTTT
-    ## 7    TRBJ2-2    TGCGCCAGCAGCTTGTACGACACAAACACCGGGGAGCTGTTTTTT
+    ##                                            cell     TCRA_cdr3aa TCRA_vgene
+    ## P17B_AAAGCAACAGACAAAT-1 P17B_AAAGCAACAGACAAAT-1  CALFTSGNTGKLIF     TRAV16
+    ## P17B_AACCATGAGGCATGTG-1 P17B_AACCATGAGGCATGTG-1   CAVEDPRDYKLSF      TRAV2
+    ## P17B_AAGCCGCCAATCTACG-1 P17B_AAGCCGCCAATCTACG-1 CALSEARETGNQFYF     TRAV19
+    ## P17B_AAGCCGCCATCCCACT-1 P17B_AAGCCGCCATCCCACT-1   CAASINNNARLMF   TRAV13-1
+    ## P17B_AAGCCGCGTCACCTAA-1 P17B_AAGCCGCGTCACCTAA-1  CAVQAGDSWGKLQF     TRAV20
+    ## P17B_AAGGAGCGTTCTCATT-1 P17B_AAGGAGCGTTCTCATT-1  CATAPRDSWGKLQF     TRAV17
+    ##                         TCRA_jgene
+    ## P17B_AAAGCAACAGACAAAT-1     TRAJ37
+    ## P17B_AACCATGAGGCATGTG-1     TRAJ20
+    ## P17B_AAGCCGCCAATCTACG-1     TRAJ49
+    ## P17B_AAGCCGCCATCCCACT-1     TRAJ31
+    ## P17B_AAGCCGCGTCACCTAA-1     TRAJ24
+    ## P17B_AAGGAGCGTTCTCATT-1     TRAJ24
+    ##                                                           TCRA_cdr3nt
+    ## P17B_AAAGCAACAGACAAAT-1    TGTGCTCTCTTTACCTCTGGCAACACAGGCAAACTAATCTTT
+    ## P17B_AACCATGAGGCATGTG-1       TGTGCTGTGGAGGATCCTCGGGACTACAAGCTCAGCTTT
+    ## P17B_AAGCCGCCAATCTACG-1 TGTGCTCTGAGTGAGGCGAGGGAAACCGGTAACCAGTTCTATTTT
+    ## P17B_AAGCCGCCATCCCACT-1       TGTGCAGCAAGTATAAATAACAATGCCAGACTCATGTTT
+    ## P17B_AAGCCGCGTCACCTAA-1    TGTGCTGTGCAGGCCGGTGACAGCTGGGGGAAATTGCAGTTT
+    ## P17B_AAGGAGCGTTCTCATT-1    TGTGCTACGGCCCCCAGGGACAGCTGGGGGAAATTGCAGTTT
+    ##                              TCRB_cdr3aa TCRB_vgene TCRB_jgene
+    ## P17B_AAAGCAACAGACAAAT-1    CAIKGTGNGEQYF   TRBV10-3    TRBJ2-7
+    ## P17B_AACCATGAGGCATGTG-1 CASSLGGAGGGYEQYF   TRBV11-2    TRBJ2-7
+    ## P17B_AAGCCGCCAATCTACG-1  CASSQDADSFYEQYF    TRBV4-1    TRBJ2-7
+    ## P17B_AAGCCGCCATCCCACT-1    CASSPVRTDTQYF    TRBV5-4    TRBJ2-3
+    ## P17B_AAGCCGCGTCACCTAA-1   CASSLDGGSDTQYF   TRBV11-3    TRBJ2-3
+    ## P17B_AAGGAGCGTTCTCATT-1  CASSLYDTNTGELFF    TRBV5-1    TRBJ2-2
+    ##                                                              TCRB_cdr3nt
+    ## P17B_AAAGCAACAGACAAAT-1          TGTGCCATCAAGGGGACAGGGAATGGTGAGCAGTACTTC
+    ## P17B_AACCATGAGGCATGTG-1 TGTGCCAGCAGCTTGGGGGGCGCGGGTGGGGGCTACGAGCAGTACTTC
+    ## P17B_AAGCCGCCAATCTACG-1    TGCGCCAGCAGCCAAGATGCGGACAGCTTCTACGAGCAGTACTTC
+    ## P17B_AAGCCGCCATCCCACT-1          TGTGCCAGCAGCCCCGTTCGAACAGATACGCAGTATTTT
+    ## P17B_AAGCCGCGTCACCTAA-1       TGTGCCAGCAGCTTAGACGGGGGCTCAGATACGCAGTATTTT
+    ## P17B_AAGGAGCGTTCTCATT-1    TGCGCCAGCAGCTTGTACGACACAAACACCGGGGAGCTGTTTTTT
 
 ## Generating Phenotype Scores
 
@@ -118,6 +141,7 @@ With the TCR data correctly formatted, we can use the `score_tcrs()`
 function from the `tcrpheno` package to calculate the phenotype scores.
 
 ``` r
+
 tcrpheno.results <- score_tcrs(exported_clones, "ab")
 ```
 
@@ -132,6 +156,7 @@ tcrpheno.results <- score_tcrs(exported_clones, "ab")
     ## [1] "all done!"
 
 ``` r
+
 head(tcrpheno.results)
 ```
 
@@ -147,9 +172,14 @@ head(tcrpheno.results)
 
 To visualize and analyze these TCR-derived phenotype scores in
 conjunction with gene expression data, we add them to the metadata of
-our Seurat object.
+our Seurat object. `tcrpheno` drops TCRs with unresolved V/J genes or
+CDR3 loops outside its trained length range, so fewer cells are scored
+than are present in the object;
+[`AddMetaData()`](https://satijalab.github.io/seurat-object/reference/AddMetaData.html)
+matches on barcode and leaves the remainder as `NA`.
 
 ``` r
+
 scRep_example <- AddMetaData(scRep_example, tcrpheno.results)
 ```
 
@@ -161,6 +191,7 @@ helps to see if cells with particular TCR-derived phenotype scores
 cluster together or co-localize with known cell populations.
 
 ``` r
+
 tcrpheno.plots <- FeaturePlot(scRep_example, 
                               features = c("TCR.mem", 
                                            "TCR.reg", 
@@ -184,6 +215,7 @@ states. This can help validate or provide biological context to the
 `tcrpheno` predictions.
 
 ``` r
+
 RNA.plots <- FeaturePlot(scRep_example, 
                           features = c("CD4","CD8A", "FOXP3", "KLRB1"), 
                           combine = FALSE) 

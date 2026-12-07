@@ -56,7 +56,9 @@ clonalCluster(
 
 - sequence:
 
-  Clustering based on either `aa` or `nt` sequences.
+  Clustering based on either `aa` or `nt` sequences. This selects `CTaa`
+  or `CTnt` as the source of the CDR3 used for all distance
+  calculations.
 
 - threshold:
 
@@ -186,7 +188,14 @@ The clustering process is as follows:
 5.  **Distance Metrics:**
 
     - **Levenshtein/Hamming/Damerau:** Standard edit distance
-      calculations.
+      calculations. `"hamming"` is only defined for equal-length
+      sequences; pairs of unequal length are assigned the maximum
+      distance and so never cluster. CDR3 lengths vary, so the engine's
+      equal-length notice is expected and most pairs are excluded by
+      length alone. This mirrors the common BCR convention of
+      partitioning by V gene, J gene, and junction length before scoring
+      (use `use.V = TRUE`, `use.J = TRUE`). Use `"levenshtein"` if you
+      want sequences of differing length to be comparable.
 
     - **Alignment (NW/SW):** If `dist.type` is "nw" (Needleman-Wunsch)
       or "sw" (Smith-Waterman), alignment scores are calculated using

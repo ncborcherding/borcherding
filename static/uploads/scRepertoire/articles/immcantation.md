@@ -32,6 +32,7 @@ Here is a brief overview of the role each package plays in the
   spectra, and measure the strength and nature of selection pressures.
 
 ``` r
+
 packages <- c("alakazam", "shazam", "scoper", "dowser")
 
 install.packages(packages)
@@ -123,6 +124,7 @@ please read and cite the following:
 ### Loading Packages for the Tutorial
 
 ``` r
+
 library(alakazam)
 library(dowser)
 library(dplyr)
@@ -164,6 +166,7 @@ steps along the way to ensure the data is suitable for downstream
 analysis.
 
 ``` r
+
 # -------- Building BCR Data Base -------------------
 
 # Recursively find  files that match the igBlast output
@@ -253,6 +256,7 @@ is the sequence from a different cell that has the most similar
 junction.
 
 ``` r
+
 # Loading Data from Above Step
 bcr_db <- readRDS(url("https://www.borch.dev/uploads/data/Immcantation_bcr_db.rds"))
 
@@ -275,6 +279,7 @@ clones). The `findThreshold` function from the `scoper` package
 automatically finds the valley between these two peaks.
 
 ``` r
+
 # Find threshold for cloning automatically
 # Note: GMM fitting can occasionally fail to converge depending on the data.
 # If this occurs, a manual threshold (e.g., 0.15) can be used instead.
@@ -296,6 +301,7 @@ threshold_output <- tryCatch(
     ##       STEP> Fitting gamma-norm
 
 ``` r
+
 threshold_auto <- if (!is.null(threshold_output)) threshold_output@threshold else 0.15
 ```
 
@@ -305,6 +311,7 @@ distribution (for the clonally-related distances) and a normal
 distribution (for the unrelated distances).
 
 ``` r
+
 ggplot(subset(dist_heavy, !is.na(dist_nearest)),
              aes(x = dist_nearest)) +
   theme_vignette() +
@@ -330,6 +337,7 @@ fundamental way to characterize an immune repertoire.
 ### Assigning Sequences to Clones (`hierarchicalClones`)
 
 ``` r
+
 # call clones based on heavy chain
 # keep light chain information for subclone calling later
 results <- hierarchicalClones(dist_heavy, 
@@ -345,6 +353,7 @@ results <- hierarchicalClones(dist_heavy,
     ##      MAX_N_FILTER>  0 invalid junction(s) ( # of N > 0 ) in the junction column removed.
 
 ``` r
+
 results_db <- as.data.frame(results)
 results_db$sequence_id <- paste0(results_db$sample_id, "_", results_db$sequence_id)
 ```
@@ -355,6 +364,7 @@ Now that clones are defined, a common first analysis is to quantify
 their sizes. How many cells belong to each clone?
 
 ``` r
+
 # get clone sizes per subject
 clone_sizes <- countClones(results_db,
                            groups=c("locus", "subject_id"))
@@ -390,14 +400,37 @@ This involves two main goals:
 
 ### Reconstructing Germline Sequences (`createGermlines`)
 
+[`createGermlines()`](https://rdrr.io/pkg/dowser/man/createGermlines.html)
+needs the IMGT-gapped germline references. Rather than assume a local
+copy of the IMGT database, we pull them with
+[`immReferent::getIMGT()`](https://rdrr.io/pkg/immReferent/man/getIMGT.html)
+and write them out using the file-naming scheme
+[`readIMGT()`](https://rdrr.io/pkg/dowser/man/readIMGT.html) expects
+(`imgt_<species>_<locus><segment>.fasta`). `immReferent` caches its
+downloads, so IMGT is only contacted once per machine.
+
 ``` r
+
+germline_dir <- file.path(tempdir(), "imgt", "human", "vdj")
+dir.create(germline_dir, recursive = TRUE, showWarnings = FALSE)
+
+for (locus in c("IGHV", "IGHD", "IGHJ", "IGKV", "IGKJ", "IGLV", "IGLJ")) {
+  Biostrings::writeXStringSet(
+    immReferent::getIMGT(species = "human",
+                         gene = locus,
+                         type = "NUC",
+                         suppressMessages = TRUE),
+    file.path(germline_dir, paste0("imgt_human_", locus, ".fasta")))
+}
+
 # Read in IMGT-gapped sequences
-references = readIMGT(dir = "~/share/germlines/imgt/human/vdj")
+references <- readIMGT(dir = germline_dir)
 ```
 
-    ## [1] "Read in 1213 from 17 fasta files"
+    ## [1] "Read in 840 from 7 fasta files"
 
 ``` r
+
 results_db <- createGermlines(results_db, 
                               reference = references)
 
@@ -414,6 +447,7 @@ represent distinct “subclones.” The `resolveLightChains` function from
 `scoper` identifies these groupings.
 
 ``` r
+
 # Split clones into subclones by light chain
 subclones_db <- resolveLightChains(data=results_db,
                                    cell = "cell_id_unique", 
@@ -454,6 +488,7 @@ This step uses the `formatClones` function to perform some final data
 cleaning and to create this specialized object.
 
 ``` r
+
 # Remove any rows where junction_length is NA, as this is a critical field.
 subclones_db <- filter(subclones_db, !is.na(junction_length))
 
@@ -494,6 +529,7 @@ to cleanup the trees and
 to enhanced the visual comparison of the tree nodes.
 
 ``` r
+
 clones_hl$num_cells <- sapply(clones_hl$data, function(x) sum(x@data$collapse_count))
 
 # --- Build trees for each clone ---
@@ -505,6 +541,7 @@ trees_m = scaleBranches(trees, edge_type="mutations")
 ### Visualizing Clonal Trees
 
 ``` r
+
 # --- Generate and Customize Tree Plots ---
 # Define a color palette for isotypes for consistent plotting
 isotypes <- c("IGHA1", "IGHA2", "IGHD", "IGHG1", "IGHG2", "IGHG3", "IGHG4", "IGHM", "Germline")
@@ -573,6 +610,7 @@ with many new columns (e.g., `mu_freq`, `mu_count`, `mu_freq_cdr_s`,
 `mu_freq_cdr_r`, etc) that quantify SHM in great detail.
 
 ``` r
+
 # Detailed Mutation Counts by Region
 shm_db <- observedMutations(subclones_db,
                             sequenceColumn = "sequence_alignment",
@@ -619,6 +657,7 @@ mutations in the antigen-binding CDRs are a classic sign of positive
 selection for improved binding.
 
 ``` r
+
 # Clean up isotype calls for plotting
 shm_db$c_call <- str_split(shm_db$c_call, "[*]", simplify = TRUE)[,1]
 
@@ -639,6 +678,7 @@ shm_db %>%
 ![](immcantation_files/figure-html/unnamed-chunk-16-1.png)
 
 ``` r
+
 # Plot replacement mutation frequency in the CDRs
 shm_db %>%
   filter(locus == "IGH" & c_call != "NA") %>%
@@ -668,6 +708,7 @@ Finally, we can look at the overall distribution of SHM across all
 clones to get a global picture of the repertoire’s maturity.
 
 ``` r
+
 # First, calculate the mean mutation frequency for each clone
 mut_freq_clone <- shm_db %>%
   filter(locus == "IGH") %>%
@@ -700,6 +741,72 @@ unmutated cells (such as expected for IGHM and IGHD). In a mature immune
 response, you would expect to see the peaks for IgG and IgA shifted to
 the right, indicating higher overall mutation levels.
 
+## Exporting scRepertoire Clones to dowser
+
+The sections above flow from `Immcantation` into `scRepertoire`. You can
+also go the other direction: start in `scRepertoire` and hand
+full-length sequences to `dowser` for B cell lineage / phylogenetic
+analysis.
+
+### Retaining full-length sequences
+
+By default `scRepertoire` stores only the CDR3 in the `CTnt`/`CTaa`
+columns. `dowser` reconstructs ancestral sequences from IMGT-gapped
+alignments, so it needs the full-length `sequence_alignment` and
+`germline_alignment` fields. Those come from an `Immcantation`/AIRR
+annotation pipeline (IgBLAST + `MakeDb` + `CreateGermlines`), so import
+an annotated table and retain the alignments through the combine step.
+
+[`loadContigs()`](https://www.borch.dev/uploads/scRepertoire/reference/loadContigs.md)
+keeps the standardized `sequence`/`sequence_aa` columns automatically
+(and `sequence_alignment`/`germline_alignment` when present).
+[`combineBCR()`](https://www.borch.dev/uploads/scRepertoire/reference/combineBCR.md)
+then carries them forward when you opt in with `retain.sequences`, as
+additional per-chain columns that never disturb
+`CTaa`/`CTnt`/`CTgene`/`CTstrict`.
+
+``` r
+
+# `contigs` is an Immcantation / AIRR-annotated table loaded with loadContigs()
+combined <- combineBCR(contigs,
+                       samples = "P1",
+                       retain.sequences = c("sequence_alignment",
+                                            "germline_alignment"))
+
+# The combined object now carries per-chain full-length columns alongside CT*
+head(combined[[1]])
+```
+
+### Building dowser clones
+
+[`exportDowser()`](https://www.borch.dev/uploads/scRepertoire/reference/exportDowser.md)
+reshapes the combined object into an AIRR-compliant data frame, mapping
+each cell’s clone definition (`CTstrict` by default) to dowser’s
+`clone_id` and adding the `sequence_id`/`junction_length` housekeeping
+fields
+[`formatClones()`](https://rdrr.io/pkg/dowser/man/formatClones.html)
+expects.
+
+``` r
+
+airr <- exportDowser(combined, write.file = FALSE)
+
+# Hand off directly to dowser
+clones <- dowser::formatClones(airr)
+
+# Or let scRepertoire call formatClones() for you
+clones <- exportDowser(combined, run.formatClones = TRUE)
+```
+
+If the alignment/germline columns are missing (for example raw 10x Cell
+Ranger output, which never contains them),
+[`exportDowser()`](https://www.borch.dev/uploads/scRepertoire/reference/exportDowser.md)
+stops with guidance on how to obtain and retain them. From here you can
+build trees with
+[`dowser::getTrees()`](https://rdrr.io/pkg/dowser/man/getTrees.html) and
+visualize lineages with
+[`dowser::plotTrees()`](https://rdrr.io/pkg/dowser/man/plotTrees.html).
+
 ## Interaction with Single-Cell Object
 
 In this final step, we will add the clonal and SHM information we
@@ -718,6 +825,7 @@ object. The key is the unique cell identifier (`cell_id_unique`) we
 created earlier, which matches the cell barcodes in the Seurat object.
 
 ``` r
+
 # Loading the Seurat Object
 SeuratObject <- readRDS(url("https://www.borch.dev/uploads/data/Immcantation_SeuratObject.rds"))
 
@@ -752,6 +860,7 @@ mutational frequency along the UMAP projection, which is organized by
 transcriptional similarity.
 
 ``` r
+
 plot1 <- DimPlot(SeuratObject, 
                  label = TRUE) + 
             guides(color = "none") + 
@@ -774,7 +883,7 @@ plot3 <- FeaturePlot(SeuratObject,
 plot1 + plot2 + plot3
 ```
 
-![](immcantation_files/figure-html/unnamed-chunk-19-1.png)
+![](immcantation_files/figure-html/unnamed-chunk-21-1.png)
 
 ### Quantitative Analysis with scRepertoire
 
@@ -783,23 +892,26 @@ analysis of single-cell immune repertoires and functions with custom
 clonal definitions, such as `clone_id`.
 
 ``` r
+
 clonalQuant(SeuratObject, 
             group.by = "orig.ident",
             cloneCall="clone_id")
 ```
 
-![](immcantation_files/figure-html/unnamed-chunk-20-1.png)
+![](immcantation_files/figure-html/unnamed-chunk-22-1.png)
 
 ``` r
+
 clonalDiversity(SeuratObject, 
                 group.by = "orig.ident",
                 cloneCall="clone_id", 
                 metric = "shannon")
 ```
 
-![](immcantation_files/figure-html/unnamed-chunk-20-2.png)
+![](immcantation_files/figure-html/unnamed-chunk-22-2.png)
 
 ``` r
+
 percentAA(SeuratObject, 
           group.by = "subject_id",
           chain = "IGH", 
@@ -807,7 +919,7 @@ percentAA(SeuratObject,
           base_size = 8)
 ```
 
-![](immcantation_files/figure-html/unnamed-chunk-20-3.png)
+![](immcantation_files/figure-html/unnamed-chunk-22-3.png)
 
 By integrating the detailed clonal definitions from Immcantation with
 the powerful single-cell analysis tools in Seurat and scRepertoire, you

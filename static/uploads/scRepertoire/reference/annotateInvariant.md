@@ -18,7 +18,8 @@ single-cell analyses.
 annotateInvariant(
   input.data,
   type = c("MAIT", "iNKT"),
-  species = c("mouse", "human")
+  species = c("mouse", "human"),
+  bpparam = SerialParam()
 )
 ```
 
@@ -39,6 +40,11 @@ annotateInvariant(
 - species:
 
   Character specifying the species ('mouse' or 'human').
+
+- bpparam:
+
+  A BiocParallel parameter class. Defaults to
+  [`BiocParallel::SerialParam()`](https://rdrr.io/pkg/BiocParallel/man/SerialParam-class.html)
 
 ## Value
 

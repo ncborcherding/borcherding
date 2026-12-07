@@ -21,6 +21,7 @@ combineTCR(
   remove.multi = NULL,
   filter.multi = NULL,
   filter.nonproductive = NULL,
+  retain.sequences = FALSE,
   removeNA = NULL,
   removeMulti = NULL,
   filterMulti = NULL,
@@ -61,6 +62,18 @@ combineTCR(
   This option will allow for the removal of nonproductive chains if the
   variable exists in the contig data. Default is set to TRUE to remove
   nonproductive contigs.
+
+- retain.sequences:
+
+  Optionally retain full-length sequences as additional per-chain
+  columns without altering `CTaa`/`CTnt`/`CTgene`/`CTstrict`. `FALSE`
+  (default) keeps the legacy output. `TRUE` retains the standardized
+  `sequence` and `sequence_aa` columns (when present from
+  [`loadContigs()`](https://www.borch.dev/uploads/scRepertoire/reference/loadContigs.md))
+  as `sequence_nt1`/`sequence_nt2` and `sequence_aa1`/`sequence_aa2`. A
+  character vector retains specific columns, e.g.
+  `c("sequence_alignment", "germline_alignment")` for downstream dowser
+  use.
 
 - removeNA:
 

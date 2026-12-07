@@ -22,6 +22,7 @@ As an example, here we add the Type in which the samples were processed
 and sequenced to the `combined.TCR` object:
 
 ``` r
+
 combined.TCR <- addVariable(combined.TCR, 
                             variable.name = "Type", 
                             variables = rep(c("B", "L"), 4))
@@ -117,6 +118,7 @@ Below, we isolate just the two sequencing results from “P18L” and “P18B”
 samples:
 
 ``` r
+
 subset1 <- subsetClones(combined.TCR, 
                         name = "sample", 
                         variables = c("P18L", "P18B"))
@@ -138,6 +140,7 @@ or
 [`combineBCR()`](https://www.borch.dev/uploads/scRepertoire/reference/combineBCR.md).
 
 ``` r
+
 subset2 <- combined.TCR[c(3,4)]
 head(subset2[[1]][,1:4])
 ```
@@ -191,6 +194,7 @@ To return an `immunarch`-formatted data frame directly to your R
 environment without saving a file:
 
 ``` r
+
 immunarch <- exportClones(combined.TCR, 
                           format = "immunarch", 
                           write.file = FALSE)
@@ -254,6 +258,7 @@ uses proportion-based binning with the following default bins:
 `c(Rare = 1e-4, Small = 0.001, Medium = 0.01, Large = 0.1, Hyperexpanded = 1)`.
 
 ``` r
+
 combined.TCR <- clonalBin(combined.TCR, clone.call = "strict")
 
 # Check the cloneSize column
@@ -283,6 +288,7 @@ head(combined.TCR[[1]][, c("barcode", "CTstrict", "clonalProportion", "clonalFre
     ## 6     0.0003565062               1 Small (1e-04 < X <= 0.001)
 
 ``` r
+
 # View the distribution of clone sizes
 table(combined.TCR[[1]]$cloneSize)
 ```
@@ -302,6 +308,7 @@ When using frequency-based binning (`proportion = FALSE`), the
 the upper bin limit, it will be automatically adjusted.
 
 ``` r
+
 combined.TCR.freq <- combineTCR(contig_list,
                                 samples = c("P17B", "P17L", "P18B", "P18L",
                                             "P19B","P19L", "P20B", "P20L"))
@@ -331,6 +338,7 @@ by a variable (e.g., “Type” or “sample”). This is particularly useful
 when you want consistent binning across experimental conditions.
 
 ``` r
+
 combined.TCR.grouped <- combineTCR(contig_list,
                                    samples = c("P17B", "P17L", "P18B", "P18L",
                                                "P19B","P19L", "P20B", "P20L"))
@@ -377,6 +385,7 @@ Key Parameter(s) for `annotateInavriant()`
   `human`).
 
 ``` r
+
 combined <- annotateInvariant(combined, 
                               type = "MAIT", 
                               species = "human")

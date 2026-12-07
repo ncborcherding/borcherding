@@ -47,10 +47,15 @@ Key Parameter(s) for
   cell barcodes with multiple chains (default is `FALSE`).
 - `filterNonproductive`: If `TRUE`, removes non-productive chains if the
   variable exists in the contig data (default is `TRUE`).
+- `retain.sequences`: Retains full-length sequences as additional
+  per-chain columns without altering the clone calls (default is
+  `FALSE`). See [Retaining Full-Length
+  Sequences](#retaining-full-length-sequences).
 
 To combine TCR contigs from `contig_list` and apply sample prefixes:
 
 ``` r
+
 combined.TCR <- combineTCR(contig_list, 
                            samples = c("P17B", "P17L", "P18B", "P18L", 
                                             "P19B","P19L", "P20B", "P20L"),
@@ -184,10 +189,15 @@ Key Parameter(s) for
   clustered (default: `TRUE`)
 - `cluster.method`: The clustering algorithm to apply to the
   edit-distanc network (default: `components`).
+- `retain.sequences`: Retains full-length sequences as additional
+  per-chain columns without altering the clone calls (default is
+  `FALSE`). See [Retaining Full-Length
+  Sequences](#retaining-full-length-sequences).
 
 First, load the example BCR contig data:
 
 ``` r
+
 # Load example BCR contig data
 BCR.contigs <- read.csv("https://www.borch.dev/uploads/contigs/b_contigs.csv")
 ```
@@ -195,6 +205,7 @@ BCR.contigs <- read.csv("https://www.borch.dev/uploads/contigs/b_contigs.csv")
 Then, combine BCR contigs using the default similarity clustering:
 
 ``` r
+
 # Combine using the default similarity clustering
 combined.BCR.clustered <- combineBCR(BCR.contigs, 
                                      samples = "Patient1", 
@@ -236,6 +247,7 @@ Here we use Needleman-Wunsch alignment with the BLOSUM80 substitution
 matrix:
 
 ``` r
+
 combined.BCR.aligned <- combineBCR(BCR.contigs, 
                                    samples = "Patient1",
                                    sequence = "aa",        
@@ -284,6 +296,7 @@ Here is an example applying these filters (though they are on by
 default):
 
 ``` r
+
 cleaned.BCR <- combineBCR(BCR.contigs,
                           samples = "Patient1",
                           filterNonproductive = TRUE,
@@ -363,6 +376,66 @@ sequence similarity. This enables the identification of clonally related
 B cells, crucial for studying B cell development, affinity maturation,
 and humoral immune responses. Its filtering options further ensure the
 quality and interpretability of the processed data.
+
+## Retaining Full-Length Sequences
+
+By default,
+[`combineTCR()`](https://www.borch.dev/uploads/scRepertoire/reference/combineTCR.md)
+and
+[`combineBCR()`](https://www.borch.dev/uploads/scRepertoire/reference/combineBCR.md)
+keep only the CDR3 in the `CTnt` and `CTaa` columns. Some downstream
+tools need the full-length receptor sequence instead. B cell lineage
+tracing with `dowser`, for example, reconstructs ancestral sequences
+from IMGT-gapped alignments, not the CDR3 alone.
+
+To support this,
+[`loadContigs()`](https://www.borch.dev/uploads/scRepertoire/reference/loadContigs.md)
+standardizes a full-length `sequence` (nucleotide) and `sequence_aa`
+(amino acid) column for every supported format:
+
+- AIRR-family inputs (`AIRR`, `BD`, `Dandelion`, `Immcantation`, `JSON`)
+  carry these fields natively.
+- `10X` and `MiXCR` reconstruct them by concatenating the framework and
+  CDR regions (FWR1 through FWR4).
+- CDR3-only formats (`TRUST4`, `WAT3R`, `ParseBio`) leave the columns as
+  `NA`.
+- When the source provides IMGT-gapped `sequence_alignment` and
+  `germline_alignment` fields, those pass through as well.
+
+The `retain.sequences` argument then carries these columns into the
+combined object. It is purely additive and never touches `CTaa`, `CTnt`,
+`CTgene`, or `CTstrict`.
+
+- `retain.sequences = FALSE` (default): legacy output with no extra
+  columns.
+- `retain.sequences = TRUE`: retains `sequence_nt1`/`sequence_nt2` and
+  `sequence_aa1`/`sequence_aa2` per chain.
+- A character vector retains specific source columns, for example
+  `c("sequence_alignment", "germline_alignment")` for `dowser`.
+
+``` r
+
+# Retain the standardized full-length sequences for both chains
+combined.BCR.seq <- combineBCR(BCR.contigs,
+                               samples = "Patient1",
+                               retain.sequences = TRUE)
+
+head(combined.BCR.seq[[1]][, c("barcode", "sequence_nt1", "sequence_aa1")])
+```
+
+These retained columns flow through
+[`combineExpression()`](https://www.borch.dev/uploads/scRepertoire/reference/combineExpression.md)
+into single-cell metadata, and `exportClones(format = "airr")` writes
+them into the matching AIRR rearrangement fields. For B cell lineage
+analysis,
+[`exportDowser()`](https://www.borch.dev/uploads/scRepertoire/reference/exportDowser.md)
+(or `exportClones(format = "dowser")`) reshapes a combined object built
+with `retain.sequences = c("sequence_alignment", "germline_alignment")`
+into a data frame ready for
+[`dowser::formatClones()`](https://rdrr.io/pkg/dowser/man/formatClones.html).
+See the [Immcantation
+article](https://www.borch.dev/uploads/scRepertoire/articles/immcantation.md)
+for the full lineage workflow.
 
 ## Next Steps
 

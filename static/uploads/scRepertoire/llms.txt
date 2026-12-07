@@ -15,6 +15,7 @@ popular R-based single-cell data pipelines.
 ## Quick Start
 
 ``` r
+
 library(scRepertoire)
 
 # Load and combine contigs into clones
@@ -44,6 +45,7 @@ Contigs](https://www.borch.dev/uploads/scRepertoire/articles/Combining_Contigs.m
 If not using Bioconductor, install both:
 
 ``` r
+
 remotes::install_github(c("BorchLab/immApex", "BorchLab/scRepertoire@devel"))
 ```
 
@@ -53,6 +55,7 @@ The current stable version is available on
 [Bioconductor](https://www.bioconductor.org/packages/release/bioc/html/scRepertoire.html):
 
 ``` r
+
 if (!require("BiocManager", quietly = TRUE))
     install.packages("BiocManager")
 
@@ -62,6 +65,7 @@ BiocManager::install("scRepertoire")
 #### Legacy Version 1
 
 ``` r
+
 devtools::install_github("BorchLab/scRepertoire@v1")
 ```
 
@@ -122,6 +126,8 @@ information.
   : Subset The Product of combineTCR() or combineBCR()
 - [`exportClones()`](https://www.borch.dev/uploads/scRepertoire/reference/exportClones.md)
   : Export Clonal Data in Various Formats
+- [`exportDowser()`](https://www.borch.dev/uploads/scRepertoire/reference/exportDowser.md)
+  : Export scRepertoire Clones for dowser / Immcantation
 - [`createHTOContigList()`](https://www.borch.dev/uploads/scRepertoire/reference/createHTOContigList.md)
   : Deconvolute Contig Information from Multiplexed Experiments
 - [`getContigDoublets()`](https://www.borch.dev/uploads/scRepertoire/reference/getContigDoublets.md)
@@ -285,6 +291,12 @@ Reference data for package functions.
   immGLIPH](https://www.borch.dev/uploads/scRepertoire/articles/immGLIPH.md):
 - [Immune Reference Data with
   immReferent](https://www.borch.dev/uploads/scRepertoire/articles/immReferent.md):
+- [Removing Barcode Hopping with
+  vdjHopper](https://www.borch.dev/uploads/scRepertoire/articles/vdjHopper.md):
+- [Modeling Clonal Trajectories with
+  immSterna](https://www.borch.dev/uploads/scRepertoire/articles/immSterna.md):
+- [Repertoire Similarity Networks with
+  immNephila](https://www.borch.dev/uploads/scRepertoire/articles/immNephila.md):
 - [Single-cell Gene Set Enrichment
   Analysis](https://www.borch.dev/uploads/scRepertoire/articles/Running_Escape.md):
 

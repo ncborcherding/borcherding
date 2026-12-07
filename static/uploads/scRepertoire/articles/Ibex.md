@@ -20,12 +20,14 @@ Repo](https://github.com/BorchLab/Ibex).
 To run Ibex, open R and install Ibex from GitHub:
 
 ``` r
+
 devtools::install_github("BorchLab/Ibex")
 ```
 
 or via Bioconductor with
 
 ``` r
+
 if (!require("BiocManager", quietly = TRUE))
     install.packages("BiocManager")
 
@@ -35,6 +37,7 @@ BiocManager::install("Ibex")
 ### Load Libraries
 
 ``` r
+
 suppressPackageStartupMessages({
   library(bluster)
   library(dplyr)
@@ -104,6 +107,7 @@ function supports the following parameters:
 | `filterNonproductive` | Remove nonproductive chains if the column exists. | `TRUE` |
 
 ``` r
+
 combined.BCR <- combineExpandedBCR(input.data = list(ibex_vdj),
                                    samples = "Sample1",
                                    filterNonproductive = TRUE)
@@ -142,6 +146,7 @@ specific to sequences of 90 amino acids or fewer.
 A full list of available models is provided below:
 
 ``` r
+
 model.meta.data <-  read.csv(system.file("extdata", "metadata.csv", 
                                                package = "Ibex"))[,c(1:2,8)]
 model.meta.data %>%
@@ -358,6 +363,7 @@ designed for use with a single-cell object.
   is π/3).
 
 ``` r
+
 Ibex_vectors <- Ibex_matrix(ibex_example, 
                             chain = "Heavy",
                             method = "encoder",
@@ -367,9 +373,20 @@ Ibex_vectors <- Ibex_matrix(ibex_example,
                             verbose = FALSE)
 ```
 
-    ## 1/7 ━━━━━━━━━━━━━━━━━━━━ 0s 22ms/step2/7 ━━━━━━━━━━━━━━━━━━━━ 0s 1ms/step7/7 ━━━━━━━━━━━━━━━━━━━━ 0s 3ms/step
+    ## Installing pyenv ...
+    ## Done! pyenv has been installed to '/home/runner/.local/share/r-reticulate/pyenv/bin/pyenv'.
+    ## Using Python: /home/runner/.pyenv/versions/3.9.25/bin/python3.9
+    ## Creating virtual environment '/home/runner/.cache/R/basilisk/1.24.0/Ibex/1.3.2/IbexEnv' ...
+
+    ## Done!
+    ## Installing packages: pip, wheel, setuptools
+
+    ## Installing packages: 'keras==3.6.*', 'tensorflow==2.18.*', 'h5py==3.13', 'numpy==1.26'
+
+    ## Virtual environment '/home/runner/.cache/R/basilisk/1.24.0/Ibex/1.3.2/IbexEnv' successfully created.
 
 ``` r
+
 ggplot(data = as.data.frame(Ibex_vectors), aes(Ibex_1, Ibex_2)) + 
   geom_point(color = "grey", alpha = 0.7, size = 2) + 
   theme_classic()
@@ -378,6 +395,7 @@ ggplot(data = as.data.frame(Ibex_vectors), aes(Ibex_1, Ibex_2)) +
 ![](Ibex_files/figure-html/unnamed-chunk-7-1.png)
 
 ``` r
+
 Ibex_vectors2 <- Ibex_matrix(ibex_example, 
                              chain = "Heavy",
                              method = "geometric",
@@ -401,6 +419,7 @@ single cells that do not have recovered BCR data in the metadata of the
 object.
 
 ``` r
+
 ibex_example <- runIbex(ibex_example, 
                         chain = "Heavy",
                         encoder.input = "kideraFactors", 
@@ -408,8 +427,6 @@ ibex_example <- runIbex(ibex_example,
                         species = "Mouse",
                         verbose = FALSE)
 ```
-
-    ## 1/7 ━━━━━━━━━━━━━━━━━━━━ 0s 20ms/step7/7 ━━━━━━━━━━━━━━━━━━━━ 0s 2ms/step
 
 ### Using Ibex Vectors
 
@@ -421,6 +438,7 @@ Here we will visualize both the Heavy/Light Chain amino acid sequence
 **Anti-Hen-Egg-Lysozyme** antigen.
 
 ``` r
+
 set.seed(123)
 #Generating UMAP from Ibex Neighbors
 ibex_example <- runUMAP(ibex_example, 
@@ -456,6 +474,7 @@ cellular diversity that leverages shared and unique signals from RNA,
 protein, and Ibex IGH latent features.
 
 ``` r
+
 #Multimodal UMAP
 ibex_example <- mumosa::runMultiUMAP(ibex_example, 
                                      dimreds=c("pca", "apca", "Ibex.KF"))
@@ -491,6 +510,7 @@ displaying in UMAP are based on clusters defined by the weighted nearest
 neighbors calculated above.
 
 ``` r
+
 ibex_example <- runUMAP(ibex_example, 
                         dimred = 'pca', 
                         name = "pcaUMAP")
@@ -547,6 +567,7 @@ expression profile. Two key strategies are common:
   representing its average expression.
 
 ``` r
+
 CoNGA.sce <- CoNGAfy(ibex_example, 
                      method = "mean", 
                      assay = c("RNA", "BEAM"))
@@ -557,11 +578,7 @@ CoNGA.sce <- runIbex(CoNGA.sce,
                      reduction.name = "Ibex.KF", 
                      species = "Mouse",
                      verbose = FALSE)
-```
 
-    ## 1/2 ━━━━━━━━━━━━━━━━━━━━ 0s 20ms/step2/2 ━━━━━━━━━━━━━━━━━━━━ 0s 12ms/step
-
-``` r
 CoNGA.sce <- CoNGA.sce %>%
                   runUMAP(dimred = "Ibex.KF", 
                           name = "ibexUMAP")

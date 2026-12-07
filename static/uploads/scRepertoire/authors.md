@@ -13,7 +13,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/BorchLab/scRepertoire/blob/HEAD/inst/CITATION)
+[`inst/CITATION`](https://github.com/BorchLab/scRepertoire/blob/devel/inst/CITATION)
 
 Yang, Q. (2025) ScRepertoire 2: Enhanced and efficient toolkit for
 single-cell immune profiling. PLOS Computational Biology.

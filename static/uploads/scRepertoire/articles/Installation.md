@@ -4,10 +4,8 @@
 
 `scRepertoire` is an active project with frequent updates based on user
 feedback. The most up-to-date version is available via GitHub and can be
-installed using
-[`devtools::install_github()`](https://remotes.r-lib.org/reference/install_github.html)
-or
-[`remotes::install_github()`](https://remotes.r-lib.org/reference/install_github.html).
+installed using `devtools::install_github()` or
+`remotes::install_github()`.
 
 [immApex](https://github.com/BorchLab/immApex) is a required dependency
 for the underlying processes of `scRepertoire`. Ensure both are called

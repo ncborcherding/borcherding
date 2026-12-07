@@ -75,6 +75,7 @@ To run clustering on the first two samples for the TRA chain, using
 amino acid sequences with a normalized similarity threshold of 0.85:
 
 ``` r
+
 # Run clustering on the first two samples for the TRA chain
 sub_combined <- clonalCluster(combined.TCR[c(1,2)], 
                               chain = "TRA", 
@@ -88,10 +89,10 @@ head(sub_combined[[1]][, c("barcode", "TCR1", "TRA.Cluster")])
     ##                   barcode                     TCR1 TRA.Cluster
     ## 1 P17B_AAACCTGAGTACGACG-1       TRAV25.TRAJ20.TRAC        <NA>
     ## 2 P17B_AAACCTGCAACACGCC-1 TRAV38-2/DV8.TRAJ52.TRAC        <NA>
-    ## 3 P17B_AAACCTGCAGGCGATA-1      TRAV12-1.TRAJ9.TRAC  cluster.18
-    ## 4 P17B_AAACCTGCATGAGCGA-1      TRAV12-1.TRAJ9.TRAC  cluster.18
-    ## 5 P17B_AAACGGGAGAGCCCAA-1        TRAV20.TRAJ8.TRAC cluster.159
-    ## 6 P17B_AAACGGGAGCGTTTAC-1      TRAV12-1.TRAJ9.TRAC  cluster.18
+    ## 3 P17B_AAACCTGCAGGCGATA-1      TRAV12-1.TRAJ9.TRAC  cluster.31
+    ## 4 P17B_AAACCTGCATGAGCGA-1      TRAV12-1.TRAJ9.TRAC  cluster.31
+    ## 5 P17B_AAACGGGAGAGCCCAA-1        TRAV20.TRAJ8.TRAC cluster.111
+    ## 6 P17B_AAACGGGAGCGTTTAC-1      TRAV12-1.TRAJ9.TRAC  cluster.31
 
 ### Demonstrating Clustering with a Single-Cell Object
 
@@ -104,6 +105,7 @@ First, add patient and type information to the `scRep_example` Seurat
 object:
 
 ``` r
+
 #Adding patient information
 scRep_example$Patient <- substr(scRep_example$orig.ident, 1,3)
 
@@ -115,6 +117,7 @@ Now, run clustering on the `scRep_example` Seurat object, grouping
 calculations by “Patient”:
 
 ``` r
+
 # Run clustering, but group calculations by "Patient"
 scRep_example <- clonalCluster(scRep_example, 
                                chain = "TRA", 
@@ -142,6 +145,7 @@ can export the underlying network structure for advanced analysis. Set
 of barcodes by the indicated clustering scheme.
 
 ``` r
+
 set.seed(42)
 #Clustering Patient 19 samples
 igraph.object <- clonalCluster(combined.TCR[c(5,6)],
@@ -190,6 +194,7 @@ between all barcodes in the input data, with the edit distance that meet
 the threshold in places of connection.
 
 ``` r
+
 # Generate the sparse matrix
 adj.matrix <- clonalCluster(combined.TCR[c(1,2)],
                             chain = "TRB",
@@ -202,6 +207,7 @@ dim(adj.matrix)
     ## [1] 5698 5698
 
 ``` r
+
 print(adj.matrix[1:10, 1:10])
 ```
 
@@ -211,13 +217,13 @@ print(adj.matrix[1:10, 1:10])
     ## P17B_AAACCTGAGTACGACG-1 . . .      .      . .      .      .      . .     
     ## P17B_AAACCTGCAACACGCC-1 . . .      .      . .      .      .      . .     
     ## P17B_AAACCTGCAGGCGATA-1 . . .       1e-06 .  1e-06  1e-06  1e-06 .  1e-06
-    ## P17B_AAACCTGCATGAGCGA-1 . .  1e-06 .      .  1e-06  1e-06  1e-06 .  1e-06
+    ## P17B_AAACCTGCATGAGCGA-1 . .  1e-06 .      . .      .      .      . .     
     ## P17B_AAACGGGAGAGCCCAA-1 . . .      .      . .      .      .      . .     
-    ## P17B_AAACGGGAGCGTTTAC-1 . .  1e-06  1e-06 . .       1e-06  1e-06 .  1e-06
-    ## P17B_AAACGGGAGGGCACTA-1 . .  1e-06  1e-06 .  1e-06 .       1e-06 .  1e-06
-    ## P17B_AAACGGGAGTGGTCCC-1 . .  1e-06  1e-06 .  1e-06  1e-06 .      .  1e-06
+    ## P17B_AAACGGGAGCGTTTAC-1 . .  1e-06 .      . .      .      .      . .     
+    ## P17B_AAACGGGAGGGCACTA-1 . .  1e-06 .      . .      .      .      . .     
+    ## P17B_AAACGGGAGTGGTCCC-1 . .  1e-06 .      . .      .      .      . .     
     ## P17B_AAACGGGCAGTTAACC-1 . . .      .      . .      .      .      . .     
-    ## P17B_AAACGGGGTCGCCATG-1 . .  1e-06  1e-06 .  1e-06  1e-06  1e-06 . .
+    ## P17B_AAACGGGGTCGCCATG-1 . .  1e-06 .      . .      .      .      . .
 
 ### Using Both Chains
 
@@ -226,6 +232,7 @@ by setting `chain = "both"`. This will create a single cluster column
 named `Multi.Cluster`.
 
 ``` r
+
 # Cluster using both TRB and TRA chains simultaneously
 clustered_both <- clonalCluster(combined.TCR[c(1,2)], 
                                 chain = "both")
@@ -244,10 +251,10 @@ head(clustered_both[[1]][, c("barcode", "TCR1", "TCR2", "Multi.Cluster")])
     ##   Multi.Cluster
     ## 1          <NA>
     ## 2          <NA>
-    ## 3    cluster.18
-    ## 4    cluster.18
-    ## 5   cluster.156
-    ## 6    cluster.18
+    ## 3   cluster.235
+    ## 4   cluster.235
+    ## 5   cluster.238
+    ## 6   cluster.235
 
 ### Using Different Clustering Algorithms
 
@@ -256,6 +263,7 @@ other algorithms from the igraph package, such as `walktrap` or
 `louvain`, to potentially uncover different community structures.
 
 ``` r
+
 # Cluster using the walktrap algorithm
 graph_walktrap <- clonalCluster(combined.TCR[c(1,2)],
                                 cluster.method = "walktrap",

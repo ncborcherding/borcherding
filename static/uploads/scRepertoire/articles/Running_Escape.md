@@ -17,8 +17,18 @@ The core workflow is:
 3.  (Optional) Normalize for drop-out (`performNormalization()`)
 4.  Explore with the built-in visualization gallery
 
+Counts can arrive as a plain matrix, a Seurat object, a
+`SingleCellExperiment`, or a `SpatialExperiment` - spots are treated as
+cells throughout. Scoring runs on escape’s own engines by default, with
+an optional [plaid](https://bigomics.github.io/plaid/) backend for large
+objects.
+
 More information is available at the [GitHub
 Repo](https://github.com/BorchLab/escape).
+
+*Note:* the backend, `input.assay`, and spatial features described below
+require **escape 2.9.1** or later. Code chunks demonstrating them are
+shown but not executed in this article.
 
 ### Citation
 
@@ -31,12 +41,22 @@ Commun Biol 4, 122 (2021).
 ## Installation
 
 ``` r
+
 devtools::install_github("BorchLab/escape")
 
 if (!require("BiocManager", quietly = TRUE))
     install.packages("BiocManager")
 
 BiocManager::install("escape")
+```
+
+Two optional packages unlock features used below. Neither is required
+for the default workflow:
+
+``` r
+
+BiocManager::install("SpatialExperiment")  # spatial objects
+BiocManager::install("plaid")              # the fast scoring backend
 ```
 
 ## Loading Data
@@ -48,6 +68,7 @@ We will subset the data for patient 17 and 18 from the data set in order
 to speed up the calculations.
 
 ``` r
+
 scRep_example <- subset(scRep_example, Patient %in% c("P17", "P18"))
 ```
 
@@ -56,6 +77,7 @@ scRep_example <- subset(scRep_example, Patient %in% c("P17", "P18"))
 ### Option 1: Built-In gene sets
 
 ``` r
+
 data("escape.gene.sets", package="escape")
 ```
 
@@ -81,12 +103,14 @@ select multiple libraries, use:
   their specific names.
 
 ``` r
+
 GS.hallmark <- getGeneSets(library = "H")
 ```
 
 ### Option 3: Define personal gene sets
 
 ``` r
+
 gene.sets <- list(Bcells = c("MS4A1","CD79B","CD79A","IGH1","IGH2"),
                         Myeloid = c("SPI1","FCER1G","CSF1R"),
                         Tcells = c("CD3E", "CD3D", "CD3G", "CD7","CD8A"))
@@ -101,6 +125,7 @@ of accessible versus downloadable gene sets, so it can be faster than
 caching a copy locally.
 
 ``` r
+
 GS.hallmark <- msigdbr(species  = "Homo sapiens",  
                        category = "H")
 ```
@@ -121,7 +146,6 @@ for each individual cell. The enrichment score is defined for a gene set
 of genes (*N*).
 
 ``` math
-
 ES(G,S) \sum_{i = 1}^{n} [P_W^G(G,S,i)-P_{NG}(G,S,i)]
 ```
 
@@ -138,7 +162,6 @@ GSVA appears to have better overall consistency and runs faster than
 ssGSEA.
 
 ``` math
-
 ES_{jk}^{max} = V_{jk} [max_{l=1,...,p}|v_{jk}(l)]
 ```
 
@@ -157,7 +180,7 @@ Please see the following
 [citation](https://pubmed.ncbi.nlm.nih.gov/28991892/) for more
 information.
 
-#### UCell
+#### **UCell**
 
 UCell calculates a Mann-Whitney U statistic based on the gene rank list.
 **Importantly**, UCell has a cut-off for ranked genes (
@@ -176,6 +199,115 @@ Please see the following
 [citation](https://pubmed.ncbi.nlm.nih.gov/34285779/) for more
 information.
 
+### Choosing a backend
+
+Each method above runs on escape’s own engine by default. Setting
+**backend** = “plaid” reroutes the calculation through
+[plaid](https://bigomics.github.io/plaid/), which reimplements these
+scores as a single sparse matrix operation and uses substantially less
+memory. On a 166,000-spot Xenium object with three gene sets, UCell
+scoring took 28.6 s natively and 6.8 s through plaid, a 4.2x speedup.
+plaid also provides three scores escape has no native implementation
+for, which select the plaid backend on their own.
+
+| Method | Backends | Measured agreement with the native score | Input assay |
+|----|----|----|----|
+| `ssGSEA` | native, plaid | pooled Pearson ~0.85 | counts (native) / logcounts (plaid) |
+| `GSVA` | native, plaid | pooled Pearson ~0.73 | counts (native) / logcounts (plaid) |
+| `AUCell` | native, plaid | pooled Pearson ~0.83 | counts (native) / logcounts (plaid) |
+| `UCell` | native, plaid | pooled Pearson ~0.83 | counts (native) / logcounts (plaid) |
+| `PLAID` | plaid only | n/a - a distinct score | logcounts |
+| `singscore` | plaid only | n/a - no native implementation | logcounts |
+| `scSE` | plaid only | n/a - no native implementation | logcounts |
+
+Those correlations come from a simulated 2000-gene, 120-cell matrix with
+two planted gene sets. On narrower matrices they drop further.
+
+``` r
+
+# native (default)
+scRep_example <- runEscape(scRep_example,
+                           gene.sets = escape.gene.sets,
+                           method    = "UCell",
+                           min.size  = 3)
+
+# same method, plaid engine, log-normalized input picked automatically
+scRep_example <- runEscape(scRep_example,
+                           gene.sets      = escape.gene.sets,
+                           method         = "UCell",
+                           min.size       = 3,
+                           backend        = "plaid",
+                           new.assay.name = "escape.UCell.plaid")
+
+# method-specific tuning goes through backend.args, never through ...
+scores <- escape.matrix(scRep_example,
+                        gene.sets    = escape.gene.sets,
+                        method       = "ssGSEA",
+                        backend      = "plaid",
+                        backend.args = list(alpha = 0.25))
+```
+
+Two arguments are easy to confuse. **normalize** is escape’s post-hoc
+drop-out scaling (see `performNormalization()` below).
+`backend.args$normalize` is plaid’s median normalization of the raw
+scores, applied inside the calculation. They are independent, and
+turning both on stacks them.
+
+Anyone using a plaid backend should cite Zito *et al.*, *Bioinformatics*
+2025, 41(12):btaf621 in addition to the original method paper and
+escape.
+
+### Choosing the input assay
+
+**input.assay** controls which expression matrix is scored. The default
+“auto” reads raw counts for the native backend and log-normalized values
+for plaid, which is what each expects. “counts” and “logcounts” resolve
+to the right place for both object types - the `counts` and `data`
+layers in Seurat, the `counts` and `logcounts` assays in a
+SummarizedExperiment - so the same call works across classes. Any other
+string is taken literally as a layer or assay name.
+
+``` r
+
+scores <- escape.matrix(scRep_example,
+                        gene.sets   = escape.gene.sets,
+                        method      = "ssGSEA",
+                        input.assay = "logcounts")
+```
+
+Note that the four native methods are rank or CDF based, so a monotone
+transform of the input generally leaves their scores unchanged.
+**input.assay** matters most for the plaid paths, which average in log
+space.
+
+### Spatial data
+
+`SpatialExperiment` objects work anywhere a `SingleCellExperiment` does,
+spots being treated as cells. Nothing special is required - pass the
+object straight to `runEscape()`:
+
+``` r
+
+library(SpatialExperiment)
+
+spe <- runEscape(spe,
+                 gene.sets      = escape.gene.sets,
+                 method         = "UCell",
+                 min.size       = 3,
+                 new.assay.name = "escape")
+```
+
+`runEscape()` attaches the scores as an altExp and leaves the rest of
+the object alone -
+[`spatialCoords()`](https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html),
+[`imgData()`](https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html),
+and `sample_id` all survive unchanged. The scores themselves carry no
+spatial information, so to plot enrichment against position you pull
+both from the object. Objects carrying several `sample_id` values need
+no special treatment. The [escape
+vignette](https://www.bioconductor.org/packages/release/bioc/vignettes/escape/inst/doc/escape.html)
+has a worked spatial example.
+
 ### escape.matrix
 
 escape has 2 major functions - the first being `escape.matrix()`, which
@@ -190,6 +322,8 @@ sets selected and output the values as a matrix.
 - GSVA
 - ssGSEA
 - UCell
+- PLAID, singscore, scSE (these require the plaid backend and select it
+  on their own)
 
 **groups**
 
@@ -216,7 +350,27 @@ analysis downstream of enrichment as some methods may produce negative
 values. It preserves log-fold change, but ultimately modifies the
 enrichment values and should be used with caution.
 
+**backend**
+
+- Which engine computes the scores, “native” (the default) or “plaid”.
+  See [Choosing a backend](#choosing-a-backend) above.
+
+**backend.args**
+
+- A named list of method-specific tuning passed to the underlying plaid
+  function, e.g. `list(alpha = 0.25)`. Names are checked against the
+  target function, so a typo errors rather than being ignored. Ordinary
+  `...` arguments go to the native engines and are refused on the plaid
+  path.
+
+**input.assay**
+
+- Which expression matrix to score. “auto” (the default) reads counts
+  for the native backend and logcounts for plaid. See [Choosing the
+  input assay](#choosing-the-input-assay) above.
+
 ``` r
+
 enrichment.scores <- escape.matrix(scRep_example, 
                                    gene.sets = escape.gene.sets, 
                                    groups = 1000, 
@@ -229,7 +383,7 @@ ggplot(data = as.data.frame(enrichment.scores),
   theme(axis.title = element_blank())
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-8-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-12-1.png)
 
 Multi-core support is for all methods is available through
 [BiocParallel](https://bioconductor.org/packages/release/bioc/html/BiocParallel.html).
@@ -238,6 +392,7 @@ Here we will use the `SnowParam()` for it’s support across platforms and
 explicitly call 2 workers (or cores).
 
 ``` r
+
 enrichment.scores <- escape.matrix(scRep_example, 
                                    gene.sets = escape.gene.sets, 
                                    groups = 1000, 
@@ -254,6 +409,7 @@ to save the enrichment scores as a custom assay in the single-cell
 object.
 
 ``` r
+
 scRep_example <- runEscape(scRep_example, 
                            method = "ssGSEA",
                            gene.sets = escape.gene.sets, 
@@ -275,6 +431,7 @@ visualization/workflow we prefer - here we will use just
 from the Seurat R package.
 
 ``` r
+
 #Define color palette 
 colorblind_vector <- hcl.colors(n=7, palette = "inferno", fixup = TRUE)
 
@@ -284,7 +441,7 @@ FeaturePlot(scRep_example, "Proinflammatory") +
   theme(plot.title = element_blank())
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-11-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-15-1.png)
 
 ### performNormalization
 
@@ -301,6 +458,7 @@ This is similar to the normalization in classic GSEA and it will be
 stored in a new assay.
 
 ``` r
+
 scRep_example <- performNormalization(input.data = scRep_example, 
                                    assay = "escape.ssGSEA", 
                                    gene.sets = escape.gene.sets)
@@ -312,6 +470,7 @@ processing and quality control. This can be done using the
 **scale.factor** argument and providing a vector.
 
 ``` r
+
 scRep_example <- performNormalization(input.data = scRep_example, 
                                    assay = "escape.ssGSEA", 
                                    gene.sets = escape.gene.sets, 
@@ -325,6 +484,26 @@ if the normalized enrichment scores (after the above accounting for drop
 out) ranges from -50 to 50, **make.positive** will adjust the range to 0
 to 100 (by adding 50). This allows for compatible log2-fold change
 downstream, but can alter the enrichment score interpretation.
+
+As of escape 2.9.1, three details are worth knowing:
+
+- **It always reads raw counts.** The scale factor is the number of
+  genes in each set with a non-zero count, so `performNormalization()`
+  ignores whatever **input.assay** was used to compute the scores.
+  Detection is identical in count and log space, so this is deliberate.
+- **Supplied scores win.** If you pass **enrichment.data** explicitly it
+  is used even when the named **assay** also exists on the object, and
+  you get a warning that both were available.
+- **Setting `assay = NULL` returns a matrix** rather than attaching a
+  new assay to the object.
+
+Gene-set names are matched to the enrichment columns literally first,
+then against the hyphenated form Seurat produces when it builds an
+assay. That means underscored library names such as `HALLMARK_HYPOXIA`
+normalize correctly whether the scores live in a Seurat assay, an
+altExp, or a bare matrix. Earlier versions mangled every name
+unconditionally, which silently dropped those sets for
+`SingleCellExperiment`, `SpatialExperiment`, and matrix input.
 
 ------------------------------------------------------------------------
 
@@ -344,13 +523,14 @@ objects will use the cluster assignment or active identity as a default
 for visualizations.
 
 ``` r
+
 heatmapEnrichment(scRep_example, 
                   group.by = "ident",
                   gene.set.use = "all",
                   assay = "escape.ssGSEA")
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-14-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-18-1.png)
 
 Most of the visualizations in *escape* have a defined set of parameters.
 
@@ -373,6 +553,7 @@ Ward2 methods for clustering using **cluster.rows** and
 **cluster.columns**.
 
 ``` r
+
 heatmapEnrichment(scRep_example, 
                   group.by = "ident",
                   assay = "escape.UCell",
@@ -381,7 +562,7 @@ heatmapEnrichment(scRep_example,
                   cluster.columns = TRUE)
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-15-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-19-1.png)
 
 Each visualization has an additional argument called \*\*palette that
 supplies the coloring scheme to be used - available color palettes can
@@ -389,6 +570,7 @@ be viewed with
 [`hcl.pals()`](https://rdrr.io/r/grDevices/palettes.html).
 
 ``` r
+
 hcl.pals()
 ```
 
@@ -423,12 +605,13 @@ hcl.pals()
     ## [113] "Zissou 1"      "Cividis"       "Roma"
 
 ``` r
+
 heatmapEnrichment(scRep_example, 
                   assay = "escape.ssGSEA",
                   palette = "Spectral") 
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-17-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-21-1.png)
 
 Alternatively, we can add an additional layer to the ggplot object that
 is returned by the visualizations using something like
@@ -438,13 +621,14 @@ for continuous values or
 for the categorical variables.
 
 ``` r
+
 heatmapEnrichment(scRep_example, 
                   group.by = "ident",
                   assay = "escape.UCell") + 
   scale_fill_gradientn(colors = rev(brewer.pal(11, "RdYlBu"))) 
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-18-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-22-1.png)
 
 ### geyserEnrichment
 
@@ -455,51 +639,55 @@ enrichment value and the thicker/thinner lines demonstrate the interval
 summaries referring to the 66% and 95%.
 
 ``` r
+
 geyserEnrichment(scRep_example, 
                  assay = "escape.ssGSEA",
                  gene.set = "T1-Interferon")
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-19-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-23-1.png)
 
 To show the additional parameters that appear in visualizations of
 individual enrichment gene sets - we can reorder the groups by the mean
 of the gene set using **order.by** = “mean”.
 
 ``` r
+
 geyserEnrichment(scRep_example, 
                  assay = "escape.ssGSEA",
                  gene.set = "T1-Interferon", 
                  order.by = "mean")
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-20-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-24-1.png)
 
 What if we had 2 separate samples or groups within the data? Another
 parameter we can use is **facet.by** to allow for direct visualization
 of an additional variable.
 
 ``` r
+
 geyserEnrichment(scRep_example, 
                  assay = "escape.ssGSEA",
                  gene.set = "T1-Interferon", 
                  facet.by = "Type")
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-21-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-25-1.png)
 
 Lastly, we can select the way the color is applied to the plot using the
 **color.by** parameter. Here we can set it to the gene set of interest
 *“HALLMARK-INTERFERON-GAMMA-RESPONSE”*.
 
 ``` r
+
 geyserEnrichment(scRep_example, 
                  assay = "escape.ssGSEA",
                  gene.set = "T1-Interferon", 
                  color.by  = "T1-Interferon")
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-22-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-26-1.png)
 
 ### ridgeEnrichment
 
@@ -508,17 +696,19 @@ the distribution of enrichment values across the selected gene set. The
 central line is at the median value for the respective grouping.
 
 ``` r
+
 ridgeEnrichment(scRep_example, 
                 assay = "escape.UCell",
                 gene.set = "T2-Interferon")
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-23-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-27-1.png)
 
 We can get the relative position of individual cells along the x-axis
 using the **add.rug** parameter.
 
 ``` r
+
 ridgeEnrichment(scRep_example, 
                 assay = "escape.UCell",
                 gene.set = "T2-Interferon",
@@ -526,7 +716,7 @@ ridgeEnrichment(scRep_example,
                 scale = TRUE)
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-24-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-28-1.png)
 
 ### splitEnrichment
 
@@ -538,18 +728,20 @@ violin plot based on the **split.by** parameter with a central boxplot
 with the relative distribution across all samples.
 
 ``` r
+
 splitEnrichment(scRep_example, 
                 assay = "escape.ssGSEA",
                 gene.set = "Lipid-mediators", 
                 split.by = "Type")
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-25-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-29-1.png)
 
 If selecting a **split.by** variable with more than 2 levels,
 `splitEnrichment()` will convert the violin plots to dodge.
 
 ``` r
+
 splitEnrichment(scRep_example, 
                 assay = "escape.ssGSEA",
                 gene.set = "Lipid-mediators", 
@@ -557,7 +749,7 @@ splitEnrichment(scRep_example,
                 group.by = "Patient")
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-26-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-30-1.png)
 
 ### gseaEnrichment
 
@@ -578,6 +770,7 @@ with a summary statistic (summary.fun = “median” by default).
     phenotypes) to derive NES and p.
 
 ``` r
+
 gseaEnrichment(scRep_example,
                gene.set.use = "T2_Interferon",
                gene.sets    = escape.gene.sets,
@@ -586,7 +779,7 @@ gseaEnrichment(scRep_example,
                nperm        = 50)
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-27-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-31-1.png)
 
 ### densityEnrichment
 
@@ -606,6 +799,7 @@ down-regulation.
     Seurat/SCE cluster.
 
 ``` r
+
 densityEnrichment(scRep_example, 
                   gene.set.use = "T2_Interferon", 
                   gene.sets = escape.gene.sets)
@@ -622,19 +816,21 @@ We just need to define which gene set to plot on the **x.axis** and
 which to plot on the **y.axis**.
 
 ``` r
+
 scatterEnrichment(scRep_example, 
                   assay = "escape.ssGSEA",
                   x.axis = "T2-Interferon",
                   y.axis = "Lipid-mediators")
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-29-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-33-1.png)
 
 The scatter plot can also be converted into a hexbin, another method for
 summarizing the individual cell distributions along the x and y axis, by
 setting **style** = “hex”.
 
 ``` r
+
 scatterEnrichment(scRep_example, 
                   assay = "escape.UCell",
                   x.axis = "T2-Interferon",
@@ -642,7 +838,7 @@ scatterEnrichment(scRep_example,
                   style = "hex")
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-30-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-34-1.png)
 
 ------------------------------------------------------------------------
 
@@ -665,6 +861,7 @@ be used. These functions are likely faster and would be ideal if we have
 a larger number of cells and/or gene sets.
 
 ``` r
+
 scRep_example <- performPCA(scRep_example, 
                          assay = "escape.ssGSEA",
                          n.dim = 1:10)
@@ -675,13 +872,14 @@ functions similarly to the `scatterEnrichment()` function where
 **x.axis** and **y.axis** are the components to plot.
 
 ``` r
+
 pcaEnrichment(scRep_example, 
               dimRed = "escape.PCA",
               x.axis = "PC1",
               y.axis = "PC2")
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-32-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-36-1.png)
 
 `pcaEnrichment()` can plot additional information on the principal
 component analysis.
@@ -696,6 +894,7 @@ understanding the underlying differences in enrichment across different
 cells.
 
 ``` r
+
 pcaEnrichment(scRep_example, 
               dimRed = "escape.PCA",
               x.axis = "PC1",
@@ -705,7 +904,7 @@ pcaEnrichment(scRep_example,
               number.of.factors = 10)
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-33-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-37-1.png)
 
 ### Precomputed Rank Lists
 
@@ -743,6 +942,7 @@ order:
 #### Example `enrichIt()` workflow
 
 ``` r
+
 DefaultAssay(scRep_example) <- "RNA"
 DEG.markers <- FindMarkers(scRep_example, 
                            ident.1 = "1", 
@@ -757,20 +957,20 @@ head(GSEA.results)
 
     ##                            pathway        pval       padj   log2err        ES
     ##                             <char>       <num>      <num>     <num>     <num>
-    ## 1:                             G1S 0.004459379 0.08918759 0.4070179 0.9495747
-    ## 2:                   T1_Interferon 0.045590848 0.43715847 0.3217759 0.9916719
-    ## 3: T_Cell_Terminal_Differentiation 0.088135593 0.43715847 0.2820134 0.9905942
-    ## 4:             Glucose_Deprivation 0.108474576 0.43715847 0.2529611 0.9869766
-    ## 5:                       Cytolytic 0.121951220 0.43715847 0.2249661 0.9827274
-    ## 6:                 Antinflammatory 0.131147541 0.43715847 0.2529611 0.9883311
-    ##         NES  size                                        leadingEdge  geneRatio
-    ##       <num> <int>                                             <char>      <num>
-    ## 1: 1.552116    63 HIST1H4C;CDKN1A;HIST1H1D;CCNG2;H2AFZ;HIST1H1E;H1FX 0.11111111
-    ## 2: 1.541180    17                                               OASL 0.05882353
-    ## 3: 1.933083     7                                        PDCD1;CTLA4 0.28571429
-    ## 4: 1.926023     7                              FAM129A;HSPA1A;HSPA1B 0.42857143
-    ## 5: 1.996093     6                                     GZMB;GZMA;GZMH 0.50000000
-    ## 6: 1.824227     9                    LGALS3;PDCD1;FOXP3;CTLA4;ENTPD1 0.55555556
+    ## 1:                             G1S 0.004307392 0.08614783 0.4070179 0.9495747
+    ## 2: T_Cell_Terminal_Differentiation 0.088135593 0.52459016 0.2820134 0.9905942
+    ## 3:             Glucose_Deprivation 0.108474576 0.52459016 0.2529611 0.9869766
+    ## 4:                       Cytolytic 0.121951220 0.52459016 0.2249661 0.9827274
+    ## 5:                 Antinflammatory 0.131147541 0.52459016 0.2529611 0.9883311
+    ## 6:                          Anergy 0.195312500 0.65104167 0.2878571 0.9295268
+    ##         NES  size                                        leadingEdge geneRatio
+    ##       <num> <int>                                             <char>     <num>
+    ## 1: 1.552117    63 HIST1H4C;CDKN1A;HIST1H1D;CCNG2;H2AFZ;HIST1H1E;H1FX 0.1111111
+    ## 2: 1.933083     7                                        PDCD1;CTLA4 0.2857143
+    ## 3: 1.926023     7                              FAM129A;HSPA1A;HSPA1B 0.4285714
+    ## 4: 1.996093     6                                     GZMB;GZMA;GZMH 0.5000000
+    ## 5: 1.824227     9                    LGALS3;PDCD1;FOXP3;CTLA4;ENTPD1 0.5555556
+    ## 6: 1.390180    22                                  HSPA1A;DUSP6;IRF4 0.1363636
 
 What does the result look like?
 
@@ -785,29 +985,32 @@ What does the result look like?
 The companion `enrichItPlot()` gives three quick chart types.
 
 ``` r
+
 ## (1) Bar plot –20 most significant per database
 enrichItPlot(GSEA.results) + 
   theme(strip.background = element_blank(),
         strip.text.x = element_blank())              
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-35-1.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-39-1.png)
 
 ``` r
+
 ## (2) Dot plot – colored by –log10 padj, sized by core-hits
 enrichItPlot(GSEA.results, "dot", top = 10) + 
   theme(strip.background = element_blank(),
         strip.text.x = element_blank())   
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-35-2.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-39-2.png)
 
 ``` r
+
 ## (3) C-net plot – network of pathways ↔ leading-edge genes
 enrichItPlot(GSEA.results, "cnet", top = 5) 
 ```
 
-![](Running_Escape_files/figure-html/unnamed-chunk-35-3.png)
+![](Running_Escape_files/figure-html/unnamed-chunk-39-3.png)
 
 ### Differential Enrichment
 
@@ -819,6 +1022,7 @@ values for the ssGSEA calculations. Notice here, we are using
 a particular issue when it comes to ssGSEA and GSVA enrichment scores.
 
 ``` r
+
 scRep_example <- performNormalization(scRep_example, 
                                    assay = "escape.ssGSEA", 
                                    gene.sets = escape.gene.sets,
@@ -833,12 +1037,12 @@ head(all.markers)
 ```
 
     ##                        p_val  avg_log2FC pct.1 pct.2    p_val_adj cluster
-    ## Cytolytic       8.835726e-33 -0.22290562     1     1 1.767145e-31       1
-    ## TCA-cycle       3.828829e-15 -0.18921087     1     1 7.657658e-14       1
+    ## Cytolytic       8.826066e-33 -0.22290562     1     1 1.765213e-31       1
+    ## TCA-cycle       3.829028e-15 -0.18921087     1     1 7.658056e-14       1
     ## Antinflammatory 7.518488e-11 -0.09552935     1     1 1.503698e-09       1
-    ## Hypoxia         8.299977e-10  0.02923536     1     1 1.659995e-08       1
-    ## G1S             2.501304e-09 -0.31214094     1     1 5.002607e-08       1
-    ## PPS             3.565329e-09 -0.10738891     1     1 7.130657e-08       1
+    ## Hypoxia         8.299978e-10  0.02923536     1     1 1.659996e-08       1
+    ## G1S             2.501403e-09 -0.31214094     1     1 5.002806e-08       1
+    ## PPS             3.565188e-09 -0.10738891     1     1 7.130376e-08       1
     ##                            gene
     ## Cytolytic             Cytolytic
     ## TCA-cycle             TCA-cycle

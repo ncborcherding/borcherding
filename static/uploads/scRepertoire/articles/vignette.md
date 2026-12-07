@@ -12,6 +12,7 @@ with mRNA expression data using Seurat or SingleCellExperiment packages.
 ### Loading Libraries
 
 ``` r
+
 suppressMessages(library(scRepertoire))
 ```
 
@@ -34,6 +35,7 @@ To prepare data for scRepertoire from 10x Genomics outputs, you would:
   environment.
 
 ``` r
+
 S1 <- read.csv(".../Sample1/outs/filtered_contig_annotations.csv")
 S2 <- read.csv(".../Sample2/outs/filtered_contig_annotations.csv")
 S3 <- read.csv(".../Sample3/outs/filtered_contig_annotations.csv")
@@ -73,6 +75,19 @@ Key Parameter(s) for
   `WAT3R`). If set to “auto”, the function will attempt to automatically
   detect the format based on file names or data structure.
 
+Regardless of format,
+[`loadContigs()`](https://www.borch.dev/uploads/scRepertoire/reference/loadContigs.md)
+standardizes a full-length `sequence` (nucleotide) and `sequence_aa`
+(amino acid) column. AIRR-family inputs carry these natively, `10X` and
+`MiXCR` reconstruct them from the framework and CDR regions, and
+CDR3-only formats leave them `NA`. These columns feed the optional
+`retain.sequences` argument of
+[`combineTCR()`](https://www.borch.dev/uploads/scRepertoire/reference/combineTCR.md)
+and
+[`combineBCR()`](https://www.borch.dev/uploads/scRepertoire/reference/combineBCR.md)
+described below, which preserves them through to the combined object for
+downstream tools like `dowser`.
+
 You can provide
 [`loadContigs()`](https://www.borch.dev/uploads/scRepertoire/reference/loadContigs.md)
 with a directory where your sequencing experiments are located, and it
@@ -80,6 +95,7 @@ will recursively load and process the contig data based on the file
 names:
 
 ``` r
+
 # Directory example
 contig.output <- c("~/Documents/MyExperiment")
 contig.list <- loadContigs(input = contig.output, 
@@ -92,6 +108,7 @@ can be given a list of pre-loaded data frames and process the contig
 data based on the specified format:
 
 ``` r
+
 # List of data frames example
 S1 <- read.csv("~/Documents/MyExperiment/Sample1/outs/barcode_results.csv")
 S2 <- read.csv("~/Documents/MyExperiment/Sample2/outs/barcode_results.csv")
@@ -128,6 +145,7 @@ To create a contig list separated by HTO (Hash Tag Oligo) IDs from a
 single-cell object:
 
 ``` r
+
 contigs <- read.csv(".../outs/filtered_contig_annotations.csv")
 
 contig.list <- createHTOContigList(contigs, 
@@ -151,6 +169,7 @@ so it is ready to go for downstream processing and analysis.
 To load and preview the example data built into `scRepertoire`:
 
 ``` r
+
 data("contig_list") #the data built into scRepertoire
 
 head(contig_list[[1]])
@@ -215,10 +234,15 @@ Key Parameter(s) for
   cell barcodes with multiple chains (default is `FALSE`).
 - `filterNonproductive`: If `TRUE`, removes non-productive chains if the
   variable exists in the contig data (default is `TRUE`).
+- `retain.sequences`: Retains full-length sequences as additional
+  per-chain columns without altering the clone calls (default is
+  `FALSE`). See [Retaining Full-Length
+  Sequences](#retaining-full-length-sequences).
 
 To combine TCR contigs from `contig_list` and apply sample prefixes:
 
 ``` r
+
 combined.TCR <- combineTCR(contig_list, 
                            samples = c("P17B", "P17L", "P18B", "P18L", 
                                             "P19B","P19L", "P20B", "P20L"),
@@ -352,10 +376,15 @@ Key Parameter(s) for
   clustered (default: `TRUE`)
 - `cluster.method`: The clustering algorithm to apply to the
   edit-distanc network (default: `components`).
+- `retain.sequences`: Retains full-length sequences as additional
+  per-chain columns without altering the clone calls (default is
+  `FALSE`). See [Retaining Full-Length
+  Sequences](#retaining-full-length-sequences).
 
 First, load the example BCR contig data:
 
 ``` r
+
 # Load example BCR contig data
 BCR.contigs <- read.csv("https://www.borch.dev/uploads/contigs/b_contigs.csv")
 ```
@@ -363,6 +392,7 @@ BCR.contigs <- read.csv("https://www.borch.dev/uploads/contigs/b_contigs.csv")
 Then, combine BCR contigs using the default similarity clustering:
 
 ``` r
+
 # Combine using the default similarity clustering
 combined.BCR.clustered <- combineBCR(BCR.contigs, 
                                      samples = "Patient1", 
@@ -404,6 +434,7 @@ Here we use Needleman-Wunsch alignment with the BLOSUM80 substitution
 matrix:
 
 ``` r
+
 combined.BCR.aligned <- combineBCR(BCR.contigs, 
                                    samples = "Patient1",
                                    sequence = "aa",        
@@ -452,6 +483,7 @@ Here is an example applying these filters (though they are on by
 default):
 
 ``` r
+
 cleaned.BCR <- combineBCR(BCR.contigs,
                           samples = "Patient1",
                           filterNonproductive = TRUE,
@@ -532,6 +564,52 @@ B cells, crucial for studying B cell development, affinity maturation,
 and humoral immune responses. Its filtering options further ensure the
 quality and interpretability of the processed data.
 
+### Retaining Full-Length Sequences
+
+By default,
+[`combineTCR()`](https://www.borch.dev/uploads/scRepertoire/reference/combineTCR.md)
+and
+[`combineBCR()`](https://www.borch.dev/uploads/scRepertoire/reference/combineBCR.md)
+keep only the CDR3 in the `CTnt` and `CTaa` columns. Some downstream
+tools need the full-length receptor sequence. B cell lineage tracing
+with `dowser`, for example, reconstructs ancestral sequences from
+IMGT-gapped alignments rather than the CDR3 alone.
+
+The `retain.sequences` argument carries the standardized full-length
+columns produced by
+[`loadContigs()`](https://www.borch.dev/uploads/scRepertoire/reference/loadContigs.md)
+(`sequence`/`sequence_aa`, and `sequence_alignment`/`germline_alignment`
+when present) into the combined object. It is additive and never touches
+`CTaa`, `CTnt`, `CTgene`, or `CTstrict`.
+
+- `retain.sequences = FALSE` (default): legacy output with no extra
+  columns.
+- `retain.sequences = TRUE`: retains `sequence_nt1`/`sequence_nt2` and
+  `sequence_aa1`/`sequence_aa2` per chain.
+- A character vector retains specific source columns, for example
+  `c("sequence_alignment", "germline_alignment")` for `dowser`.
+
+``` r
+
+# Retain the standardized full-length sequences for both chains
+combined.BCR.seq <- combineBCR(BCR.contigs,
+                               samples = "Patient1",
+                               retain.sequences = TRUE)
+
+head(combined.BCR.seq[[1]][, c("barcode", "sequence_nt1", "sequence_aa1")])
+```
+
+These columns flow through
+[`combineExpression()`](https://www.borch.dev/uploads/scRepertoire/reference/combineExpression.md)
+into single-cell metadata, and `exportClones(format = "airr")` writes
+them into the matching AIRR rearrangement fields. For B cell lineage
+analysis,
+[`exportDowser()`](https://www.borch.dev/uploads/scRepertoire/reference/exportDowser.md)
+(or `exportClones(format = "dowser")`) reshapes a combined object built
+with `retain.sequences = c("sequence_alignment", "germline_alignment")`
+into a data frame ready for
+[`dowser::formatClones()`](https://rdrr.io/pkg/dowser/man/formatClones.html).
+
 ------------------------------------------------------------------------
 
 ## Additional Processing
@@ -558,6 +636,7 @@ As an example, here we add the Type in which the samples were processed
 and sequenced to the `combined.TCR` object:
 
 ``` r
+
 combined.TCR <- addVariable(combined.TCR, 
                             variable.name = "Type", 
                             variables = rep(c("B", "L"), 4))
@@ -653,6 +732,7 @@ Below, we isolate just the two sequencing results from “P18L” and “P18B”
 samples:
 
 ``` r
+
 subset1 <- subsetClones(combined.TCR, 
                         name = "sample", 
                         variables = c("P18L", "P18B"))
@@ -674,6 +754,7 @@ or
 [`combineBCR()`](https://www.borch.dev/uploads/scRepertoire/reference/combineBCR.md).
 
 ``` r
+
 subset2 <- combined.TCR[c(3,4)]
 head(subset2[[1]][,1:4])
 ```
@@ -707,11 +788,18 @@ nucleotide, genes) per barcode. This is the default. \* `TCRMatch`:
 Exports a data frame specifically for the TCRMatch algorithm, containing
 TRB chain amino acid sequence and clonal frequency. \* `tcrpheno`:
 Exports a data frame compatible with the `tcrpheno` pipeline, with TRA
-and TRB chains in separate columns. \* `write.file`: If `TRUE`
-(default), saves the output to a CSV file. If `FALSE`, returns the data
-frame or list to the R environment. \* `dir`: The directory where the
-output file will be saved. Defaults to the current working directory. \*
-`file.name`: The name of the CSV file to be saved.
+and TRB chains in separate columns. \* `dowser`: Exports an AIRR data
+frame ready for
+[`dowser::formatClones()`](https://rdrr.io/pkg/dowser/man/formatClones.html)
+for B cell lineage analysis. Requires full-length IMGT-gapped alignments
+retained via `retain.sequences`. See
+[`exportDowser()`](https://www.borch.dev/uploads/scRepertoire/reference/exportDowser.md)
+and the [Retaining Full-Length
+Sequences](#retaining-full-length-sequences) section. \* `write.file`:
+If `TRUE` (default), saves the output to a CSV file. If `FALSE`, returns
+the data frame or list to the R environment. \* `dir`: The directory
+where the output file will be saved. Defaults to the current working
+directory. \* `file.name`: The name of the CSV file to be saved.
 
 To export the combined clonotypes as a `paired` data frame and save it
 to a specified directory:
@@ -727,6 +815,7 @@ To return an `immunarch`-formatted data frame directly to your R
 environment without saving a file:
 
 ``` r
+
 immunarch <- exportClones(combined.TCR, 
                           format = "immunarch", 
                           write.file = FALSE)
@@ -790,6 +879,7 @@ uses proportion-based binning with the following default bins:
 `c(Rare = 1e-4, Small = 0.001, Medium = 0.01, Large = 0.1, Hyperexpanded = 1)`.
 
 ``` r
+
 combined.TCR <- clonalBin(combined.TCR, clone.call = "strict")
 
 # Check the cloneSize column
@@ -819,6 +909,7 @@ head(combined.TCR[[1]][, c("barcode", "CTstrict", "clonalProportion", "clonalFre
     ## 6     0.0003565062               1 Small (1e-04 < X <= 0.001)
 
 ``` r
+
 # View the distribution of clone sizes
 table(combined.TCR[[1]]$cloneSize)
 ```
@@ -838,6 +929,7 @@ When using frequency-based binning (`proportion = FALSE`), the
 the upper bin limit, it will be automatically adjusted.
 
 ``` r
+
 combined.TCR.freq <- combineTCR(contig_list,
                                 samples = c("P17B", "P17L", "P18B", "P18L",
                                             "P19B","P19L", "P20B", "P20L"))
@@ -867,6 +959,7 @@ by a variable (e.g., “Type” or “sample”). This is particularly useful
 when you want consistent binning across experimental conditions.
 
 ``` r
+
 combined.TCR.grouped <- combineTCR(contig_list,
                                    samples = c("P17B", "P17L", "P18B", "P18L",
                                                "P19B","P19L", "P20B", "P20L"))
@@ -913,6 +1006,7 @@ Key Parameter(s) for `annotateInavriant()`
   `human`).
 
 ``` r
+
 combined <- annotateInvariant(combined, 
                               type = "MAIT", 
                               species = "human")
@@ -968,26 +1062,28 @@ To visualize the relative percent of unique clones across all chains
 (`"both"`) using the `strict` clone definition:
 
 ``` r
+
 clonalQuant(combined.TCR, 
             cloneCall="strict", 
             chain = "both", 
             scale = TRUE)
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-22-1.png)
+![](vignette_files/figure-html/unnamed-chunk-23-1.png)
 
 Another option is to define the visualization by data classes using the
 `group.by` parameter. Here, we’ll use the `"Type"` variable, which was
 previously added to the combined.TCR list.
 
 ``` r
+
 clonalQuant(combined.TCR, 
             cloneCall="gene", 
             group.by = "Type", 
             scale = TRUE)
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-23-1.png)
+![](vignette_files/figure-html/unnamed-chunk-24-1.png)
 
 ### clonalAbundance: Distribution of Clones by Size
 
@@ -1005,12 +1101,13 @@ Key Parameter(s) for
 To visualize the raw clonal abundance using the `gene` clone definition:
 
 ``` r
+
 clonalAbundance(combined.TCR, 
                 cloneCall = "gene", 
                 scale = FALSE)
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-24-1.png)
+![](vignette_files/figure-html/unnamed-chunk-25-1.png)
 
 [`clonalAbundance()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalAbundance.md)
 output can also be converted into a density plot, which may allow for
@@ -1018,12 +1115,13 @@ better comparisons between different repertoire sizes, by setting
 `scale = TRUE`.
 
 ``` r
+
 clonalAbundance(combined.TCR, 
                 cloneCall = "gene", 
                 scale = TRUE)
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-25-1.png)
+![](vignette_files/figure-html/unnamed-chunk-26-1.png)
 
 ### clonalLength: Distribution of Sequence Lengths
 
@@ -1039,24 +1137,26 @@ To visualize the amino acid length distribution for both chains
 (“both”):
 
 ``` r
+
 clonalLength(combined.TCR, 
              cloneCall="aa", 
              chain = "both") 
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-26-1.png)
+![](vignette_files/figure-html/unnamed-chunk-27-1.png)
 
 To visualize the amino acid length distribution for the `TRA` chain,
 scaled as a density plot:
 
 ``` r
+
 clonalLength(combined.TCR, 
              cloneCall="aa", 
              chain = "TRA", 
              scale = TRUE) 
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-27-1.png)
+![](vignette_files/figure-html/unnamed-chunk-28-1.png)
 
 ### clonalCompare: Clonal Dynamics Between Categorical Variables
 
@@ -1086,6 +1186,7 @@ To compare the top 10 clones between samples “P17B” and “P17L” using
 amino acid sequences as an alluvial plot:
 
 ``` r
+
 clonalCompare(combined.TCR, 
                   top.clones = 10, 
                   samples = c("P17B", "P17L"), 
@@ -1093,7 +1194,7 @@ clonalCompare(combined.TCR,
                   graph = "alluvial")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-28-1.png)
+![](vignette_files/figure-html/unnamed-chunk-29-1.png)
 
 We can also choose to highlight specific clones, such as in the case of
 *“CVVSDNTGGFKTIF_CASSVRRERANTGELFF”* and *“NA_CASSVRRERANTGELFF”* using
@@ -1102,6 +1203,7 @@ to label the clones as “Clone: 1”, “Clone: 2”, etc., by setting
 `relabel.clones = TRUE`.
 
 ``` r
+
 clonalCompare(combined.TCR, 
               top.clones = 10,
               highlight.clones = c("CVVSDNTGGFKTIF_CASSVRRERANTGELFF", "NA_CASSVRRERANTGELFF"),
@@ -1111,12 +1213,13 @@ clonalCompare(combined.TCR,
               graph = "alluvial")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-29-1.png)
+![](vignette_files/figure-html/unnamed-chunk-30-1.png)
 
 Alternatively, if we only want to show specific clones, we can use the
 `clones` parameter.
 
 ``` r
+
 clonalCompare(combined.TCR, 
               clones = c("CVVSDNTGGFKTIF_CASSVRRERANTGELFF", "NA_CASSVRRERANTGELFF"),
               relabel.clones = TRUE,
@@ -1125,7 +1228,7 @@ clonalCompare(combined.TCR,
               graph = "alluvial")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-30-1.png)
+![](vignette_files/figure-html/unnamed-chunk-31-1.png)
 
 ### clonalScatter: Scatterplot of Two Variables
 
@@ -1151,6 +1254,7 @@ dot size representing the total number of clones, and plotting clone
 proportions:
 
 ``` r
+
 clonalScatter(combined.TCR, 
               cloneCall ="gene", 
               x.axis = "P18B", 
@@ -1159,7 +1263,7 @@ clonalScatter(combined.TCR,
               graph = "proportion")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-31-1.png)
+![](vignette_files/figure-html/unnamed-chunk-32-1.png)
 
 ------------------------------------------------------------------------
 
@@ -1189,29 +1293,32 @@ To visualize clonal homeostasis using gene clone calls with default
 `cloneSize` bins:
 
 ``` r
+
 clonalHomeostasis(combined.TCR, 
                   cloneCall = "gene")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-32-1.png)
+![](vignette_files/figure-html/unnamed-chunk-33-1.png)
 
 We can reassign the proportional cut points for `cloneSize`, which can
 drastically alter the visualization and analysis
 
 ``` r
+
 clonalHomeostasis(combined.TCR, 
                   cloneCall = "gene",
                   cloneSize = c(Rare = 0.001, Small = 0.01, Medium = 0.1, 
                                 Large = 0.3, Hyperexpanded = 1))
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-33-1.png)
+![](vignette_files/figure-html/unnamed-chunk-34-1.png)
 
 In addition, we can use the `group.by` parameter to look at the relative
 proportion of clones between groups, such as by tissue type. First,
 ensure the “Type” variable is added to `combined.TCR`:
 
 ``` r
+
 combined.TCR <- addVariable(combined.TCR, 
                             variable.name = "Type", 
                             variables = rep(c("B", "L"), 4))
@@ -1220,12 +1327,13 @@ combined.TCR <- addVariable(combined.TCR,
 Now, visualize clonal homeostasis grouped by “Type”:
 
 ``` r
+
 clonalHomeostasis(combined.TCR, 
                   group.by = "Type",
                   cloneCall = "gene")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-35-1.png)
+![](vignette_files/figure-html/unnamed-chunk-36-1.png)
 
 [`clonalHomeostasis()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalHomeostasis.md)
 provides an assessment of how different “sizes” of clones (based on
@@ -1263,22 +1371,24 @@ To visualize the clonal proportion using `gene` clone calls with default
 `clonalSplit` bins:
 
 ``` r
+
 clonalProportion(combined.TCR, 
                  cloneCall = "gene") 
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-36-1.png)
+![](vignette_files/figure-html/unnamed-chunk-37-1.png)
 
 To visualize clonal proportion using `nt` (nucleotide) clone calls with
 custom `clonalSplit` bins:
 
 ``` r
+
 clonalProportion(combined.TCR, 
                  cloneCall = "nt",
                  clonalSplit = c(1, 5, 10, 100, 1000, 10000)) 
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-37-1.png)
+![](vignette_files/figure-html/unnamed-chunk-38-1.png)
 
 [`clonalProportion()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalProportion.md)
 complements
@@ -1337,6 +1447,7 @@ selection between bar charts and heatmaps.
   This implicitly handles the scaling of values.
 
 ``` r
+
 vizGenes(combined.TCR,
          x.axis = "TRBV",
          y.axis = NULL, # No specific y-axis variable, will group all samples
@@ -1344,7 +1455,7 @@ vizGenes(combined.TCR,
          summary.fun = "proportion") 
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-38-1.png)
+![](vignette_files/figure-html/unnamed-chunk-39-1.png)
 
 This plot shows the proportion of each *TRBV* gene segment observed
 across the entire combined.TCR dataset. Since `y.axis` is NULL, samples
@@ -1356,6 +1467,7 @@ differences in *TRBV* and *TRBJ* usage between peripheral blood and lung
 samples from your dataset. We’ll subset combined.TCR for this analysis.
 
 ``` r
+
 # Peripheral Blood Samples
 vizGenes(combined.TCR[c("P17B", "P18B", "P19B", "P20B")],
          x.axis = "TRBV",
@@ -1364,9 +1476,10 @@ vizGenes(combined.TCR[c("P17B", "P18B", "P19B", "P20B")],
          summary.fun = "percent") # Display percentages
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-39-1.png)
+![](vignette_files/figure-html/unnamed-chunk-40-1.png)
 
 ``` r
+
 # Lung Samples
 vizGenes(combined.TCR[c("P17L", "P18L", "P19L", "P20L")],
          x.axis = "TRBV",
@@ -1375,7 +1488,7 @@ vizGenes(combined.TCR[c("P17L", "P18L", "P19L", "P20L")],
          summary.fun = "percent") # Display percentages
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-39-2.png)
+![](vignette_files/figure-html/unnamed-chunk-40-2.png)
 
 In these examples, by providing both `x.axis` and `y.axis` as gene
 segments (“TRBV” and “TRBJ”),
@@ -1389,6 +1502,7 @@ can also visualize gene usage across different chains. For instance, to
 examine *TRBV* and *TRAV* pairings for patient P17’s samples:
 
 ``` r
+
 vizGenes(combined.TCR[c("P17B", "P17L")],
          x.axis = "TRBV",
          y.axis = "TRAV",
@@ -1396,7 +1510,7 @@ vizGenes(combined.TCR[c("P17B", "P17L")],
          summary.fun = "count") 
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-40-1.png)
+![](vignette_files/figure-html/unnamed-chunk-41-1.png)
 
 #### percentGenes: Quantifying Single Gene Usage
 
@@ -1423,13 +1537,14 @@ To quantify and visualize the percentage of TRBV gene usage across your
 samples:
 
 ``` r
+
 percentGenes(combined.TCR,
              chain = "TRB",
              gene = "Vgene",
              summary.fun = "percent")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-41-1.png)
+![](vignette_files/figure-html/unnamed-chunk-42-1.png)
 
 This generates a heatmap showing the percentage of each TRBV gene
 segment within each sample, allowing for easy visual comparison of gene
@@ -1444,6 +1559,7 @@ gene usage patterns and identify samples with similar or distinct
 repertoires.
 
 ``` r
+
 df.genes <- percentGenes(combined.TCR,
                          chain = "TRB",
                          gene = "Vgene",
@@ -1467,7 +1583,7 @@ ggplot(df_plot, aes(x = PC1, y = PC2)) +
   labs(title = "PCA of TRBV Gene Usage")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-42-1.png)
+![](vignette_files/figure-html/unnamed-chunk-43-1.png)
 
 This PCA plot visually clusters samples based on their *TRBV* gene usage
 profiles, helping to identify underlying patterns or relationships
@@ -1491,12 +1607,13 @@ Key Parameters for `percenVJ()`:
   “TRB”)
 
 ``` r
+
 percentVJ(combined.TCR[1:2],
           chain = "TRB",
           summary.fun = "percent")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-43-1.png)
+![](vignette_files/figure-html/unnamed-chunk-44-1.png)
 
 This heatmap displays the percentage of each *TRBV-TRBJ* pairing for
 each sample, providing a detailed view of the V-J recombination
@@ -1510,6 +1627,7 @@ can be used for dimensionality reduction to summarize V-J pairing
 patterns across samples.
 
 ``` r
+
 df.vj <- percentVJ(combined.TCR,
                    chain = "TRB",
                    exportTable = TRUE,
@@ -1533,7 +1651,7 @@ ggplot(df_plot_vj, aes(x = PC1, y = PC2)) +
   labs(title = "PCA of TRBV-TRBJ Gene Pairings")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-44-1.png)
+![](vignette_files/figure-html/unnamed-chunk-45-1.png)
 
 ### percentAA: Amino Acid Composition by Residue
 
@@ -1553,12 +1671,13 @@ To visualize the relative percentage of amino acids at each position of
 the CDR3 sequences for the TRB chain, up to a length of 20 amino acids:
 
 ``` r
+
 percentAA(combined.TCR, 
           chain = "TRB", 
           aa.length = 20)
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-45-1.png)
+![](vignette_files/figure-html/unnamed-chunk-46-1.png)
 
 This plot displays the relative proportion of each amino acid at
 different positions across the CDR3 sequence for the specified chain. It
@@ -1591,12 +1710,13 @@ To visualize the normalized entropy across amino acid residues for the
 TRB chain, up to a length of 20 amino acids:
 
 ``` r
+
 positionalEntropy(combined.TCR, 
                   chain = "TRB", 
                   aa.length = 20)
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-46-1.png)
+![](vignette_files/figure-html/unnamed-chunk-47-1.png)
 
 The plot generated by
 [`positionalEntropy()`](https://www.borch.dev/uploads/scRepertoire/reference/positionalEntropy.md)
@@ -1642,6 +1762,7 @@ To examine the Atchley factors of amino acids across the CDR3 sequence
 for the first two samples:
 
 ``` r
+
 positionalProperty(combined.TCR[c(1,2)], 
                   chain = "TRB", 
                   aa.length = 20, 
@@ -1649,7 +1770,7 @@ positionalProperty(combined.TCR[c(1,2)],
   scale_color_manual(values = hcl.colors(5, "inferno")[c(2,4)])
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-47-1.png)
+![](vignette_files/figure-html/unnamed-chunk-48-1.png)
 
 This function provides a detailed view of how physicochemical properties
 of amino acids change along the CDR3 sequence. By visualizing the mean
@@ -1676,6 +1797,7 @@ To visualize the percentage of the top 25 most variable 3-mer amino acid
 motifs for the TRB chain:
 
 ``` r
+
 percentKmer(combined.TCR, 
             cloneCall = "aa",
             chain = "TRB", 
@@ -1683,11 +1805,12 @@ percentKmer(combined.TCR,
             top.motifs = 25)
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-48-1.png)
+![](vignette_files/figure-html/unnamed-chunk-49-1.png)
 
 To perform the same analysis but for nucleotide motifs:
 
 ``` r
+
 percentKmer(combined.TCR, 
             cloneCall = "nt",
             chain = "TRB", 
@@ -1695,7 +1818,7 @@ percentKmer(combined.TCR,
             top.motifs = 25)
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-49-1.png)
+![](vignette_files/figure-html/unnamed-chunk-50-1.png)
 
 The heatmaps generated by
 [`percentKmer()`](https://www.borch.dev/uploads/scRepertoire/reference/percentKmer.md)
@@ -1762,11 +1885,12 @@ Key Parameters for
 To calculate Shannon diversity, grouped by sample:
 
 ``` r
+
 clonalDiversity(combined.TCR, 
                 cloneCall = "gene")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-50-1.png)
+![](vignette_files/figure-html/unnamed-chunk-51-1.png)
 
 There are two options for grouping in
 [`clonalDiversity()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalDiversity.md):
@@ -1780,6 +1904,7 @@ There are two options for grouping in
 First, add a “Patient” variable to combined.TCR
 
 ``` r
+
 combined.TCR <- addVariable(combined.TCR, 
                             variable.name = "Patient", 
                              variables = c("P17", "P17", "P18", "P18", 
@@ -1789,25 +1914,27 @@ combined.TCR <- addVariable(combined.TCR,
 Now, calculate Inverse Simpson diversity, grouped by “Patient”:
 
 ``` r
+
 clonalDiversity(combined.TCR, 
                 cloneCall = "gene", 
                 group.by = "Patient", 
                 metric = "inv.simpson")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-52-1.png)
+![](vignette_files/figure-html/unnamed-chunk-53-1.png)
 
 Calculate Inverse Simpson diversity with “Patient” on the x-axis,
 keeping the original grouping:
 
 ``` r
+
 clonalDiversity(combined.TCR, 
                 cloneCall = "gene", 
                 x.axis = "Patient", 
                 metric = "inv.simpson")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-53-1.png)
+![](vignette_files/figure-html/unnamed-chunk-54-1.png)
 
 [`clonalDiversity()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalDiversity.md)
 functions in quantifying and comparing the diversity of immune
@@ -1857,60 +1984,66 @@ data.
 #### Rarefaction using Species Richness (q = 0)
 
 ``` r
+
 clonalRarefaction(combined.TCR,
                   plot.type = 1,
                   hill.numbers = 0,
-                  n.boots = 2)
-```
-
-![](vignette_files/figure-html/unnamed-chunk-54-1.png)
-
-``` r
-clonalRarefaction(combined.TCR,
-                  plot.type = 2,
-                  hill.numbers = 0,
-                  n.boots = 2)
-```
-
-![](vignette_files/figure-html/unnamed-chunk-54-2.png)
-
-``` r
-clonalRarefaction(combined.TCR,
-                  plot.type = 3,
-                  hill.numbers = 0,
-                  n.boots = 2)
-```
-
-![](vignette_files/figure-html/unnamed-chunk-54-3.png)
-
-#### Rarefaction using Shannon Diversity (q = 1)
-
-``` r
-clonalRarefaction(combined.TCR,
-                  plot.type = 1,
-                  hill.numbers = 1,
                   n.boots = 2)
 ```
 
 ![](vignette_files/figure-html/unnamed-chunk-55-1.png)
 
 ``` r
+
 clonalRarefaction(combined.TCR,
                   plot.type = 2,
-                  hill.numbers = 1,
+                  hill.numbers = 0,
                   n.boots = 2)
 ```
 
 ![](vignette_files/figure-html/unnamed-chunk-55-2.png)
 
 ``` r
+
+clonalRarefaction(combined.TCR,
+                  plot.type = 3,
+                  hill.numbers = 0,
+                  n.boots = 2)
+```
+
+![](vignette_files/figure-html/unnamed-chunk-55-3.png)
+
+#### Rarefaction using Shannon Diversity (q = 1)
+
+``` r
+
+clonalRarefaction(combined.TCR,
+                  plot.type = 1,
+                  hill.numbers = 1,
+                  n.boots = 2)
+```
+
+![](vignette_files/figure-html/unnamed-chunk-56-1.png)
+
+``` r
+
+clonalRarefaction(combined.TCR,
+                  plot.type = 2,
+                  hill.numbers = 1,
+                  n.boots = 2)
+```
+
+![](vignette_files/figure-html/unnamed-chunk-56-2.png)
+
+``` r
+
 clonalRarefaction(combined.TCR,
                   plot.type = 3,
                   hill.numbers = 1,
                   n.boots = 2)
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-55-3.png)
+![](vignette_files/figure-html/unnamed-chunk-56-3.png)
 
 [`clonalRarefaction()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalRarefaction.md)
 provides robust estimates of immune repertoire diversity, allowing for
@@ -1944,12 +2077,13 @@ To model the clonal size distribution using amino acid clone calls and
 hierarchical clustering with the “ward.D2” method:
 
 ``` r
+
 clonalSizeDistribution(combined.TCR, 
                        cloneCall = "aa", 
                        method= "ward.D2")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-56-1.png)
+![](vignette_files/figure-html/unnamed-chunk-57-1.png)
 
 [`clonalSizeDistribution()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalSizeDistribution.md)
 offers a sophisticated approach to modeling immune repertoire
@@ -1980,23 +2114,25 @@ To calculate and visualize the Morisita overlap index using strict clone
 calls:
 
 ``` r
+
 clonalOverlap(combined.TCR, 
               cloneCall = "strict", 
               method = "morisita")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-57-1.png)
+![](vignette_files/figure-html/unnamed-chunk-58-1.png)
 
 To calculate and visualize the raw number of overlapping clones using
 strict clone calls:
 
 ``` r
+
 clonalOverlap(combined.TCR, 
               cloneCall = "strict", 
               method = "raw")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-58-1.png)
+![](vignette_files/figure-html/unnamed-chunk-59-1.png)
 
 [`clonalOverlap()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalOverlap.md)
 is a tool for assessing the similarity and shared clonotypes between
@@ -2023,6 +2159,7 @@ visualizations in tandem.
 ### Preprocessed Single-Cell Object
 
 ``` r
+
 scRep_example <- get(data("scRep_example"))
 
 #Making a Single-Cell Experiment object
@@ -2071,6 +2208,7 @@ Let’s first check the top 10 variable features in the scRep_example
 Seurat object before any removal:
 
 ``` r
+
 # Check the first 10 variable features before removal
 VariableFeatures(scRep_example)[1:10]
 ```
@@ -2081,6 +2219,7 @@ VariableFeatures(scRep_example)[1:10]
 Now, we’ll remove TCR VDJ genes from the scRep_example object:
 
 ``` r
+
 # Remove TCR VDJ genes
 scRep_example <- quietTCRgenes(scRep_example)
 
@@ -2168,6 +2307,7 @@ Experiment object we just created, with group.by set to the sample
 variable used in combineTCR():
 
 ``` r
+
 sce <- combineExpression(combined.TCR, 
                          sce, 
                          cloneCall="gene", 
@@ -2181,7 +2321,7 @@ plotUMAP(sce, colour_by = "cloneSize") +
     scale_color_manual(values=rev(colorblind_vector[c(1,3,5,7)]))
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-62-1.png)
+![](vignette_files/figure-html/unnamed-chunk-63-1.png)
 
 Alternatively, if we want `cloneSize` to be based on the frequency of
 the clone, we can set proportion = FALSE and will need to change the
@@ -2192,6 +2332,7 @@ will automatically adjust the upper limit to fit the distribution of the
 frequencies.
 
 ``` r
+
 scRep_example <- combineExpression(combined.TCR, 
                                    scRep_example, 
                                    cloneCall="gene", 
@@ -2229,6 +2370,7 @@ data](https://support.10xgenomics.com/single-cell-vdj/datasets/6.0.1/SC5v2_Melan
 used to improve this function showed 5-6% barcode overlap.
 
 ``` r
+
 #This is an example of the process, which will not be evaluated during knit
 TCR <- combineTCR(...)
 BCR <- combineBCR(...)
@@ -2288,6 +2430,7 @@ by Drs. Carmona and Andreatta and their work with
 annotating T cell subtypes.
 
 ``` r
+
 clonalOverlay(scRep_example, 
               reduction = "umap", 
               cutpoint = 1, 
@@ -2296,7 +2439,7 @@ clonalOverlay(scRep_example,
               guides(color = "none")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-65-1.png)
+![](vignette_files/figure-html/unnamed-chunk-66-1.png)
 
 ### clonalNetwork
 
@@ -2324,6 +2467,7 @@ ending node indicated by an arrow
 Now, visualize the clonal network with no specific identity filter:
 
 ``` r
+
 #ggraph needs to be loaded due to issues with ggplot
 library(ggraph)
 
@@ -2336,13 +2480,14 @@ clonalNetwork(scRep_example,
               cloneCall = "aa")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-66-1.png)
+![](vignette_files/figure-html/unnamed-chunk-67-1.png)
 
 We can look at the clonal relationships relative to a single cluster
 using the `filter.identity` parameter. For example, focusing on Cluster
 3:
 
 ``` r
+
 #Examining Cluster 3 only
 clonalNetwork(scRep_example, 
               reduction = "umap", 
@@ -2351,13 +2496,14 @@ clonalNetwork(scRep_example,
               cloneCall = "aa")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-67-1.png)
+![](vignette_files/figure-html/unnamed-chunk-68-1.png)
 
 You can also use the `exportClones` parameter to quickly get clones that
 are shared across multiple identity groups, along with the total number
 of clone copies in the dataset.
 
 ``` r
+
 shared.clones <- clonalNetwork(scRep_example, 
                                reduction = "umap", 
                                group.by = "seurat_clusters",
@@ -2397,6 +2543,7 @@ To highlight the most prominent amino acid sequences:
 *CAERGSGGSYIPTF_CASSDPSGRQGPRWDTQYF* and *CARKVRDSSYKLIF_CASSDSGYNEQFF*:
 
 ``` r
+
 scRep_example <- highlightClones(scRep_example, 
                     cloneCall= "aa", 
                     sequence = c("CAERGSGGSYIPTF_CASSDPSGRQGPRWDTQYF", 
@@ -2434,23 +2581,25 @@ To visualize the count of cells by `seurat_clusters` based on
 `cloneSize` groupings:
 
 ``` r
+
 clonalOccupy(scRep_example, 
               x.axis = "seurat_clusters")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-70-1.png)
+![](vignette_files/figure-html/unnamed-chunk-71-1.png)
 
 To visualize the proportion of cells by `ident` (active identity),
 without labels:
 
 ``` r
+
 clonalOccupy(scRep_example, 
              x.axis = "ident", 
              proportion = TRUE, 
              label = FALSE)
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-71-1.png)
+![](vignette_files/figure-html/unnamed-chunk-72-1.png)
 
 ### alluvialClones
 
@@ -2483,6 +2632,7 @@ To visualize clonal flow across “Patient”, “ident”, and “Type”,
 highlighting specific amino acid clones:
 
 ``` r
+
 alluvialClones(scRep_example,
                clone.call = "aa",
                y.axes = c("Patient", "ident", "Type"),
@@ -2490,19 +2640,20 @@ alluvialClones(scRep_example,
     scale_fill_manual(values = c("grey", colorblind_vector[3]))
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-72-1.png)
+![](vignette_files/figure-html/unnamed-chunk-73-1.png)
 
 To visualize clonal flow across “Patient”, “ident”, and “Type”, coloring
 by “ident”:
 
 ``` r
+
 alluvialClones(scRep_example,
                clone.call = "gene",
                y.axes = c("Patient", "ident", "Type"),
                color = "ident")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-73-1.png)
+![](vignette_files/figure-html/unnamed-chunk-74-1.png)
 
 #### Filtering to Top Clones
 
@@ -2511,6 +2662,7 @@ most frequent clones. The `top.clones` parameter allows you to filter to
 the top N clones:
 
 ``` r
+
 alluvialClones(scRep_example,
                clone.call = "aa",
                y.axes = c("Patient", "ident"),
@@ -2518,7 +2670,7 @@ alluvialClones(scRep_example,
                color = "ident")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-74-1.png)
+![](vignette_files/figure-html/unnamed-chunk-75-1.png)
 
 #### Highlighting Specific Clones
 
@@ -2526,6 +2678,7 @@ Use `highlight.clones` to call out specific clones of interest while
 showing the context of other clones:
 
 ``` r
+
 alluvialClones(scRep_example,
                clone.call = "aa",
                y.axes = c("Patient", "ident", "Type"),
@@ -2533,7 +2686,7 @@ alluvialClones(scRep_example,
                highlight.color = "red")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-75-1.png)
+![](vignette_files/figure-html/unnamed-chunk-76-1.png)
 
 #### Visual Customization
 
@@ -2541,6 +2694,7 @@ Fine-tune the appearance with parameters like `stratum.width`,
 `flow.alpha`, and `label.size`:
 
 ``` r
+
 alluvialClones(scRep_example,
                clone.call = "gene",
                y.axes = c("Patient", "ident"),
@@ -2550,7 +2704,7 @@ alluvialClones(scRep_example,
                label.size = 3)
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-76-1.png)
+![](vignette_files/figure-html/unnamed-chunk-77-1.png)
 
 [`alluvialClones()`](https://www.borch.dev/uploads/scRepertoire/reference/alluvialClones.md)
 provides a visual representation of clonal distribution and movement
@@ -2598,6 +2752,7 @@ The simplest way to create a chord diagram is using
 [`vizCirclize()`](https://www.borch.dev/uploads/scRepertoire/reference/vizCirclize.md):
 
 ``` r
+
 library(circlize)
 library(scales)
 
@@ -2606,7 +2761,7 @@ vizCirclize(scRep_example,
             clone.call = "aa")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-77-1.png)
+![](vignette_files/figure-html/unnamed-chunk-78-1.png)
 
 #### Manual Control with getCirclize
 
@@ -2617,6 +2772,7 @@ to generate the data and then plot with circlize directly. By default,
 returns a simple data frame:
 
 ``` r
+
 circles <- getCirclize(scRep_example,
                        group.by = "seurat_clusters")
 
@@ -2628,7 +2784,7 @@ names(grid.cols) <- unique(scRep_example$seurat_clusters)
 chordDiagram(circles, self.link = 1, grid.col = grid.cols)
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-78-1.png)
+![](vignette_files/figure-html/unnamed-chunk-79-1.png)
 
 #### Multi-Level Hierarchical Grouping
 
@@ -2637,30 +2793,35 @@ passing a vector of column names to `group.by`. This creates compound
 sector labels:
 
 ``` r
+
 vizCirclize(scRep_example,
             group.by = c("Patient", "Type"),
             clone.call = "aa",
             min.shared = 1)
 ```
 
+![](vignette_files/figure-html/unnamed-chunk-80-1.png)
+
 #### Directional Flow
 
 Show the direction of clonal sharing with arrows:
 
 ``` r
+
 vizCirclize(scRep_example,
             group.by = "seurat_clusters",
             clone.call = "aa",
             directional = TRUE)
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-80-1.png)
+![](vignette_files/figure-html/unnamed-chunk-81-1.png)
 
 #### Different Similarity Methods
 
 Use different methods for calculating link values:
 
 ``` r
+
 # Jaccard similarity
 circles.jaccard <- getCirclize(scRep_example,
                                group.by = "seurat_clusters",
@@ -2681,6 +2842,7 @@ vignette, we can also look at setting `proportion = TRUE` to get a
 scaled output.
 
 ``` r
+
 subset <- subset(scRep_example, Type == "L")
 
 circles <- getCirclize(subset, group.by = "ident", proportion = TRUE)
@@ -2696,7 +2858,7 @@ chordDiagram(circles,
              link.arr.type = "big.arrow")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-82-1.png)
+![](vignette_files/figure-html/unnamed-chunk-83-1.png)
 
 [`getCirclize()`](https://www.borch.dev/uploads/scRepertoire/reference/getCirclize.md)
 and
@@ -2761,13 +2923,14 @@ includes “P” (peripheral blood) and “L” (lung) classifiers. The analysis
 is grouped by the “Patient” column.
 
 ``` r
+
 # Calculate and plot all three STARTRAC indices
 StartracDiversity(scRep_example, 
                   type = "Type", 
                   group.by = "Patient")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-83-1.png)
+![](vignette_files/figure-html/unnamed-chunk-84-1.png)
 
 #### Calculating a Single Index
 
@@ -2776,6 +2939,7 @@ specify it using the `index` parameter. For example, to only calculate
 and plot clonal expansion:
 
 ``` r
+
 # Calculate and plot only the clonal expansion index
 StartracDiversity(scRep_example, 
                   type = "Type", 
@@ -2783,7 +2947,7 @@ StartracDiversity(scRep_example,
                   index = "expa")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-84-1.png)
+![](vignette_files/figure-html/unnamed-chunk-85-1.png)
 
 #### Pairwise Migration Analysis
 
@@ -2795,15 +2959,67 @@ the migration between two tissues (e.g., Lung vs. Periphery), set
 comparison with `pairwise = "Type"`.
 
 ``` r
+
 # # Calculate pairwise migration between tissues
-StartracDiversity(scRep_example, 
-                  type = "Type", 
+StartracDiversity(scRep_example,
+                  type = "Type",
                   group.by = "Patient",
                   index = "migr",
                   pairwise = "Type")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-85-1.png)
+![](vignette_files/figure-html/unnamed-chunk-86-1.png)
+
+#### Pairwise Transition Analysis
+
+Setting `index = "tran"` and `pairwise = "cluster"` does the same thing
+across clusters. The function walks every unordered pair of clusters,
+subsets the cells to that pair, and recomputes the transition index
+inside that two-cluster subspace.
+
+``` r
+
+StartracDiversity(scRep_example,
+                  type = "Type",
+                  group.by = "Patient",
+                  index = "tran",
+                  pairwise = "cluster",
+                  export.table = TRUE)[1:6, ]
+```
+
+    ##   group cluster partner comparison variable value
+    ## 1   P17       1       2     1 vs 2     tran     0
+    ## 2   P17       2       1     1 vs 2     tran     0
+    ## 3   P17       1       3     1 vs 3     tran     0
+    ## 4   P17       3       1     1 vs 3     tran     0
+    ## 5   P17       1       4     1 vs 4     tran     0
+    ## 6   P17       4       1     1 vs 4     tran     0
+
+Reading the table:
+
+- `group` - the `group.by` level the row was calculated in.
+- `cluster` - the cluster the score is anchored to, meaning the one
+  supplying the cell weights.
+- `partner` - the other cluster in the pair.
+- `comparison` - the pair itself. Labels are always sorted, so the same
+  pair reads the same way in every group.
+- `value` - the cell-weighted mean clonal entropy over the pair. With
+  only two categories it runs from 0 to 1. A `0` means the clones making
+  up the anchor cluster are exclusive to it. A `1` means every clone in
+  the anchor is split evenly with the partner.
+
+Two rows exist for each pair because each cluster takes a turn as the
+anchor. They usually differ, and that asymmetry comes from the weighting
+rather than from any direction of travel. A pair labeled `1 vs 3` is not
+a claim that cells moved from cluster 1 to cluster 3.
+
+This matters if you are grouping by time point. STARTRAC describes
+clonal sharing as it stands, so it cannot order that sharing in time on
+its own. To ask whether a clone moved from a cluster at t1 into a
+different cluster at t2, track clone identity across the time points
+directly, for example with
+[`alluvialClones()`](https://www.borch.dev/uploads/scRepertoire/reference/alluvialClones.md)
+or by tabulating each clone’s cluster membership per time point.
 
 ### clonalBias
 
@@ -2834,6 +3050,7 @@ by “Patient” and grouping by “seurat_clusters”, with a minimum expansion
 of 5 and 10 bootstraps:
 
 ``` r
+
 clonalBias(scRep_example, 
            cloneCall = "aa", 
            split.by = "Patient", 
@@ -2842,7 +3059,7 @@ clonalBias(scRep_example,
            min.expand =5)
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-86-1.png)
+![](vignette_files/figure-html/unnamed-chunk-88-1.png)
 
 ------------------------------------------------------------------------
 
@@ -2923,6 +3140,7 @@ To run clustering on the first two samples for the TRA chain, using
 amino acid sequences with a normalized similarity threshold of 0.85:
 
 ``` r
+
 # Run clustering on the first two samples for the TRA chain
 sub_combined <- clonalCluster(combined.TCR[c(1,2)], 
                               chain = "TRA", 
@@ -2952,6 +3170,7 @@ First, add patient and type information to the `scRep_example` Seurat
 object:
 
 ``` r
+
 #Adding patient information
 scRep_example$Patient <- substr(scRep_example$orig.ident, 1,3)
 
@@ -2963,6 +3182,7 @@ Now, run clustering on the `scRep_example` Seurat object, grouping
 calculations by “Patient”:
 
 ``` r
+
 # Run clustering, but group calculations by "Patient"
 scRep_example <- clonalCluster(scRep_example, 
                                chain = "TRA", 
@@ -2991,6 +3211,7 @@ can export the underlying network structure for advanced analysis. Set
 of barcodes by the indicated clustering scheme.
 
 ``` r
+
 set.seed(42)
 #Clustering Patient 19 samples
 igraph.object <- clonalCluster(combined.TCR[c(5,6)],
@@ -3028,7 +3249,7 @@ legend("topleft",
        bty = "n")
 ```
 
-![](vignette_files/figure-html/unnamed-chunk-90-1.png)
+![](vignette_files/figure-html/unnamed-chunk-92-1.png)
 
 #### Returning a Sparse Adjacency Matrix
 
@@ -3038,6 +3259,7 @@ between all barcodes in the input data, with the edit distance that meet
 the threshold in places of connection.
 
 ``` r
+
 # Generate the sparse matrix
 adj.matrix <- clonalCluster(combined.TCR[c(1,2)],
                             chain = "TRB",
@@ -3050,6 +3272,7 @@ dim(adj.matrix)
     ## [1] 5698 5698
 
 ``` r
+
 print(adj.matrix[1:10, 1:10])
 ```
 
@@ -3074,6 +3297,7 @@ by setting `chain = "both"`. This will create a single cluster column
 named `Multi.Cluster`.
 
 ``` r
+
 # Cluster using both TRB and TRA chains simultaneously
 clustered_both <- clonalCluster(combined.TCR[c(1,2)], 
                                 chain = "both")
@@ -3086,9 +3310,9 @@ head(clustered_both[[1]][, c("barcode", "TCR1", "TCR2", "Multi.Cluster")])
     ## 1 P17B_AGCGGTCCAAAGGAAG-1 <NA> TRBV10-2.None.TRBJ2-1.TRBC2          <NA>
     ## 2 P17B_GGCTCGAGTCGCGGTT-1 <NA> TRBV10-3.None.TRBJ2-1.TRBC2   cluster.394
     ## 3 P17B_CGCGTTTTCGGCTACG-1 <NA> TRBV11-3.None.TRBJ1-2.TRBC1          <NA>
-    ## 4 P17B_CACCAGGGTTCCTCCA-1 <NA> TRBV11-3.None.TRBJ2-3.TRBC2    cluster.23
-    ## 5 P17B_TCTATTGCAGGTGCCT-1 <NA> TRBV11-3.None.TRBJ2-3.TRBC2    cluster.23
-    ## 6 P17B_GCTGGGTGTACGAAAT-1 <NA> TRBV12-4.None.TRBJ1-2.TRBC1   cluster.262
+    ## 4 P17B_CACCAGGGTTCCTCCA-1 <NA> TRBV11-3.None.TRBJ2-3.TRBC2    cluster.15
+    ## 5 P17B_TCTATTGCAGGTGCCT-1 <NA> TRBV11-3.None.TRBJ2-3.TRBC2    cluster.15
+    ## 6 P17B_GCTGGGTGTACGAAAT-1 <NA> TRBV12-4.None.TRBJ1-2.TRBC1   cluster.126
 
 #### Using Different Clustering Algorithms
 
@@ -3097,6 +3321,7 @@ other algorithms from the igraph package, such as `walktrap` or
 `louvain`, to potentially uncover different community structures.
 
 ``` r
+
 # Cluster using the walktrap algorithm
 graph_walktrap <- clonalCluster(combined.TCR[c(1,2)],
                                 cluster.method = "walktrap",
@@ -3132,93 +3357,84 @@ repository](https://github.com/BorchLab/scRepertoire).
 #### Session Info
 
 ``` r
+
 sessionInfo()
 ```
 
-    ## R version 4.5.1 (2025-06-13)
-    ## Platform: aarch64-apple-darwin20
-    ## Running under: macOS Sonoma 14.6
+    ## R version 4.6.2 (2026-10-29)
+    ## Platform: x86_64-pc-linux-gnu
+    ## Running under: Ubuntu 26.04.1 LTS
     ## 
     ## Matrix products: default
-    ## BLAS:   /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRblas.0.dylib 
-    ## LAPACK: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+    ## BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+    ## LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
     ## 
     ## locale:
-    ## [1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+    ##  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
+    ##  [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+    ##  [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
+    ## [10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
     ## 
-    ## time zone: America/Chicago
-    ## tzcode source: internal
+    ## time zone: UTC
+    ## tzcode source: system (glibc)
     ## 
     ## attached base packages:
     ## [1] stats4    stats     graphics  grDevices utils     datasets  methods  
     ## [8] base     
     ## 
     ## other attached packages:
-    ##  [1] scales_1.4.0                circlize_0.4.16            
-    ##  [3] ggraph_2.2.2                scRepertoire_2.7.2         
-    ##  [5] igraph_2.2.1                Seurat_5.3.1.1000          
-    ##  [7] SeuratObject_5.2.0          sp_2.2-0                   
-    ##  [9] scater_1.36.0               ggplot2_4.0.1              
-    ## [11] scuttle_1.18.0              SingleCellExperiment_1.30.1
-    ## [13] SummarizedExperiment_1.38.1 Biobase_2.68.0             
-    ## [15] GenomicRanges_1.60.0        GenomeInfoDb_1.44.3        
-    ## [17] IRanges_2.42.0              S4Vectors_0.48.0           
-    ## [19] BiocGenerics_0.54.1         generics_0.1.4             
-    ## [21] MatrixGenerics_1.20.0       matrixStats_1.5.0          
-    ## [23] BiocStyle_2.36.0           
+    ##  [1] scales_1.4.0                circlize_0.4.18            
+    ##  [3] ggraph_2.2.2                scRepertoire_2.11.1        
+    ##  [5] igraph_2.3.4                Seurat_6.0.1               
+    ##  [7] SeuratObject_5.4.0          sp_2.2-4                   
+    ##  [9] scater_1.40.2               ggplot2_4.0.5              
+    ## [11] scuttle_1.22.0              SingleCellExperiment_1.34.0
+    ## [13] SummarizedExperiment_1.42.0 Biobase_2.72.0             
+    ## [15] GenomicRanges_1.64.0        Seqinfo_1.2.0              
+    ## [17] IRanges_2.46.0              S4Vectors_0.50.3           
+    ## [19] BiocGenerics_0.58.1         generics_0.1.4             
+    ## [21] MatrixGenerics_1.24.0       matrixStats_1.5.0          
+    ## [23] BiocStyle_2.40.0           
     ## 
     ## loaded via a namespace (and not attached):
-    ##   [1] RcppAnnoy_0.0.22        splines_4.5.1           later_1.4.4            
-    ##   [4] tibble_3.3.0            polyclip_1.10-7         fastDummies_1.7.5      
-    ##   [7] lifecycle_1.0.4         processx_3.8.6          globals_0.18.0         
-    ##  [10] lattice_0.22-7          MASS_7.3-65             magrittr_2.0.4         
-    ##  [13] plotly_4.11.0           sass_0.4.10             rmarkdown_2.30         
-    ##  [16] jquerylib_0.1.4         yaml_2.3.11             httpuv_1.6.16          
-    ##  [19] otel_0.2.0              sctransform_0.4.2       spam_2.11-1            
-    ##  [22] spatstat.sparse_3.1-0   reticulate_1.44.1       chromote_0.5.1         
-    ##  [25] cowplot_1.2.0           pbapply_1.7-4           RColorBrewer_1.1-3     
-    ##  [28] abind_1.4-8             rvest_1.0.5             Rtsne_0.17             
-    ##  [31] purrr_1.2.0             hash_2.2.6.3            tweenr_2.0.3           
-    ##  [34] evmix_2.12              GenomeInfoDbData_1.2.14 ggrepel_0.9.6          
-    ##  [37] irlba_2.3.5.1           listenv_0.10.0          spatstat.utils_3.2-0   
-    ##  [40] iNEXT_3.0.2             MatrixModels_0.5-4      goftest_1.2-3          
-    ##  [43] RSpectra_0.16-2         spatstat.random_3.4-3   fitdistrplus_1.2-4     
-    ##  [46] parallelly_1.45.1       pkgdown_2.2.0           codetools_0.2-20       
-    ##  [49] DelayedArray_0.34.1     xml2_1.5.1              ggforce_0.5.0          
-    ##  [52] shape_1.4.6.1           tidyselect_1.2.1        UCSC.utils_1.4.0       
-    ##  [55] farver_2.1.2            ScaledMatrix_1.16.0     viridis_0.6.5          
-    ##  [58] spatstat.explore_3.6-0  jsonlite_2.0.0          BiocNeighbors_2.2.0    
-    ##  [61] tidygraph_1.3.1         progressr_0.18.0        ggalluvial_0.12.5      
-    ##  [64] ggridges_0.5.7          survival_3.8-3          systemfonts_1.3.1      
-    ##  [67] tools_4.5.1             ragg_1.5.0              ica_1.0-3              
-    ##  [70] Rcpp_1.1.0              glue_1.8.0              gridExtra_2.3          
-    ##  [73] SparseArray_1.8.1       xfun_0.54               websocket_1.4.4        
-    ##  [76] dplyr_1.1.4             withr_3.0.2             BiocManager_1.30.27    
-    ##  [79] fastmap_1.2.0           SparseM_1.84-2          digest_0.6.39          
-    ##  [82] rsvd_1.0.5              R6_2.6.1                mime_0.13              
-    ##  [85] colorspace_2.1-2        textshaping_1.0.4       scattermore_1.2        
-    ##  [88] tensor_1.5.1            spatstat.data_3.1-9     utf8_1.2.6             
-    ##  [91] tidyr_1.3.1             data.table_1.17.8       graphlayouts_1.2.2     
-    ##  [94] httr_1.4.7              htmlwidgets_1.6.4       S4Arrays_1.8.1         
-    ##  [97] uwot_0.2.4              pkgconfig_2.0.3         gtable_0.3.6           
-    ## [100] lmtest_0.9-40           S7_0.2.1                XVector_0.48.0         
-    ## [103] htmltools_0.5.9         dotCall64_1.2           bookdown_0.46          
-    ## [106] png_0.1-8               spatstat.univar_3.1-5   ggdendro_0.2.0         
-    ## [109] knitr_1.50              rstudioapi_0.17.1       rjson_0.2.23           
-    ## [112] reshape2_1.4.5          nlme_3.1-168            GlobalOptions_0.1.3    
-    ## [115] cachem_1.1.0            zoo_1.8-14              stringr_1.6.0          
-    ## [118] KernSmooth_2.23-26      parallel_4.5.1          miniUI_0.1.2           
-    ## [121] vipor_0.4.7             desc_1.4.3              pillar_1.11.1          
-    ## [124] grid_4.5.1              vctrs_0.6.5             RANN_2.6.2             
-    ## [127] promises_1.5.0          BiocSingular_1.24.0     beachmat_2.24.0        
-    ## [130] xtable_1.8-4            cluster_2.1.8.1         beeswarm_0.4.0         
-    ## [133] evaluate_1.0.5          isoband_0.2.7           cli_3.6.5              
-    ## [136] compiler_4.5.1          rlang_1.1.6             crayon_1.5.3           
-    ## [139] future.apply_1.20.0     labeling_0.4.3          ps_1.9.1               
-    ## [142] immApex_1.4.4           plyr_1.8.9              fs_1.6.6               
-    ## [145] ggbeeswarm_0.7.3        stringi_1.8.7           viridisLite_0.4.2      
-    ## [148] deldir_2.0-4            BiocParallel_1.42.2     gsl_2.1-9              
-    ## [151] lazyeval_0.2.2          spatstat.geom_3.6-1     quantreg_6.1           
-    ## [154] Matrix_1.7-4            RcppHNSW_0.6.0          patchwork_1.3.2        
-    ## [157] future_1.68.0           shiny_1.12.0            ROCR_1.0-11            
-    ## [160] memoise_2.0.1           bslib_0.9.0
+    ##   [1] RColorBrewer_1.1-3  shape_1.4.6.1       ggdendro_0.2.0     
+    ##   [4] jsonlite_2.0.0      magrittr_2.0.5      ggbeeswarm_0.7.3   
+    ##   [7] iNEXT_3.0.2         farver_2.1.2        rmarkdown_2.32     
+    ##  [10] GlobalOptions_0.1.4 fs_2.1.0            ragg_1.5.2         
+    ##  [13] vctrs_0.7.3         memoise_2.0.1       htmltools_0.5.9    
+    ##  [16] S4Arrays_1.12.1     BiocNeighbors_2.6.0 SparseArray_1.12.3 
+    ##  [19] sass_0.5.0          sctransform_0.4.3   parallelly_1.50.0  
+    ##  [22] KernSmooth_2.23-27  bslib_0.12.0        htmlwidgets_1.6.4  
+    ##  [25] desc_1.4.3          ica_1.0-3           plyr_1.8.9         
+    ##  [28] cachem_1.1.0        lifecycle_1.0.5     pkgconfig_2.0.3    
+    ##  [31] rsvd_2.0.0          Matrix_1.7-6        R6_2.6.1           
+    ##  [34] fastmap_1.2.0       future_1.83.0       digest_0.6.39      
+    ##  [37] colorspace_2.1-4    immApex_1.7.2       patchwork_1.3.2    
+    ##  [40] RSpectra_0.16-2     irlba_2.4.1         textshaping_1.1.0  
+    ##  [43] beachmat_2.28.0     labeling_0.4.3      progressr_1.1.0    
+    ##  [46] httr_1.4.9          polyclip_1.10-7     abind_1.4-8        
+    ##  [49] compiler_4.6.2      withr_3.0.3         S7_1.0.1           
+    ##  [52] BiocParallel_1.46.0 viridis_0.6.5       fastDummies_1.7.6  
+    ##  [55] ggforce_0.6.0       quantreg_6.1        MASS_7.3-66        
+    ##  [58] DelayedArray_0.38.2 rjson_0.2.23        tools_4.6.2        
+    ##  [61] vipor_0.4.7         otel_0.3.0          beeswarm_0.4.0     
+    ##  [64] future.apply_1.21.0 glue_1.8.1          grid_4.6.2         
+    ##  [67] Rtsne_0.17          cluster_2.1.8.3     reshape2_1.4.5     
+    ##  [70] isoband_0.3.0       gtable_0.3.6        tidyr_1.3.2        
+    ##  [73] utf8_1.2.6          BiocSingular_1.28.1 tidygraph_1.3.1    
+    ##  [76] ScaledMatrix_1.20.0 XVector_0.52.0      RcppAnnoy_0.0.23   
+    ##  [79] ggrepel_0.9.8       RANN_2.6.3          pillar_1.11.1      
+    ##  [82] stringr_1.6.0       spam_2.11-4         RcppHNSW_0.7.0     
+    ##  [85] splines_4.6.2       dplyr_1.2.1         tweenr_2.0.3       
+    ##  [88] lattice_0.23-1      survival_3.8-12     SparseM_1.84-2     
+    ##  [91] tidyselect_1.2.1    pbapply_1.7-5       knitr_1.52         
+    ##  [94] gridExtra_2.3.1     bookdown_0.48       scattermore_1.2    
+    ##  [97] xfun_0.63           graphlayouts_1.3.0  pls_2.9-0          
+    ## [100] stringi_1.8.9       yaml_2.3.12         evaluate_1.0.5     
+    ## [103] codetools_0.2-20    tibble_3.3.1        BiocManager_1.30.27
+    ## [106] cli_3.6.6           uwot_0.2.5          systemfonts_1.3.5  
+    ## [109] jquerylib_0.1.4     Rcpp_1.1.2          globals_0.20.0     
+    ## [112] png_0.1-9           parallel_4.6.2      MatrixModels_0.5-4 
+    ## [115] pkgdown_2.2.1       dotCall64_1.2       ggalluvial_0.12.6  
+    ## [118] listenv_1.1.0       viridisLite_0.4.3   ggridges_0.5.7     
+    ## [121] purrr_1.2.2         rlang_1.3.0         cowplot_1.2.0

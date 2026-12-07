@@ -24,7 +24,7 @@ combineBCR(
   input.data,
   samples = NULL,
   ID = NULL,
-  chain = "both",
+  chain = "IGH",
   sequence = "nt",
   dist.type = NULL,
   dist.mat = NULL,
@@ -41,6 +41,7 @@ combineBCR(
   remove.multi = NULL,
   filter.multi = NULL,
   filter.nonproductive = NULL,
+  retain.sequences = FALSE,
   removeNA = NULL,
   removeMulti = NULL,
   filterMulti = NULL,
@@ -73,19 +74,23 @@ combineBCR(
   The chain to use for clustering when `call.related.clones = TRUE`.
   Passed to
   [`clonalCluster()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalCluster.md).
-  Default is `"both"`.
+  Default is `"IGH"`.
 
 - sequence:
 
   The sequence type (`"nt"` or `"aa"`) to use for clustering. Passed to
-  [`clonalCluster()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalCluster.md).
-  Default is `"nt"`.
+  [`clonalCluster()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalCluster.md),
+  which reads `CTnt` or `CTaa` accordingly. Default is `"nt"`.
 
 - dist.type:
 
   The distance metric to use. Options: `"levenshtein"` (default),
   `"hamming"`, `"damerau"`, `"nw"` (Needleman-Wunsch), or `"sw"`
-  (Smith-Waterman).
+  (Smith-Waterman). `"hamming"` only compares sequences of equal length;
+  unequal-length pairs are given the maximum distance and never cluster,
+  which emits a notice. See
+  [`clonalCluster()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalCluster.md)
+  for details.
 
 - dist.mat:
 
@@ -157,6 +162,18 @@ combineBCR(
 - filter.nonproductive:
 
   Logical. If `TRUE`, removes non-productive contigs from the analysis.
+
+- retain.sequences:
+
+  Optionally retain full-length sequences as additional per-chain
+  columns without altering `CTaa`/`CTnt`/`CTgene`/`CTstrict`. `FALSE`
+  (default) keeps the legacy output. `TRUE` retains the standardized
+  `sequence` and `sequence_aa` columns (when present from
+  [`loadContigs()`](https://www.borch.dev/uploads/scRepertoire/reference/loadContigs.md))
+  as `sequence_nt1`/`sequence_nt2` and `sequence_aa1`/`sequence_aa2`. A
+  character vector retains specific columns, e.g.
+  `c("sequence_alignment", "germline_alignment")` for downstream dowser
+  use.
 
 - removeNA:
 

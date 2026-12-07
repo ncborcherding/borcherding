@@ -24,6 +24,7 @@ To visualize clonal homeostasis using gene clone calls with default
 `cloneSize` bins:
 
 ``` r
+
 clonalHomeostasis(combined.TCR, 
                   cloneCall = "gene")
 ```
@@ -34,6 +35,7 @@ We can reassign the proportional cut points for `cloneSize`, which can
 drastically alter the visualization and analysis
 
 ``` r
+
 clonalHomeostasis(combined.TCR, 
                   cloneCall = "gene",
                   cloneSize = c(Rare = 0.001, Small = 0.01, Medium = 0.1, 
@@ -47,6 +49,7 @@ proportion of clones between groups, such as by tissue type. First,
 ensure the “Type” variable is added to `combined.TCR`:
 
 ``` r
+
 combined.TCR <- addVariable(combined.TCR, 
                             variable.name = "Type", 
                             variables = rep(c("B", "L"), 4))
@@ -55,6 +58,7 @@ combined.TCR <- addVariable(combined.TCR,
 Now, visualize clonal homeostasis grouped by “Type”:
 
 ``` r
+
 clonalHomeostasis(combined.TCR, 
                   group.by = "Type",
                   cloneCall = "gene")
@@ -98,6 +102,7 @@ To visualize the clonal proportion using `gene` clone calls with default
 `clonalSplit` bins:
 
 ``` r
+
 clonalProportion(combined.TCR, 
                  cloneCall = "gene") 
 ```
@@ -108,6 +113,7 @@ To visualize clonal proportion using `nt` (nucleotide) clone calls with
 custom `clonalSplit` bins:
 
 ``` r
+
 clonalProportion(combined.TCR, 
                  cloneCall = "nt",
                  clonalSplit = c(1, 5, 10, 100, 1000, 10000)) 

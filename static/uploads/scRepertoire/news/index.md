@@ -1,5 +1,276 @@
 # Changelog
 
+## scRepertoire VERSION 2.11.1
+
+### UNDERLYING CHANGES
+
+- Adopted the Bioconductor version lineage. Bioconductor 3.24 was
+  released on 2026-11-25, and its release tooling bumped
+  `git.bioconductor.org` to 2.11.0 on `devel` and 2.10.0 on
+  `RELEASE_3_24`. Those commits had never been merged back to GitHub, so
+  the GitHub `devel` branch was still numbered 2.9.5 and two devel
+  cycles behind. GitHub and Bioconductor now agree.
+- Added the GitHub repository to `URL`, which previously listed only the
+  documentation site and so left the Bioconductor landing page without a
+  source link.
+
+### DOCUMENTATION
+
+- Added pkgdown articles for `immSterna`, `immNephila` and `vdjHopper`,
+  and expanded the `immReferent` article.
+- The pkgdown site is now built and deployed automatically on every push
+  to `devel`, to <https://www.borch.dev/uploads/scRepertoire/>.
+- Added `vdjHopper` to the site build’s package list. It was listed as
+  an article but never installed for the build, so that article would
+  have published with every code chunk silently skipped.
+
+## scRepertoire VERSION 2.9.5
+
+### BUG FIXES
+
+- [`clonalSizeDistribution()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalSizeDistribution.md)
+  no longer aborts on a sample whose clones are nearly all the same
+  size. The discrete GPD likelihood raised an error when the optimizer
+  drove the scale out of range, which discarded that threshold entirely;
+  once every threshold in `threshold` had failed,
+  [`which.min()`](https://rdrr.io/r/base/which.min.html) returned
+  `integer(0)` and the next line reported
+  `attempt to select less than one element in get1index`. The likelihood
+  now returns an infinite penalty the optimizer can step away from, so
+  these samples fit normally. Affected
+  [`combineTCR()`](https://www.borch.dev/uploads/scRepertoire/reference/combineTCR.md)
+  output on the bundled `contig_list` at four and five samples.
+- The fallback that re-initializes the GPD after a failed fit ran inside
+  an error handler, so anything it raised escaped the surrounding
+  [`tryCatch()`](https://rdrr.io/r/base/conditions.html) rather than
+  marking that threshold unfittable. A threshold with a single clone
+  above it leaves [`var()`](https://rdrr.io/r/stats/cor.html) undefined
+  and tripped this, which is why `threshold = 1:5` failed across the
+  full eight-sample example.
+- If no threshold in `threshold` can be fit,
+  [`clonalSizeDistribution()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalSizeDistribution.md)
+  now says so and names the sample instead of surfacing a subscript
+  error.
+
+### UNDERLYING CHANGES
+
+- Internal function conversion for
+  [`clonalSizeDistribution()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalSizeDistribution.md) -
+  removed evmix from dependencies ahead of its CRAN deprecation. The
+  generalized Pareto density, distribution, quantile and random
+  generation functions, along with the threshold fit used to initialize
+  the spliced gamma-GPD model, are now internal. The replacements
+  reproduce the previous parameter estimates and distance matrices
+  exactly.
+
+## scRepertoire VERSION 2.9.4
+
+### BUG FIXES
+
+- `clonalCluster(chain = "both")` now resolves the two chains from the
+  data (`Heavy`/`Light` for BCR, `TRA`/`TRB` for TCR) instead of always
+  asking for `TRA`/`TRB`. The chain name drives how the V(D)J block is
+  parsed, so BCR data was read with the wrong layout: the heavy slot
+  took the D gene as its J call and the light slot took the C gene. With
+  `use.J = TRUE` (the
+  [`combineBCR()`](https://www.borch.dev/uploads/scRepertoire/reference/combineBCR.md)
+  default) the J filter was therefore matching on the wrong gene.
+  Affects `combineBCR(chain = "both")` as well.
+- `clonalCluster(group.by = ...)` writes cluster IDs into the `.Cluster`
+  column. The column was renamed by position, and the grouping variable
+  occupies that position once `group.by` is set, so the output held
+  group labels and the real IDs were left in a trailing `cluster`
+  column.
+- [`combineBCR()`](https://www.borch.dev/uploads/scRepertoire/reference/combineBCR.md)
+  reads the cluster column from
+  [`clonalCluster()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalCluster.md)
+  by name. It previously took the last column, which picked up an
+  unrelated column in the case where no sequence pair passes the
+  threshold and
+  [`clonalCluster()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalCluster.md)
+  returns the input untouched.
+- Deprecated argument warnings now actually reach the caller.
+  `lifecycle` decides whether to signal from `user_env`, whose default
+  sits two frames above the signaller; because the deprecation is raised
+  from an internal helper rather than from the exported function itself,
+  that default landed inside the package namespace and every deprecation
+  was classified as indirect. `deprecate_soft()` is silent for indirect
+  callers, so renamed arguments such as `clonalBin(cloneCall =)` or
+  `combineBCR(removeNA =)` were accepted with no notice at all. The
+  existing tests passed because `TESTTHAT_PKG` also counts as direct,
+  which masked this everywhere except real use.
+
+### UNDERLYING CHANGES
+
+- [`clonalCluster()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalCluster.md)
+  collapses repeated notices from the distance engine to one per
+  distinct message. `dist.type = "hamming"` emits an equal-length notice
+  on every call, which meant one copy per chain per `group.by` level.
+- Documented that `dist.type = "hamming"` only compares sequences of
+  equal length, that unequal-length pairs are assigned the maximum
+  distance and never cluster, and that `sequence = "nt"` reads `CTnt`.
+  The internal CDR3 column is named `cdr3_aa` regardless of alphabet,
+  which read as though clustering were always on amino acids (resolves
+  [\#587](https://github.com/BorchLab/scRepertoire/issues/587)).
+- The test suite forces `lifecycle_verbosity = "warning"`, so a
+  deprecation assertion no longer depends on which test file reached
+  that argument first.
+
+## scRepertoire VERSION 2.9.3
+
+### BUG FIXES
+
+- `StartracDiversity(pairwise = ...)` labels each pair consistently
+  across groups (resolves
+  [\#585](https://github.com/BorchLab/scRepertoire/issues/585)). Pairs
+  were built from [`unique()`](https://rdrr.io/r/base/unique.html),
+  which returns categories in order of first appearance, so the same
+  unordered pair was written `"1 vs 3"` in one `group.by` level and
+  `"3 vs 1"` in the next. Categories are now sorted alphanumerically
+  before pairing, and the label carries no direction.
+- The `group` column of the
+  [`StartracDiversity()`](https://www.borch.dev/uploads/scRepertoire/reference/StartracDiversity.md)
+  export table now holds the `group.by` level rather than the list
+  position (`"1"`, `"2"`, …). This affects both the standard and
+  pairwise output.
+- [`StartracDiversity()`](https://www.borch.dev/uploads/scRepertoire/reference/StartracDiversity.md)
+  reports `expa` as `NA` for a group with clusters but no recovered
+  clonotypes. `1 - (0 / -Inf)` was evaluating to `1`, which read as a
+  fully expanded cluster. `migr` and `tran` were already `NA` in this
+  case.
+
+### UNDERLYING CHANGES
+
+- `StartracDiversity(index = "tran", pairwise = "cluster")` gains a
+  `partner` column naming the other member of the pair, so the anchor
+  and its comparator can be read without parsing the label. The
+  accompanying plot now facets by anchor cluster with one box per
+  partner. Previously it faceted on the first token of the pair label,
+  which mixed several pairs into a single box. The pairwise export table
+  is also column-ordered `group`, `cluster`, `partner`, `comparison`,
+  `variable`, `value`.
+- The documentation for
+  [`StartracDiversity()`](https://www.borch.dev/uploads/scRepertoire/reference/StartracDiversity.md)
+  and the STARTRAC vignette section now spell out what each column of
+  the pairwise table means and note that pairs are unordered, so the
+  index cannot be read as a directional or time-ordered transition.
+
+## scRepertoire VERSION 2.9.2
+
+### BUG FIXES
+
+- [`getCirclize()`](https://www.borch.dev/uploads/scRepertoire/reference/getCirclize.md)
+  self-links (the diagonal, `include.self = TRUE`) no longer always
+  return 0. The private-clone subtraction counted zero-count
+  clone-by-group rows from the underlying cross-tabulation as shared,
+  cancelling the full count. It now restricts to clones actually
+  observed (`n > 0`) in other groups, so the diagonal correctly reports
+  each group’s private clones. The same `n > 0` guard was applied to the
+  `n.shared` statistic in the `include.metadata = TRUE` output.
+- [`clonalHomeostasis()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalHomeostasis.md)
+  now orders the clonal groups by their proportion bins
+  (`Hyperexpanded -> Large -> Medium -> Small -> Rare`) instead of
+  alphabetically. The fill categories were being sorted as a character
+  vector, which placed `Rare` before `Small`.
+
+## scRepertoire VERSION 2.9.1
+
+### NEW FEATURES
+
+- Full-length sequence retention (resolves
+  [\#535](https://github.com/BorchLab/scRepertoire/issues/535)).
+  [`loadContigs()`](https://www.borch.dev/uploads/scRepertoire/reference/loadContigs.md)
+  now keeps a standardized `sequence`/`sequence_aa` column for every
+  format (reconstructed from framework/CDR regions for 10x and MiXCR,
+  copied natively for AIRR-family inputs, `NA` where unavailable), plus
+  `sequence_alignment`/`germline_alignment` when present. This is
+  additive and does not change existing columns.
+- [`combineTCR()`](https://www.borch.dev/uploads/scRepertoire/reference/combineTCR.md)
+  and
+  [`combineBCR()`](https://www.borch.dev/uploads/scRepertoire/reference/combineBCR.md)
+  gain `retain.sequences` (default `FALSE`). When set, full-length
+  sequences are carried into the combined object as per-chain columns
+  (`sequence_nt1`/`sequence_nt2`, `sequence_aa1`/`sequence_aa2`, and
+  optionally `sequence_alignment*`/`germline*`) without altering
+  `CTaa`/`CTnt`/`CTgene`/`CTstrict`. The retained columns flow through
+  [`combineExpression()`](https://www.borch.dev/uploads/scRepertoire/reference/combineExpression.md)
+  into single-cell metadata.
+- `exportClones(format = "airr")` now populates `sequence`/`sequence_aa`
+  (and alignment/germline) fields when those sequences were retained.
+- New
+  [`exportDowser()`](https://www.borch.dev/uploads/scRepertoire/reference/exportDowser.md)
+  function (and `exportClones(format = "dowser")`) reshapes BCR/TCR data
+  into an AIRR data frame ready for
+  [`dowser::formatClones()`](https://rdrr.io/pkg/dowser/man/formatClones.html),
+  enabling B cell lineage / phylogenetic analysis in the Immcantation
+  framework (resolves
+  [\#578](https://github.com/BorchLab/scRepertoire/issues/578)).
+  [`exportDowser()`](https://www.borch.dev/uploads/scRepertoire/reference/exportDowser.md)
+  errors with guidance when the required IMGT-gapped alignments are
+  absent.
+
+### UNDERLYING CHANGES
+
+- [`clonalCluster()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalCluster.md)
+  now passes the tight similarity threshold to
+  [`immApex::buildNetwork()`](https://rdrr.io/pkg/immApex/man/buildNetwork.html)
+  instead of the loose value that was refiltered afterward. The engine
+  prunes early rather than returning a large edge list that is mostly
+  discarded. Raw thresholds are unchanged, and cluster assignments match
+  the previous behavior.
+- [`clonalCluster()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalCluster.md)
+  selects the edge expansion from `cluster.method`. Connected-components
+  clustering uses the memory-efficient star expansion, which is exact
+  for components. Community-detection methods use the full clique
+  expansion for exact edge multiplicity.
+
+### BUG FIXES
+
+- `combineBCR(retain.sequences = ...)` now resolves the retained columns
+  against the intersection of columns shared by all samples, rather than
+  the first sample only. This prevents an `"undefined columns selected"`
+  error (or silent dropping of a column) when samples carry
+  heterogeneous fields, matching
+  [`combineTCR()`](https://www.borch.dev/uploads/scRepertoire/reference/combineTCR.md).
+- Retained per-chain sequences from multi-contig chains no longer carry
+  literal `"NA"` placeholder tokens (e.g. `"seq1;NA"`) when a contig
+  lacks a full-length sequence; such tokens are dropped from the join
+  and an all-placeholder value becomes a real `NA`.
+
+### DEPENDENCIES
+
+- Added `dowser` to `Suggests` for the new lineage export path.
+- [`clonalCluster()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalCluster.md)
+  requires `immApex (>= 1.7.1)` for the new `expand` argument and the
+  faster network engine.
+
+### DOCUMENTATION
+
+- Documented full-length sequence retention and the `dowser` export path
+  in the main vignette and the “Combining Contigs into Clones” article.
+- Added a “Exporting scRepertoire Clones to dowser” section to the
+  Immcantation article covering the `retain.sequences` to
+  [`exportDowser()`](https://www.borch.dev/uploads/scRepertoire/reference/exportDowser.md)
+  to
+  [`dowser::formatClones()`](https://rdrr.io/pkg/dowser/man/formatClones.html)
+  workflow.
+
+## scRepertoire VERSION 2.7.3
+
+### BUG FIXES
+
+- Fixed
+  [`combineBCR()`](https://www.borch.dev/uploads/scRepertoire/reference/combineBCR.md)
+  assigning the same `group.by` value to all cells instead of
+  per-barcode values.
+- Fixed
+  [`clonalCluster()`](https://www.borch.dev/uploads/scRepertoire/reference/clonalCluster.md)
+  failing when `group.by` produces a single group by correcting the
+  condition for adding the group column to the edge list.
+- Fixed test for CTstrict clustering pattern to match the new default
+  `chain = "IGH"` behavior in
+  [`combineBCR()`](https://www.borch.dev/uploads/scRepertoire/reference/combineBCR.md).
+
 ## scRepertoire VERSION 2.7.2
 
 ### NEW FEATURES

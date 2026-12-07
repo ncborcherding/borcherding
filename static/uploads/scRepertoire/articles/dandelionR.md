@@ -22,6 +22,7 @@ R. *Computational and Structural Biotechnology Journal.* 2025.
 ## Installation
 
 ``` r
+
 if (!require("BiocManager", quietly = TRUE))
     install.packages("BiocManager")
 
@@ -48,6 +49,7 @@ original `dandelion` output associated with the original
 [manuscript](https://www.nature.com/articles/s41587-023-01734-7).
 
 ``` r
+
 data(demo_sce)
 data(demo_airr)
 ```
@@ -62,6 +64,7 @@ highest expression for a single barcode. For more details, refer to
 [documentation](https://www.borch.dev/uploads/screpertoire/reference/combinetcr).
 
 ``` r
+
 contig.list <- loadContigs(input = demo_airr, 
                            format = "AIRR")
 
@@ -99,6 +102,7 @@ We will also subset the data to only include the main T-cell types:
 CD8+T, CD4+T, ABT(ENTRY), DP(P)\_T, DP(Q)\_T.
 
 ``` r
+
 sce <- setupVdjPseudobulk(sce,
     mode_option = "abT",
     already.productive = TRUE,
@@ -113,6 +117,7 @@ columns with the `_main` suffix e.g. `v_call_abT_VJ_main`,
 `j_call_abT_VJ_main` etc.
 
 ``` r
+
 head(colData(sce))[,1:10]
 ```
 
@@ -153,6 +158,7 @@ head(colData(sce))[,1:10]
 Visualize the UMAP of the filtered data.
 
 ``` r
+
 plotUMAP(sce, 
          color_by = "anno_lvl_2_final_clean")
 ```
@@ -167,6 +173,7 @@ with which we can sample the representative neighbours to form the
 objects.
 
 ``` r
+
 library(miloR)
 milo_object <- Milo(sce)
 milo_object <- buildGraph(milo_object, 
@@ -184,6 +191,7 @@ milo_object <- makeNhoods(milo_object,
 We can visualize this milo object using UMAP.
 
 ``` r
+
 milo_object <- miloUmap(milo_object, 
                         n_neighbors = 30)
 plotUMAP(milo_object, 
@@ -200,6 +208,7 @@ neighbourhood graph constructed above. We will also run PCA on the
 pseudobulked VDJ feature space.
 
 ``` r
+
 pb.milo <- vdjPseudobulk(milo_object, 
                          mode_option = "abT", 
                          col_to_take = "anno_lvl_2_final_clean")
@@ -209,6 +218,7 @@ We can compute and visualize the PCA of the pseudobulked VDJ feature
 space.
 
 ``` r
+
 pb.milo <- runPCA(pb.milo, 
                   assay.type = "Feature_space", 
                   ncomponents = 20)
@@ -228,6 +238,7 @@ on `destiny` for diffusion map computation.
 #### Define root and branch tips
 
 ``` r
+
 pca <- t(as.matrix(reducedDim(pb.milo, 
                               type = "PCA")))
 # define the CD8 terminal cell as the top-most cell and CD4 terminal cell as
@@ -241,6 +252,7 @@ root <- which.max(pca[1, ])
 #### Construct diffusion map
 
 ``` r
+
 library(destiny)
 # Run diffusion map on the PCA
 feature_space <- t(assay(pb.milo, "Feature_space"))
@@ -253,6 +265,7 @@ dm <- DiffusionMap(as.matrix(feature_space),
 #### Compute diffusion pseudotime on diffusion map
 
 ``` r
+
 dif.pse <- DPT(dm, tips = c(root, branch.tips), w_width = 0.1)
 
 # the root is automatically called DPT + index of the root cell
@@ -274,6 +287,7 @@ VDJ feature space. It will return the branch probabilities in the
 earlier.
 
 ``` r
+
 pb.milo <- markovProbability(
     milo = pb.milo,
     diffusionmap = dm,
@@ -291,6 +305,7 @@ With the Markov chain probabilities computed, we can visualise the
 branch probabilities towards CD4+ or CD8+ T-cell fate on the PCA plot.
 
 ``` r
+
 plotPCA(pb.milo, 
         color_by = "CD8+T") + 
   scale_color_gradientn(colors = pal)
@@ -299,6 +314,7 @@ plotPCA(pb.milo,
 ![](dandelionR_files/figure-html/unnamed-chunk-17-1.png)
 
 ``` r
+
 plotPCA(pb.milo, 
         color_by = "CD4+T") + 
   scale_color_gradientn(colors = pal)
@@ -318,14 +334,18 @@ pseudobulk, where each weight is inverse of the size of the pseudobulk.
 #### Project pseudobulk data to each cell
 
 ``` r
+
 cdata <- projectPseudotimeToCell(milo_object, 
                                  pb.milo, 
-                                 branch.tips)
+                                 value_key = c("pseudotime", 
+                                               "CD8+T", 
+                                               "CD4+T"))
 ```
 
 #### Visualise the trajectory data on a per cell basis
 
 ``` r
+
 # Plotting Cell Anntotation
 plotUMAP(cdata, color_by = "anno_lvl_2_final_clean", 
          dimred = "UMAP_knngraph")
@@ -334,6 +354,7 @@ plotUMAP(cdata, color_by = "anno_lvl_2_final_clean",
 ![](dandelionR_files/figure-html/unnamed-chunk-19-1.png)
 
 ``` r
+
 # Plotting pseudotime
 plotUMAP(cdata, color_by = "pseudotime", 
          dimred = "UMAP_knngraph") + 
@@ -343,6 +364,7 @@ plotUMAP(cdata, color_by = "pseudotime",
 ![](dandelionR_files/figure-html/unnamed-chunk-19-2.png)
 
 ``` r
+
 # Plotting CD4 trajectory
 plotUMAP(cdata, color_by = "CD4+T", 
          dimred = "UMAP_knngraph") + 
@@ -352,6 +374,7 @@ plotUMAP(cdata, color_by = "CD4+T",
 ![](dandelionR_files/figure-html/unnamed-chunk-19-3.png)
 
 ``` r
+
 # Plotting CD8 trajectory
 plotUMAP(cdata, color_by = "CD8+T", 
          dimred = "UMAP_knngraph") + 

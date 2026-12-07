@@ -30,7 +30,7 @@ exportClones(
 - format:
 
   The format for exporting clones. Options are: `paired`, `airr`,
-  `TCRMatch`, `tcrpheno`, `immunarch`.
+  `TCRMatch`, `tcrpheno`, `immunarch`, `dowser`.
 
 - group.by:
 
@@ -77,6 +77,12 @@ The `format` parameter determines the structure of the output:
 
 - `immunarch`: Exports a list containing a data frame and metadata
   formatted for use with the `immunarch` package.
+
+- `dowser`: Exports an AIRR-compliant data frame ready for
+  [`dowser::formatClones()`](https://rdrr.io/pkg/dowser/man/formatClones.html)
+  (B cell lineage analysis). Requires full-length IMGT-gapped alignments
+  retained via `retain.sequences`. See
+  [`exportDowser()`](https://www.borch.dev/uploads/scRepertoire/reference/exportDowser.md).
 
 ## Author
 

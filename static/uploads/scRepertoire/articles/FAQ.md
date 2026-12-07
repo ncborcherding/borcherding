@@ -34,6 +34,7 @@ in the Seurat object using `RenameCells()` from the `SeuratObject`
 package
 
 ``` r
+
 # Assuming 'seuratObj' is your Seurat object
 cell.barcodes <- rownames(seuratObj[[]])
 # removing the _1 at the end of the barcodes (adjust regex if your suffix differs)
@@ -64,6 +65,7 @@ Methods for Color Adjustment
 ### Using Internal Palette Selection
 
 ``` r
+
 # Internal Palette Selection
 clonalQuant(combined.TCR, 
             cloneCall="strict", 
@@ -77,6 +79,7 @@ clonalQuant(combined.TCR,
 ### Using ggplot2 System:
 
 ``` r
+
 # Using gg System
 clonalQuant(combined.TCR, 
             cloneCall="strict", 
@@ -94,6 +97,7 @@ general appearance or theme of the plot is straightforward, similar to
 adjusting color palettes—by adding a `ggplot2` theme layer.
 
 ``` r
+
 # Original clonalQuant plot
 clonalQuant(combined.TCR, 
             cloneCall="strict", 
@@ -104,6 +108,7 @@ clonalQuant(combined.TCR,
 ![](FAQ_files/figure-html/unnamed-chunk-4-1.png)
 
 ``` r
+
 # Modifying the theme of the clonalQuant plot
 clonalQuant(combined.TCR, 
             cloneCall="strict", 
@@ -129,6 +134,7 @@ Key Parameter for Plot Order
   alphanumerically.
 
 ``` r
+
 clonalQuant(combined.TCR, 
             cloneCall="strict", 
             chain = "both", 
@@ -150,6 +156,7 @@ Key Parameter for Data Export
   used to generate the graph instead of the visual output.
 
 ``` r
+
 clonalQuant_output <- clonalQuant(combined.TCR, 
                                   cloneCall="strict", 
                                   scale = TRUE, 

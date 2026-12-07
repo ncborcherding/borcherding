@@ -33,6 +33,7 @@ by Drs. Carmona and Andreatta and their work with
 annotating T cell subtypes.
 
 ``` r
+
 clonalOverlay(scRep_example, 
               reduction = "umap", 
               cutpoint = 1, 
@@ -69,6 +70,7 @@ ending node indicated by an arrow
 Now, visualize the clonal network with no specific identity filter:
 
 ``` r
+
 #ggraph needs to be loaded due to issues with ggplot
 library(ggraph)
 
@@ -88,6 +90,7 @@ using the `filter.identity` parameter. For example, focusing on Cluster
 3:
 
 ``` r
+
 #Examining Cluster 3 only
 clonalNetwork(scRep_example, 
               reduction = "umap", 
@@ -103,6 +106,7 @@ are shared across multiple identity groups, along with the total number
 of clone copies in the dataset.
 
 ``` r
+
 shared.clones <- clonalNetwork(scRep_example, 
                                reduction = "umap", 
                                group.by = "seurat_clusters",
@@ -142,6 +146,7 @@ To highlight the most prominent amino acid sequences:
 *CAERGSGGSYIPTF_CASSDPSGRQGPRWDTQYF* and *CARKVRDSSYKLIF_CASSDSGYNEQFF*:
 
 ``` r
+
 scRep_example <- highlightClones(scRep_example, 
                     cloneCall= "aa", 
                     sequence = c("CAERGSGGSYIPTF_CASSDPSGRQGPRWDTQYF", 
@@ -178,6 +183,7 @@ To visualize the count of cells by `seurat_clusters` based on
 `cloneSize` groupings:
 
 ``` r
+
 clonalOccupy(scRep_example, 
               x.axis = "seurat_clusters")
 ```
@@ -188,6 +194,7 @@ To visualize the proportion of cells by `ident` (active identity),
 without labels:
 
 ``` r
+
 clonalOccupy(scRep_example, 
              x.axis = "ident", 
              proportion = TRUE, 
@@ -227,6 +234,7 @@ To visualize clonal flow across “Patient”, “ident”, and “Type”,
 highlighting specific amino acid clones:
 
 ``` r
+
 alluvialClones(scRep_example,
                clone.call = "aa",
                y.axes = c("Patient", "ident", "Type"),
@@ -240,6 +248,7 @@ To visualize clonal flow across “Patient”, “ident”, and “Type”, colo
 by “ident”:
 
 ``` r
+
 alluvialClones(scRep_example,
                clone.call = "gene",
                y.axes = c("Patient", "ident", "Type"),
@@ -254,6 +263,7 @@ For large datasets, it can be useful to filter to only the most frequent
 clones using `top.clones`:
 
 ``` r
+
 alluvialClones(scRep_example,
                clone.call = "aa",
                y.axes = c("Patient", "ident"),
@@ -267,6 +277,7 @@ To highlight specific clones of interest while showing all others in
 gray:
 
 ``` r
+
 alluvialClones(scRep_example,
                clone.call = "aa",
                y.axes = c("Patient", "ident", "Type"),
@@ -282,6 +293,7 @@ Control the appearance with `stratum.width`, `flow.alpha`, and
 `label.size`:
 
 ``` r
+
 alluvialClones(scRep_example,
                clone.call = "gene",
                y.axes = c("Patient", "ident"),
@@ -318,6 +330,7 @@ The simplest way to create a chord diagram is with
 which handles all the circlize setup automatically:
 
 ``` r
+
 library(circlize)
 vizCirclize(scRep_example,
             group.by = "seurat_clusters")
@@ -328,6 +341,7 @@ vizCirclize(scRep_example,
 For directional flow showing clonal migration patterns:
 
 ``` r
+
 vizCirclize(scRep_example,
             group.by = "seurat_clusters",
             directional = TRUE)
@@ -358,6 +372,7 @@ To get data for a chord diagram showing shared clones between
 `seurat_clusters`:
 
 ``` r
+
 library(scales)
 
 circles <- getCirclize(scRep_example,
@@ -380,6 +395,7 @@ passing multiple columns to `group.by`. This creates compound sector
 labels that can be used for multi-track annotations:
 
 ``` r
+
 # Get hierarchical data with metadata
 result <- getCirclize(scRep_example,
                       group.by = c("Patient", "seurat_clusters"),
@@ -390,7 +406,7 @@ head(result$links)
 ```
 
     ##     from    to value
-    ## 1  P17_5 P17_5     0
+    ## 1  P17_5 P17_5    48
     ## 2  P17_5 P17_8     1
     ## 3  P17_4 P17_5    42
     ## 4  P17_3 P17_5    46
@@ -398,18 +414,20 @@ head(result$links)
     ## 6  P17_5 P17_9    12
 
 ``` r
+
 head(result$sectors)
 ```
 
     ##   sector n.cells n.clones n.shared expansion Patient seurat_clusters
-    ## 1  P17_1     408      361    15675 0.1151961     P17               1
-    ## 2 P17_10     892      628    15675 0.2959641     P17              10
-    ## 3 P17_11     137       51    15675 0.6277372     P17              11
-    ## 4 P17_12     472       39    15675 0.9173729     P17              12
-    ## 5 P17_13      99       55    15675 0.4444444     P17              13
-    ## 6 P17_14     183      154    15675 0.1584699     P17              14
+    ## 1  P17_1     408      361       81 0.1151961     P17               1
+    ## 2 P17_10     892      628      142 0.2959641     P17              10
+    ## 3 P17_11     137       51       11 0.6277372     P17              11
+    ## 4 P17_12     472       39       12 0.9173729     P17              12
+    ## 5 P17_13      99       55       36 0.4444444     P17              13
+    ## 6 P17_14     183      154       35 0.1584699     P17              14
 
 ``` r
+
 # Use for chord diagram with built-in colors
 circos.clear()
 chordDiagram(result$links,
@@ -424,6 +442,7 @@ chordDiagram(result$links,
 The `method` parameter allows different ways to quantify relationships:
 
 ``` r
+
 # Jaccard similarity - good for comparing repertoire overlap
 circles_jaccard <- getCirclize(scRep_example,
                                group.by = "seurat_clusters",
@@ -441,6 +460,7 @@ Setting `symmetric = FALSE` enables directional analysis showing what
 proportion of each sector’s clones are found in other sectors:
 
 ``` r
+
 subset <- subset(scRep_example, Type == "L")
 
 circles <- getCirclize(subset, group.by = "ident", symmetric = FALSE)
@@ -464,6 +484,7 @@ chordDiagram(circles,
 For cleaner visualizations, filter out weak connections:
 
 ``` r
+
 # Keep only links with at least 5 shared clones
 circles_filtered <- getCirclize(scRep_example,
                                 group.by = "seurat_clusters",

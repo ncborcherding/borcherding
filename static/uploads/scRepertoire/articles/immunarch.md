@@ -34,6 +34,7 @@ data using `scRepertoire`. We will use the built-in `contig_list`
 example data.
 
 ``` r
+
 suppressMessages(library(scRepertoire))
 suppressMessages(library(immunarch))
 suppressMessages(library(ggplot2))
@@ -59,6 +60,7 @@ function can now format the `scRepertoire` object into a list that
 - **`$meta`**: A metadata data frame describing the samples.
 
 ``` r
+
 # Export the data with write.file = FALSE to get the R object
 immunarch_data <- exportClones(combined, 
                                format = "immunarch", 
@@ -92,6 +94,7 @@ metadata to group the samples by their origin (B for blood, L for lymph
 node).
 
 ``` r
+
 # Add a grouping variable to the metadata
 immunarch_data$meta$Patient <- substr(immunarch_data$meta$Sample, 1, 3)
 immunarch_data$meta$SampleType <- substr(immunarch_data$meta$Sample, 4, 4)
@@ -110,11 +113,12 @@ head(immunarch_data$meta)
 
 We can measure the similarity between repertoires by calculating the
 number of shared clonotypes (public clonotypes) using
-[`repOverlap()`](https://immunarch.com/reference/repOverlap.html). The
-[`vis()`](https://immunarch.com/reference/vis.html) function can then
-generate a heatmap to visualize the pairwise overlap.
+[`repOverlap()`](https://immunarch.com/man/repOverlap.html). The
+[`vis()`](https://immunarch.com/man/vis.html) function can then generate
+a heatmap to visualize the pairwise overlap.
 
 ``` r
+
 # Calculate overlap using the number of public clonotypes
 imm_ov <- repOverlap(immunarch_data$data, .method = "public", .verbose = FALSE)
 
@@ -129,11 +133,12 @@ vis(imm_ov)
 Next, let’s assess the clonal space homeostasis, which is the proportion
 of the repertoire occupied by clones of different sizes (e.g., Small,
 Medium, Large). The
-[`repClonality()`](https://immunarch.com/reference/repClonality.html)
-function calculates this, and
-[`vis()`](https://immunarch.com/reference/vis.html) creates a bar plot.
+[`repClonality()`](https://immunarch.com/man/repClonality.html) function
+calculates this, and [`vis()`](https://immunarch.com/man/vis.html)
+creates a bar plot.
 
 ``` r
+
 # Calculate clonal space homeostasis
 imm_hom <- repClonality(immunarch_data$data,
                         .method = "homeo",
@@ -154,6 +159,7 @@ and visualize their distribution across samples. It is important to
 note, in paired mode, immunarch calculates usage for both V genes.
 
 ``` r
+
 # Compute TRAV/TRBV gene usage
 imm_gu <- geneUsage(immunarch_data$data[1], "hs.trbv", .norm = TRUE)
 
@@ -171,6 +177,7 @@ Conversely, correlation (`cor`) measures the linear relationship between
 the gene usage profiles of different samples.
 
 ``` r
+
 imm_gu <- geneUsage(immunarch_data$data, "hs.trbv", 
                     .norm = T)
 imm_gu_js <- geneUsageAnalysis(imm_gu, 
@@ -202,6 +209,7 @@ calculations in a post-hoc fashion. Here we can use the nonparametric
 (B = Blood and L = Lung).
 
 ``` r
+
 div_chao <- repDiversity(immunarch_data$data, "chao1")
 
 p1 <- vis(div_chao)

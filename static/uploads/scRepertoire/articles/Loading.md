@@ -19,6 +19,7 @@ To prepare data for scRepertoire from 10x Genomics outputs, you would:
   environment.
 
 ``` r
+
 S1 <- read.csv(".../Sample1/outs/filtered_contig_annotations.csv")
 S2 <- read.csv(".../Sample2/outs/filtered_contig_annotations.csv")
 S3 <- read.csv(".../Sample3/outs/filtered_contig_annotations.csv")
@@ -65,6 +66,7 @@ will recursively load and process the contig data based on the file
 names:
 
 ``` r
+
 # Directory example
 contig.output <- c("~/Documents/MyExperiment")
 contig.list <- loadContigs(input = contig.output, 
@@ -77,6 +79,7 @@ can be given a list of pre-loaded data frames and process the contig
 data based on the specified format:
 
 ``` r
+
 # List of data frames example
 S1 <- read.csv("~/Documents/MyExperiment/Sample1/outs/barcode_results.csv")
 S2 <- read.csv("~/Documents/MyExperiment/Sample2/outs/barcode_results.csv")
@@ -113,6 +116,7 @@ To create a contig list separated by HTO (Hash Tag Oligo) IDs from a
 single-cell object:
 
 ``` r
+
 contigs <- read.csv(".../outs/filtered_contig_annotations.csv")
 
 contig.list <- createHTOContigList(contigs, 
@@ -136,6 +140,7 @@ so it is ready to go for downstream processing and analysis.
 To load and preview the example data built into scRepertoire:
 
 ``` r
+
 data("contig_list") #the data built into scRepertoire
 
 head(contig_list[[1]])

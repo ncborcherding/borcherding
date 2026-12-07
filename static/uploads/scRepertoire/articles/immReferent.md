@@ -14,6 +14,8 @@ high-quality sequence access with local caching for reproducibility.
 In the context of scRepertoire, immReferent is useful for:
 
 - Obtaining the reference gene sequences used in TCR/BCR analysis
+- Working with HLA alleles in canonical IMGT residue numbering, from the
+  IPD-IMGT/HLA alignments
 - Exporting formatted references for tools like MiXCR, TRUST4, Cell
   Ranger, and IgBLAST
 - Ensuring offline reproducibility through its caching system
@@ -21,12 +23,14 @@ In the context of scRepertoire, immReferent is useful for:
 ## Installation
 
 ``` r
+
 devtools::install_github("BorchLab/immReferent")
 ```
 
 Or via Bioconductor:
 
 ``` r
+
 if (!require("BiocManager", quietly = TRUE))
     install.packages("BiocManager")
 
@@ -36,6 +40,7 @@ BiocManager::install("immReferent")
 ## Downloading Reference Sequences
 
 ``` r
+
 library(immReferent)
 ```
 
@@ -45,13 +50,14 @@ The IPD-IMGT/HLA database provides reference sequences for the Human
 Leukocyte Antigen (HLA) system.
 
 ``` r
+
 hla_prot <- getIMGT(gene = "HLA",
                     type = "PROT")
 
 print(hla_prot)
 ```
 
-    ## AAStringSet object of length 43002:
+    ## AAStringSet object of length 47176:
     ##         width seq                                           names               
     ##     [1]   365 MAVMAPRTLLLLLSGALALTQ...TQAASSDSAQGSDVSLTACKV HLA:HLA00001 A*01...
     ##     [2]   200 MAVMAPRTLLLLLSGALALTQ...GGARGTGLTAGSGPGSHTIQX HLA:HLA02169 A*01...
@@ -59,17 +65,18 @@ print(hla_prot)
     ##     [4]   365 MAVMAPRTLLLLLSGALALTQ...TQAASSDSAQGSDVSLTACKV HLA:HLA15760 A*01...
     ##     [5]   365 MAVMAPRTLLLLLSGALALTQ...TQAASSDSAQGSDVSLTACKV HLA:HLA16415 A*01...
     ##     ...   ... ...
-    ## [42998]   704 MRLPDLRPWTSLLLVDAALLW...AQLQEGQDLYSRLVQQRLMDX HLA:HLA38075 TAP2...
-    ## [42999]   704 MRLPDLRPWTSLLLVDAALLW...AQLQEGQDLYSRLVQQRLMDX HLA:HLA38025 TAP2...
-    ## [43000]   704 MRLPDLRPWTSLLLADAALLW...AQLQEGQDLYSRLVQQRLMDX HLA:HLA38029 TAP2...
-    ## [43001]   704 MRLPDLRPWTSLLLVDAALLW...AQLQEGQDLYSRLVQQRLMDX HLA:HLA38159 TAP2...
-    ## [43002]   704 MRLPDLRPWTSLLLVDAALLW...AQLQEGQDLYSRLVQQRLMDX HLA:HLA38463 TAP2...
+    ## [47172]   704 MRLPDLRPWTSLLLVDAALLW...AQLQEGQDLYSRLVQQRLMDX HLA:HLA38075 TAP2...
+    ## [47173]   704 MRLPDLRPWTSLLLVDAALLW...AQLQEGQDLYSRLVQQRLMDX HLA:HLA38025 TAP2...
+    ## [47174]   704 MRLPDLRPWTSLLLADAALLW...AQLQEGQDLYSRLVQQRLMDX HLA:HLA38029 TAP2...
+    ## [47175]   704 MRLPDLRPWTSLLLVDAALLW...AQLQEGQDLYSRLVQQRLMDX HLA:HLA38159 TAP2...
+    ## [47176]   704 MRLPDLRPWTSLLLVDAALLW...AQLQEGQDLYSRLVQQRLMDX HLA:HLA38463 TAP2...
 
 ``` r
+
 cat("Number of sequences:", length(hla_prot), "\n")
 ```
 
-    ## Number of sequences: 43002
+    ## Number of sequences: 47176
 
 ### TCR/BCR Sequences (IMGT)
 
@@ -77,6 +84,7 @@ For T-cell receptor (TCR) and B-cell receptor (BCR) genes, specify the
 species and gene or gene family.
 
 ``` r
+
 # Download human IGHV nucleotide sequences
 ighv_nuc <- getIMGT(species = "human",
                     gene = "IGHV",
@@ -101,6 +109,7 @@ print(ighv_nuc)
 You can also download entire families of genes at once:
 
 ``` r
+
 # Download all mouse TRB genes (V, D, J, and C)
 trb_mouse <- getIMGT(species = "mouse",
                      gene = "TRB",
@@ -108,7 +117,7 @@ trb_mouse <- getIMGT(species = "mouse",
 print(trb_mouse)
 ```
 
-    ## DNAStringSet object of length 75:
+    ## DNAStringSet object of length 76:
     ##      width seq                                              names               
     ##  [1]   326 GTGACTTTGCTGGAGCAAAACCC...TGTACTGCACCTGCAGTGCAGA AE000663|TRBV1*01...
     ##  [2]   324 GTGACTTTGCTGGAGCAAAACCC...CTTGTACTGCACCTGCAGTGCG X01642|TRBV1*02|M...
@@ -116,17 +125,18 @@ print(trb_mouse)
     ##  [4]   324 GATTCTGGGGTTGTCCAGTCTCC...GTACTTCTGTGCCAGCTCTCTC M15614|TRBV12-1*0...
     ##  [5]   321 GATTCTGGGGTTGTCCAGTCTCC...TATGTACTTCTGTGCCAGCTCT M30881|TRBV12-1*0...
     ##  ...   ... ...
-    ## [71]    48 CAGCCCTTGCCCTGACTGATTGGCAGCCGATTGAACAGCCTATGCGAG K02802|TRBJ2-6*01...
     ## [72]    47 CTCCTATGAACAGTACTTCGGTCCCGGCACCAGGCTCACGGTTTTAG  K02802|TRBJ2-7*01...
     ## [73]    47 CTCCTATGAACAGTACTTCGGTCCCGGCACTAGGCTCACGGTTTTAG  M16122|TRBJ2-7*02...
-    ## [74]   519 NAGGATCTGAGAAATGTGACTCC...CATGGTCAAGAAAAAAAATTCC M26057+M26058+M26...
-    ## [75]   519 NAGGATCTGAGAAATGTGACTCC...CATGGTCAAGAAAAAAAATTCC AE000665|TRBC2*03...
+    ## [74]   591 NGATTGCGGCTTTCCTATGCAAG...TATGGTCAAAAGAAAGAATTCA IMGT000132|TRBC1*...
+    ## [75]   519 NAGGATCTGAGAAATGTGACTCC...CATGGTCAAGAAAAAAAATTCC M26057+M26058+M26...
+    ## [76]   519 NAGGATCTGAGAAATGTGACTCC...CATGGTCAAGAAAAAAAATTCC AE000665|TRBC2*03...
 
 ### Germline Sets from OGRDB (AIRR)
 
 OGRDB provides AIRR-compliant germline sets for immunoglobulin loci.
 
 ``` r
+
 # Human IGH nucleotide sequences (gapped FASTA)
 igh_ogrdb <- getOGRDB(
   species = "human",
@@ -137,7 +147,7 @@ igh_ogrdb <- getOGRDB(
 igh_ogrdb
 ```
 
-    ## DNAStringSet object of length 236:
+    ## DNAStringSet object of length 240:
     ##       width seq                                             names               
     ##   [1]    17 GGTACAACTGGAACGAC                               IGHD1-1*01
     ##   [2]    17 GGTATAACCGGAACCAC                               IGHD1-14*01
@@ -145,11 +155,110 @@ igh_ogrdb
     ##   [4]    20 GGTATAGTGGGAGCTACTAC                            IGHD1-26*01
     ##   [5]    17 GGTATAACTGGAACTAC                               IGHD1-7*01
     ##   ...   ... ...
-    ## [232]   320 CAGGTGCAGCTGGTGCAGTCTG...CCATGTATTACTGTGCGAGATA IGHV7-81*01
-    ## [233]   320 GAGGCCCAGCTTACAGAGTCTG...CAGCATTTAACTGTGCAGGAAA IGHV8-51-1*02
-    ## [234]   320 GAGGCCCAGCTTACAGAGTCTG...CAGCATTTAACTGTGCAGGAAA IGHV8-51-1*03
-    ## [235]   320 GAGGCCCAGCTTACAGAGTCTG...CAGCATTTAACTGTGCAGGAAA IGHV8-51-1*04
-    ## [236]   320 GAGGCCCAGCTTACAGAGTCTG...CAGCATTTAACTGTGCAGGAAA IGHV8-51-1*05
+    ## [236]   320 CAGGTGCAGCTGGTGCAGTCTG...CCATGTATTACTGTGCGAGATA IGHV7-81*02
+    ## [237]   320 GAGGCCCAGCTTACAGAGTCTG...CAGCATTTAACTGTGCAGGAAA IGHV8-51-1*02
+    ## [238]   320 GAGGCCCAGCTTACAGAGTCTG...CAGCATTTAACTGTGCAGGAAA IGHV8-51-1*03
+    ## [239]   320 GAGGCCCAGCTTACAGAGTCTG...CAGCATTTAACTGTGCAGGAAA IGHV8-51-1*04
+    ## [240]   320 GAGGCCCAGCTTACAGAGTCTG...CAGCATTTAACTGTGCAGGAAA IGHV8-51-1*05
+
+## HLA Alignments and IMGT Residue Numbering
+
+`getIMGT(gene = "HLA")` returns *unaligned* sequences, which do not tell
+you which residue is position 97 of HLA-A. Alleles differ in length,
+many are only partially sequenced, and the mature protein is numbered
+from 1 after a leader peptide.
+[`getIMGTAlignment()`](https://rdrr.io/pkg/immReferent/man/getIMGTAlignment.html)
+downloads and parses the IPD-IMGT/HLA alignment for a locus instead,
+keeping the IMGT numbering exactly as IPD-IMGT/HLA records it. This is
+the reliable way to ask position-level questions about HLA alleles, such
+as the residues lining a peptide-binding pocket.
+
+``` r
+
+hla_a <- getIMGTAlignment(gene = "A",
+                          type = "PROT")
+hla_a
+```
+
+    ## IPD-IMGT/HLA alignment
+    ##   locus      : HLA-A (PROT)
+    ##   release    : IPD-IMGT/HLA 3.66.0 (2026-10-14)
+    ##   alleles    : 9457
+    ##   columns    : 413
+    ##   reference  : A*01:01:01:01
+    ##   positions  : -24 .. 350
+    ##   boundaries : 0
+
+The `alignment` element is a character matrix with one row per allele,
+named by the full IMGT allele name, and one column per IMGT position.
+The column names follow the IMGT labels verbatim:
+
+- The **leader peptide** has negative positions, and the mature protein
+  starts at 1. There is **no position 0**.
+- Columns that are **insertions** relative to the reference allele are
+  labeled `"<position>.<n>"`, such as `"1.1"`.
+
+``` r
+
+head(hla_a$positions, 30)
+```
+
+    ##  [1] "-24"  "-23"  "-22"  "-21"  "-20"  "-19"  "-18"  "-17"  "-16"  "-15" 
+    ## [11] "-14"  "-13"  "-12"  "-11"  "-10"  "-9"   "-8"   "-7"   "-6"   "-6.1"
+    ## [21] "-6.2" "-5"   "-4"   "-3"   "-2"   "-1"   "1"    "1.1"  "1.2"  "2"
+
+A residue is looked up directly by allele and position:
+
+``` r
+
+hla_a$alignment[1:5, c("9", "97", "114", "116")]
+```
+
+    ##                9   97  114 116
+    ## A*01:01:01:01  "F" "I" "R" "D"
+    ## A*01:01:01:02N "F" "R" "S" "S"
+    ## A*01:01:01:03  "F" "I" "R" "D"
+    ## A*01:01:01:04  "F" "I" "R" "D"
+    ## A*01:01:01:05  "F" "I" "R" "D"
+
+The `"-"` (“same as reference”) characters in the alignment files are
+expanded to the actual residue. Three characters keep their own meaning:
+`"."` is an indel, `"*"` is unknown or unsequenced, and `"X"` is a stop
+codon. Count `"*"` as missing when summarizing a position across
+alleles:
+
+``` r
+
+pos97 <- hla_a$alignment[, "97"]
+sort(table(pos97[pos97 != "*"]), decreasing = TRUE)
+```
+
+    ## 
+    ##    M    I    R    V    D    X    T    E    G    K    W    N    S 
+    ## 3354 2975 2910   10    8    8    6    4    4    4    4    2    1
+
+With `type = "NUC"`, the alignment is in cDNA coordinates and
+`boundaries` gives the exon ends. The `alleles` argument keeps only the
+alleles you name, which helps with the large nucleotide alignments of
+the classical loci:
+
+``` r
+
+dra_nuc <- getIMGTAlignment(gene = "DRA",
+                            type = "NUC",
+                            alleles = c("DRA*01:01:01:01", "DRA*01:01:01:02"),
+                            suppressMessages = TRUE)
+dra_nuc$boundaries
+```
+
+    ##  82 328 610 
+    ##  82 328 610
+
+Alignments share the package cache:
+[`loadIMGTAlignment()`](https://rdrr.io/pkg/immReferent/man/loadIMGTAlignment.html)
+loads a cached alignment and
+[`refreshIMGTAlignment()`](https://rdrr.io/pkg/immReferent/man/refreshIMGTAlignment.html)
+re-downloads the latest IPD-IMGT/HLA release.
 
 ## Exporting for External Tools
 
@@ -157,6 +266,7 @@ immReferent can export reference sequences formatted for popular
 analysis tools.
 
 ``` r
+
 igh_seqs <- getIMGT(species = "human",
                     gene = "IGH",
                     type = "NUC",
@@ -166,6 +276,7 @@ igh_seqs <- getIMGT(species = "human",
 ### MiXCR
 
 ``` r
+
 mixcr_dir <- tempdir()
 mixcr_files <- exportMiXCR(igh_seqs,
                            mixcr_dir,
@@ -174,17 +285,18 @@ print(mixcr_files)
 ```
 
     ## $v_genes
-    ## [1] "/var/folders/g4/n0vf5jk16jl5b66c82xysg7m0000gp/T//RtmpSlB0xL/v-genes.IGH.fasta"
+    ## [1] "/tmp/RtmpIIY3Mw/v-genes.IGH.fasta"
     ## 
     ## $d_genes
-    ## [1] "/var/folders/g4/n0vf5jk16jl5b66c82xysg7m0000gp/T//RtmpSlB0xL/d-genes.IGH.fasta"
+    ## [1] "/tmp/RtmpIIY3Mw/d-genes.IGH.fasta"
     ## 
     ## $j_genes
-    ## [1] "/var/folders/g4/n0vf5jk16jl5b66c82xysg7m0000gp/T//RtmpSlB0xL/j-genes.IGH.fasta"
+    ## [1] "/tmp/RtmpIIY3Mw/j-genes.IGH.fasta"
 
 ### TRUST4
 
 ``` r
+
 trust4_file <- tempfile(fileext = ".fa")
 exportTRUST4(igh_seqs, trust4_file)
 cat(head(readLines(trust4_file), 4), sep = "\n")
@@ -198,6 +310,7 @@ cat(head(readLines(trust4_file), 4), sep = "\n")
 ### Cell Ranger VDJ
 
 ``` r
+
 cellranger_file <- tempfile(fileext = ".fa")
 exportCellRanger(igh_seqs, cellranger_file)
 cat(head(readLines(cellranger_file), 4), sep = "\n")
@@ -211,6 +324,7 @@ cat(head(readLines(cellranger_file), 4), sep = "\n")
 ### IgBLAST
 
 ``` r
+
 igblast_dir <- tempdir()
 igblast_files <- exportIgBLAST(igh_seqs, igblast_dir,
                                organism = "human",
@@ -219,13 +333,13 @@ print(igblast_files)
 ```
 
     ## $v_genes
-    ## [1] "/var/folders/g4/n0vf5jk16jl5b66c82xysg7m0000gp/T//RtmpSlB0xL/human_ig_v.fasta"
+    ## [1] "/tmp/RtmpIIY3Mw/human_ig_v.fasta"
     ## 
     ## $d_genes
-    ## [1] "/var/folders/g4/n0vf5jk16jl5b66c82xysg7m0000gp/T//RtmpSlB0xL/human_ig_d.fasta"
+    ## [1] "/tmp/RtmpIIY3Mw/human_ig_d.fasta"
     ## 
     ## $j_genes
-    ## [1] "/var/folders/g4/n0vf5jk16jl5b66c82xysg7m0000gp/T//RtmpSlB0xL/human_ig_j.fasta"
+    ## [1] "/tmp/RtmpIIY3Mw/human_ig_j.fasta"
 
 ## Caching and Offline Usage
 
@@ -233,42 +347,45 @@ immReferent automatically caches all downloaded data locally. On
 subsequent requests, the cached copy is loaded without network access.
 
 ``` r
+
 # List all cached IMGT files
 listIMGT()
 ```
 
-    ##  [1] "/Users/borcherding.n/.immReferent/human/constant/imgt_human_IGHC.fasta"                                                                                                                                      
-    ##  [2] "/Users/borcherding.n/.immReferent/human/hla/hla_nuc.fasta"                                                                                                                                                   
-    ##  [3] "/Users/borcherding.n/.immReferent/human/hla/hla_prot.fasta"                                                                                                                                                  
-    ##  [4] "/Users/borcherding.n/.immReferent/human/ogrdb/Human_IGH_VDJ_published_gapped.fasta"                                                                                                                          
-    ##  [5] "/Users/borcherding.n/.immReferent/human/ogrdb/Human_IGKappa_VJ_aarch64-apple-darwin20_aarch64_darwin20_aarch64, darwin20__4_4.1_2024_06_14_86737_R_R version 4.4.1 (2024-06-14)_Race for Your Life_airr.json"
-    ##  [6] "/Users/borcherding.n/.immReferent/human/ogrdb/Human_IGKappa_VJ_published_airr.json"                                                                                                                          
-    ##  [7] "/Users/borcherding.n/.immReferent/human/ogrdb/Human_IGKappa_VJ_published_gapped.fasta"                                                                                                                       
-    ##  [8] "/Users/borcherding.n/.immReferent/human/ogrdb/Human_IGLambda_VJ_published_ungapped.fasta"                                                                                                                    
-    ##  [9] "/Users/borcherding.n/.immReferent/human/vdj_aa/imgt_aa_human_IGHV.fasta"                                                                                                                                     
-    ## [10] "/Users/borcherding.n/.immReferent/human/vdj_aa/imgt_aa_human_TRBV.fasta"                                                                                                                                     
-    ## [11] "/Users/borcherding.n/.immReferent/human/vdj/imgt_human_IGHD.fasta"                                                                                                                                           
-    ## [12] "/Users/borcherding.n/.immReferent/human/vdj/imgt_human_IGHJ.fasta"                                                                                                                                           
-    ## [13] "/Users/borcherding.n/.immReferent/human/vdj/imgt_human_IGHV.fasta"                                                                                                                                           
-    ## [14] "/Users/borcherding.n/.immReferent/immReferent_log.yaml"                                                                                                                                                      
-    ## [15] "/Users/borcherding.n/.immReferent/mouse/constant/imgt_mouse_TRBC.fasta"                                                                                                                                      
-    ## [16] "/Users/borcherding.n/.immReferent/mouse/vdj/imgt_mouse_TRBD.fasta"                                                                                                                                           
-    ## [17] "/Users/borcherding.n/.immReferent/mouse/vdj/imgt_mouse_TRBJ.fasta"                                                                                                                                           
-    ## [18] "/Users/borcherding.n/.immReferent/mouse/vdj/imgt_mouse_TRBV.fasta"                                                                                                                                           
-    ## [19] "/Users/borcherding.n/.immReferent/rabbit/vdj_aa/imgt_aa_rabbit_TRBV.fasta"                                                                                                                                   
-    ## [20] "/Users/borcherding.n/.immReferent/rat/vdj/imgt_rat_IGHV.fasta"
+    ##  [1] "/home/runner/.immReferent/human/constant/imgt_human_IGHC.fasta"            
+    ##  [2] "/home/runner/.immReferent/human/hla/alignments/A_prot.txt"                 
+    ##  [3] "/home/runner/.immReferent/human/hla/alignments/DRA_nuc.txt"                
+    ##  [4] "/home/runner/.immReferent/human/hla/hla_prot.fasta"                        
+    ##  [5] "/home/runner/.immReferent/Human/ogrdb/Human_IGH_VDJ_published_gapped.fasta"
+    ##  [6] "/home/runner/.immReferent/human/vdj_aa/imgt_aa_human_TRBV.fasta"           
+    ##  [7] "/home/runner/.immReferent/human/vdj/imgt_human_IGHD.fasta"                 
+    ##  [8] "/home/runner/.immReferent/human/vdj/imgt_human_IGHJ.fasta"                 
+    ##  [9] "/home/runner/.immReferent/human/vdj/imgt_human_IGHV.fasta"                 
+    ## [10] "/home/runner/.immReferent/human/vdj/imgt_human_IGKJ.fasta"                 
+    ## [11] "/home/runner/.immReferent/human/vdj/imgt_human_IGKV.fasta"                 
+    ## [12] "/home/runner/.immReferent/human/vdj/imgt_human_IGLJ.fasta"                 
+    ## [13] "/home/runner/.immReferent/human/vdj/imgt_human_IGLV.fasta"                 
+    ## [14] "/home/runner/.immReferent/immReferent_log.yaml"                            
+    ## [15] "/home/runner/.immReferent/mouse/constant/imgt_mouse_TRBC.fasta"            
+    ## [16] "/home/runner/.immReferent/mouse/vdj/imgt_mouse_TRBD.fasta"                 
+    ## [17] "/home/runner/.immReferent/mouse/vdj/imgt_mouse_TRBJ.fasta"                 
+    ## [18] "/home/runner/.immReferent/mouse/vdj/imgt_mouse_TRBV.fasta"
 
 To load strictly from cache (no downloads):
 
 ``` r
+
 cached <- loadIMGT(species = "human",
                    gene = "IGHV",
                    type = "NUC")
 ```
 
-To force a re-download when the online data has been updated:
+To force a re-download when the online data has been updated
+([`refreshIMGTAlignment()`](https://rdrr.io/pkg/immReferent/man/refreshIMGTAlignment.html)
+does the same for HLA alignments):
 
 ``` r
+
 fresh <- refreshIMGT(species = "human",
                      gene = "IGHV",
                      type = "NUC")
@@ -278,53 +395,54 @@ You can change the cache location for a session or permanently via
 `.Rprofile`:
 
 ``` r
+
 options(immReferent.cache = "/path/to/shared/cache")
 ```
 
 ## Session Info
 
 ``` r
+
 sessionInfo()
 ```
 
-    ## R version 4.5.1 (2025-06-13)
-    ## Platform: aarch64-apple-darwin20
-    ## Running under: macOS Sonoma 14.6
+    ## R version 4.6.2 (2026-10-29)
+    ## Platform: x86_64-pc-linux-gnu
+    ## Running under: Ubuntu 26.04.1 LTS
     ## 
     ## Matrix products: default
-    ## BLAS:   /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRblas.0.dylib 
-    ## LAPACK: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+    ## BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+    ## LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
     ## 
     ## locale:
-    ## [1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+    ##  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
+    ##  [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+    ##  [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
+    ## [10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
     ## 
-    ## time zone: America/Chicago
-    ## tzcode source: internal
+    ## time zone: UTC
+    ## tzcode source: system (glibc)
     ## 
     ## attached base packages:
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] immReferent_0.99.6
+    ## [1] immReferent_1.3.1
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] sass_0.4.10             generics_0.1.4          xml2_1.5.1             
-    ##  [4] stringi_1.8.7           digest_0.6.39           magrittr_2.0.4         
-    ##  [7] evaluate_1.0.5          fastmap_1.2.0           jsonlite_2.0.0         
-    ## [10] processx_3.8.6          GenomeInfoDb_1.44.3     chromote_0.5.1         
-    ## [13] ps_1.9.1                promises_1.5.0          httr_1.4.7             
-    ## [16] rvest_1.0.5             selectr_0.5-0           UCSC.utils_1.4.0       
-    ## [19] Biostrings_2.76.0       textshaping_1.0.4       jquerylib_0.1.4        
-    ## [22] cli_3.6.5               rlang_1.1.6             crayon_1.5.3           
-    ## [25] XVector_0.48.0          cachem_1.1.0            yaml_2.3.11            
-    ## [28] otel_0.2.0              tools_4.5.1             GenomeInfoDbData_1.2.14
-    ## [31] BiocGenerics_0.54.1     curl_7.0.0              vctrs_0.6.5            
-    ## [34] R6_2.6.1                stats4_4.5.1            lifecycle_1.0.4        
-    ## [37] stringr_1.6.0           S4Vectors_0.48.0        fs_1.6.6               
-    ## [40] htmlwidgets_1.6.4       IRanges_2.42.0          ragg_1.5.0             
-    ## [43] pkgconfig_2.0.3         desc_1.4.3              pkgdown_2.2.0          
-    ## [46] bslib_0.9.0             pillar_1.11.1           later_1.4.4            
-    ## [49] glue_1.8.0              Rcpp_1.1.0              systemfonts_1.3.1      
-    ## [52] xfun_0.54               tibble_3.3.0            rstudioapi_0.17.1      
-    ## [55] knitr_1.50              htmltools_0.5.9         websocket_1.4.4        
-    ## [58] rmarkdown_2.30          compiler_4.5.1
+    ##  [1] jsonlite_2.0.0      selectr_0.8-1       compiler_4.6.2     
+    ##  [4] crayon_1.5.3        xml2_1.6.0          Biostrings_2.80.2  
+    ##  [7] jquerylib_0.1.4     systemfonts_1.3.5   IRanges_2.46.0     
+    ## [10] Seqinfo_1.2.0       textshaping_1.1.0   yaml_2.3.12        
+    ## [13] fastmap_1.2.0       R6_2.6.1            XVector_0.52.0     
+    ## [16] generics_0.1.4      curl_8.2.0          knitr_1.52         
+    ## [19] BiocGenerics_0.58.1 htmlwidgets_1.6.4   tibble_3.3.1       
+    ## [22] desc_1.4.3          bslib_0.12.0        pillar_1.11.1      
+    ## [25] rlang_1.3.0         cachem_1.1.0        xfun_0.63          
+    ## [28] fs_2.1.0            sass_0.5.0          otel_0.3.0         
+    ## [31] cli_3.6.6           pkgdown_2.2.1       magrittr_2.0.5     
+    ## [34] digest_0.6.39       rvest_1.0.5         lifecycle_1.0.5    
+    ## [37] S4Vectors_0.50.3    vctrs_0.7.3         evaluate_1.0.5     
+    ## [40] glue_1.8.1          ragg_1.5.2          stats4_4.6.2       
+    ## [43] rmarkdown_2.32      httr_1.4.9          pkgconfig_2.0.3    
+    ## [46] tools_4.6.2         htmltools_0.5.9

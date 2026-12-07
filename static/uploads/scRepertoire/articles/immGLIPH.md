@@ -13,8 +13,19 @@ similar CDR3$`\beta`$ sequences (global similarity), then clusters them
 into convergence groups and scores each group for biological
 significance.
 
-**immGLIPH is an R implementation of existing algorithms. Users should
-cite the original publications:**
+More information is available at the [immGLIPH GitHub
+Repo](https://github.com/BorchLab/immGLIPH).
+
+### Citation
+
+If using *immGLIPH*, please cite the
+[article](https://doi.org/10.3389/fimmu.2026.1916535): Belean, A., et
+al. Single-cell sequencing of non-infectious and viral uveitis defines
+distinct mechanisms in ocular inflammation. *Frontiers in Immunology.*
+17, 1916535 (2026).
+
+immGLIPH is an R implementation of existing algorithms, so please also
+cite the original publications:
 
 - **GLIPH**: Glanville, J. et al. *Identifying specificity groups in the
   T cell receptor repertoire.* Nature 547, 94–98 (2017).
@@ -26,12 +37,10 @@ cite the original publications:**
   (2020).
   [doi:10.1038/s41587-020-0505-4](https://doi.org/10.1038/s41587-020-0505-4)
 
-More information is available at the [immGLIPH GitHub
-Repo](https://github.com/BorchLab/immGLIPH).
-
 ### Installation
 
 ``` r
+
 devtools::install_github("BorchLab/immGLIPH")
 ```
 
@@ -61,6 +70,7 @@ samples across 8 distinct runs from the 10x Cell Ranger pipeline.
 ## Loading Libraries and Data
 
 ``` r
+
 scRep_example <- readRDS("scRep_example_full.rds")
 
 scRep_example <- combineExpression(combined.TCR,
@@ -84,6 +94,7 @@ with scRepertoire is passing the
 output or a Seurat object:
 
 ``` r
+
 # Option 1: Pass combineTCR() output directly
 results <- runGLIPH(combined.TCR, 
                     method = "gliph2")
@@ -100,6 +111,7 @@ By default `runGLIPH()` downloads a reference repertoire via
 BiocFileCache.
 
 ``` r
+
 res_gliph2 <- runGLIPH(
   cdr3_sequences = scRep_example,
   method         = "gliph2",
@@ -114,6 +126,7 @@ The original GLIPH algorithm uses repeated random sampling for local
 similarity detection and Hamming distance for global similarity:
 
 ``` r
+
 res_gliph1 <- runGLIPH(
   cdr3_sequences = scRep_example,
   method         = "gliph1",
@@ -139,6 +152,7 @@ choices:
 The output is a list with several components:
 
 ``` r
+
 names(res_gliph2)
 ```
 
@@ -152,6 +166,7 @@ The `cluster_properties` data frame summarizes each convergence group
 with enrichment scores:
 
 ``` r
+
 head(res_gliph2$cluster_properties)
 ```
 
@@ -163,12 +178,12 @@ head(res_gliph2$cluster_properties)
     ## 5 local DLRY_2_5            3                  3              27 11.3
     ## 6 local EQTN_2_3            3                  3              28 10.9
     ##   fisher.score total.score network.size.score cdr3.length.score
-    ## 1      0.00160     0.00028             0.0062             0.045
-    ## 2      0.00160     0.00270             0.0062             0.440
-    ## 3      0.00340     0.00280             0.0062             0.450
-    ## 4      0.00068     0.00270             0.0062             0.440
-    ## 5      0.00310     0.00280             0.0062             0.450
-    ## 6      0.00340     0.00280             0.0062             0.460
+    ## 1      0.00160     0.00023             0.0062             0.037
+    ## 2      0.00160     0.00280             0.0062             0.450
+    ## 3      0.00340     0.00280             0.0062             0.460
+    ## 4      0.00068     0.00290             0.0062             0.470
+    ## 5      0.00310     0.00280             0.0062             0.460
+    ## 6      0.00340     0.00290             0.0062             0.470
     ##                                           members
     ## 1    CASAMGAKDGYTF CASAKDGSDTQYF CASSAKDGSSGNTIYF
     ## 2 CASSASDLAKNIQYF CASSSGGGASDLYGYTF CSAASDLGYTQYF
@@ -183,12 +198,14 @@ The `cluster_list` is a named list where each element contains the
 member TCRs of a convergence group:
 
 ``` r
+
 length(res_gliph2$cluster_list)
 ```
 
     ## [1] 546
 
 ``` r
+
 if (length(res_gliph2$cluster_list) > 0) {
   head(res_gliph2$cluster_list[[1]])
 }
@@ -208,6 +225,7 @@ if (length(res_gliph2$cluster_list) > 0) {
 The `motif_enrichment` element contains the locally enriched motifs:
 
 ``` r
+
 if (!is.null(res_gliph2$motif_enrichment$selected_motifs)) {
   head(res_gliph2$motif_enrichment$selected_motifs)
 }
@@ -227,18 +245,19 @@ The `connections` data frame contains the edge list representing the TCR
 similarity network:
 
 ``` r
+
 if (!is.null(res_gliph2$connections)) {
   head(res_gliph2$connections)
 }
 ```
 
-    ##                 V1               V2  type cluster_tag
-    ## 1    CASAMGAKDGYTF CASSAKDGSSGNTIYF local    AKDG_1_4
-    ## 2    CASAKDGSDTQYF CASSAKDGSSGNTIYF local    AKDG_1_4
-    ## 3  CASSASDLAKNIQYF    CSAASDLGYTQYF local    ASDL_1_6
-    ## 4 CATSDAFGGAPDTQYF  CASSLDAFGTHGYTF local    DAFG_2_5
-    ## 5   CSASPPGDAFGYTF  CASSLDAFGTHGYTF local    DAFG_2_5
-    ## 6  CASSLDAFGTHGYTF  CASSLDAFGTHGYTF local    DAFG_2_5
+    ##                  V1               V2  type cluster_tag
+    ## 2     CASAMGAKDGYTF CASSAKDGSSGNTIYF local    AKDG_1_4
+    ## 3     CASAKDGSDTQYF CASSAKDGSSGNTIYF local    AKDG_1_4
+    ## 21  CASSASDLAKNIQYF    CSAASDLGYTQYF local    ASDL_1_6
+    ## 22 CATSDAFGGAPDTQYF  CASSLDAFGTHGYTF local    DAFG_2_5
+    ## 14   CSASPPGDAFGYTF  CASSLDAFGTHGYTF local    DAFG_2_5
+    ## 26  CASSLDAFGTHGYTF  CASSLDAFGTHGYTF local    DAFG_2_5
 
 ## Motif Discovery with findMotifs()
 
@@ -247,6 +266,7 @@ k-mer motifs in a set of CDR3 sequences. It is used internally by
 `runGLIPH()` but can also be called independently:
 
 ``` r
+
 # Extracting sequences
 sample_seqs <- immApex::getIR(scRep_example, 
                               chains = "TRB")[seq_len(200), "cdr3_aa"]
@@ -257,17 +277,18 @@ head(motifs[order(motifs$V1, decreasing = TRUE), ])
 ```
 
     ##    motif  V1
-    ## 56   CAS 164
-    ## 22   ASS 157
-    ## 31   GEL  92
-    ## 61   LFF  92
-    ## 71   ELF  90
-    ## 76   TGE  89
+    ## 52   CAS 164
+    ## 83   ASS 157
+    ## 25   LFF  92
+    ## 44   GEL  92
+    ## 84   ELF  90
+    ## 8    TGE  89
 
 Including discontinuous motifs (e.g., `C.S` where `.` is any amino
 acid):
 
 ``` r
+
 disc_motifs <- findMotifs(
   seqs         = sample_seqs,
   q            = 2,
@@ -278,13 +299,13 @@ disc_only <- disc_motifs[grep("\\.", disc_motifs$motif), ]
 head(disc_only[order(disc_only$V1, decreasing = TRUE), ])
 ```
 
-    ##     motif  V1
-    ## 91     S. 391
-    ## 92     .S 391
-    ## 102    .A 344
-    ## 112    A. 332
-    ## 74     .F 322
-    ## 113    R. 292
+    ##    motif  V1
+    ## 52    S. 391
+    ## 70    .S 391
+    ## 57    .A 344
+    ## 66    A. 332
+    ## 43    .F 322
+    ## 72    R. 292
 
 ## Customizing the Analysis
 
@@ -294,6 +315,7 @@ The `"custom"` method allows independent control over each algorithmic
 component:
 
 ``` r
+
 res_custom <- runGLIPH(
   cdr3_sequences  = scRep_example,
   method          = "custom",
@@ -317,6 +339,7 @@ For the Fisher-based local method (GLIPH2), you can adjust:
   3)
 
 ``` r
+
 res_strict <- runGLIPH(
   cdr3_sequences = scRep_example,
   method         = "gliph2",
@@ -346,6 +369,7 @@ The `plotNetwork()` function creates an interactive network
 visualization of the convergence groups using the visNetwork package:
 
 ``` r
+
 plotNetwork(
   clustering_output = res_gliph2,
   color_info        = "total.score",
@@ -362,6 +386,7 @@ convergence group. This can be used to predict novel TCR sequences with
 similar binding characteristics:
 
 ``` r
+
 de_novo <- deNovoTCRs(
   convergence_group_tag = res_gliph2$cluster_properties$tag[1],
   clustering_output     = res_gliph2,
