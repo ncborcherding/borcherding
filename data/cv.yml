@@ -186,7 +186,7 @@ awards:
 - year: '2012'
   name: Departmental Scholarly Achievement Award, Department of Food Science and Human Nutrition, Iowa State University
 - year: '2012'
-  name: University Graduation Marshall, Iowa State University
+  name: University Graduation Marshal, Iowa State University
 - year: '2012'
   name: Graduation Ceremony Student Address, Department of Human Sciences, Iowa State University
 - year: '2013'
@@ -212,7 +212,7 @@ awards:
 - year: '2019'
   name: Alpha Omega Alpha Honor Medical Society, Carver College of Medicine, University of Iowa
 - year: '2020'
-  name: Williams L. Roberts Young Investigator Award with Distinction, Academy of Clinical and Laboratory Physicians and Scientists
+  name: William L. Roberts Young Investigator Award with Distinction, Academy of Clinical and Laboratory Physicians and Scientists
 - year: '2020'
   name: Special Achievement in Pathology, Iowa Pathology Society
 - year: '2021'
@@ -270,7 +270,7 @@ software:
   year: '2023'
 - name: ClamBake
   role: Author
-  description: Metabolic estimation for CLAM cages, licensced to Columbus Instruments
+  description: Metabolic estimation for CLAM cages, licensed to Columbus Instruments
   link: https://www.colinst.com/
   year: '2023'
 - name: immApex
@@ -361,7 +361,7 @@ research_funding:
     sponsor: Arthritis National Research Foundation
     role: Principal Investigator
   - years: 2026-Present
-    title: Deep Paired TCRaβ Reveals Alloreactive Network Architecture in the Acute Kidney Transplant Window
+    title: Deep Paired TCR Reveals Alloreactive Network Architecture in the Acute Kidney Transplant Window
     sponsor: American Society for Histocompatibility and Immunogenetics
     role: Principal Investigator
 
@@ -377,7 +377,7 @@ presentations:
       venue: Single-Cell RNA Sequencing Symposium, Iowa Institute of Genetics
     - year: '2025'
       title: Computational approaches to the immune synapse
-      venue: Rheumatology Transplational Research Conference, Washington University in St. Louis, MO
+      venue: Rheumatology Translational Research Conference, Washington University in St. Louis, MO
     national:
     - year: '2016'
       title: Paracrine regulation of breast cancer tumorigenesis
@@ -399,10 +399,10 @@ presentations:
       title: 'Bridging Biology and Bytes: The World of Computational Immunology'
       venue: Department of Immunology Grand Rounds, Mayo Clinic, Rochester MN
     - year: '2026'
-      title: Pre-Transplant T Cell Receptor Network Topology Predicts Kidney Allograft Outcome Independet of HLA Mismatch
+      title: Pre-Transplant T Cell Receptor Network Topology Predicts Kidney Allograft Outcome Independent of HLA Mismatch
       venue: ACLPS Annual Meeting, St Louis, MO
     - year: '2026'
-      title: Pre-Transplant T Cell Receptor Network Topology Predicts Kidney Allograft Outcome Independet of HLA Mismatch
+      title: Pre-Transplant T Cell Receptor Network Topology Predicts Kidney Allograft Outcome Independent of HLA Mismatch
       venue: AIRR-VIII Annual Meeting, New Haven, CT
   abstracts:
   - year: '2014'
@@ -422,7 +422,7 @@ presentations:
     authors: Kolb, R., Borcherding, N., Liu, Y., Yuan, F., Xie, Q., Sutterwala, F., & Zhang, W.
     venue: American Association for Cancer Research Annual Meeting, Philadelphia, PA
   - year: '2015'
-    title: Paracrine Wnt5a signaling inhibits the expansion of tumor-initiating cells via Ryk/TGFβR/Smad2
+    title: Paracrine Wnt5a signaling inhibits the expansion of tumor-initiating cells via Ryk/TGFBR/Smad2
     authors: Borcherding, N., Kusner, D., Kolb, R., Xie, Q., & Zhang, W.
     venue: ASCI/AAP/APSA Joint Meeting, Chicago, IL
   - year: '2016'
@@ -445,7 +445,7 @@ presentations:
     authors: Feagle, T., Borcherding, N., & Hoffmann, D.
     venue: Experimental Biology Conference, Chicago, IL
   - year: '2017'
-    title: IL-1β promotes obesity-driven breast cancer progression through the upregulation of Angptl4 in adipocytes
+    title: IL-1B promotes obesity-driven breast cancer progression through the upregulation of Angptl4 in adipocytes
     authors: Kolb, R., Kluz, P., Wei, T.Z., Bormann, N., Borcherding, N., Markan, K., Pothoff, B., Tan, N.S., Sutterwala,
       F., & Zhang, W.
     venue: 'Inflammation-driven Cancer: Mechanisms to Therapy Keystone Symposia, Keystone, CO'
@@ -484,7 +484,7 @@ presentations:
     authors: Hoffmann, D., Feagle, T., & Borcherding, N.
     venue: Experimental Biology Annual Meeting, San Diego, CA (Canceled due to COVID-19)
   - year: '2020'
-    title: WNT/β-Catenin Signaling Correlates with Improved Survival in Luminal A Breast Cancer
+    title: WNT/B-Catenin Signaling Correlates with Improved Survival in Luminal A Breast Cancer
     authors: Cole, K., Councilman, K., Zhang, W., & Borcherding, N.
     venue: USCAP Annual Meeting, Los Angeles, CA
   - year: '2021'
